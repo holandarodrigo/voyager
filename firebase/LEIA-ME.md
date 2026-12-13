@@ -105,3 +105,38 @@ Sem este passo os convidados não conseguem entrar (para vocês dois nada muda).
 4. A pessoa abre https://holandarodrigo.github.io/voyager/ e entra com aquele e-mail. Ela só vê as viagens em que foi incluída.
 
 O que é bloqueado de verdade pelo Firebase: quem entra, quais viagens vê, quem grava. O que é escondido só na tela: gastos (Não / Restrito / Total) e as despesas marcadas como restritas.
+
+## 9. Backup e recuperação do banco (a partir da v40)
+
+Em 13/12/2026 o documento `trips/gramado-2026` foi apagado e o app recriou a viagem vazia por cima. Ela foi recuperada de um backup JSON de 11/12. Para não depender disso de novo:
+
+### Ligar uma vez (Cloud Shell, projeto `gramado-2026`)
+```bash
+gcloud firestore databases update --database='(default)' --enable-pitr
+gcloud firestore backups schedules create --database='(default)' --recurrence=daily --retention=8w
+gcloud firestore backups schedules list --database='(default)'
+```
+- **PITR:** permite voltar a qualquer minuto dos últimos 7 dias.
+- **Backup diário:** guardado por 8 semanas.
+
+### No app (v40)
+- **Cópia automática no aparelho:** a cada 10 minutos de uso, o app guarda a última versão boa da nuvem. Também guarda a do dia anterior. Nunca guarda uma versão vazia. Para restaurar, vá em **Mais › Conta e dados › Restaurar esta cópia**. Limpar os dados do site apaga essa cópia.
+- **Viagem sumiu da nuvem:** o app não recria mais a viagem vazia. Ele mostra a tela **"Viagem não encontrada na nuvem"** com três opções: restaurar a cópia do aparelho, importar um backup JSON ou começar vazia, e começar vazia exige confirmação.
+- **Nuvem chegou vazia** e o aparelho tem uma cópia com dados: aparece a mesma tela.
+- **Importar backup:** o app mostra quantas atividades e itens vão entrar e pede confirmação. Arquivo vazio é recusado.
+- **Atualização do app:** não apaga mais os arquivos guardados para usar sem internet.
+
+### Recuperar pelo Google Cloud (se não houver cópia no aparelho nem JSON)
+1. Clonar o banco num momento anterior ao problema. O horário vai em UTC, arredondado para o minuto:
+   ```bash
+   gcloud firestore databases clone --source-database='projects/gramado-2026/databases/(default)' --snapshot-time='2026-12-12T10:00:00Z' --destination-database='recupera'
+   ```
+   Para usar o backup diário em vez do PITR: `gcloud firestore backups list` e depois `gcloud firestore databases restore --source-backup=CAMINHO --destination-database='recupera'`.
+2. Exportar a coleção `trips` do clone e importar de volta no banco principal. A importação sobrescreve os documentos com o mesmo nome:
+   ```bash
+   gcloud firestore export gs://gramado-2026.firebasestorage.app/_recupera --database='recupera' --collection-ids=trips
+   gcloud firestore import gs://gramado-2026.firebasestorage.app/_recupera --database='(default)' --collection-ids=trips
+   ```
+3. Apagar o clone (`gcloud firestore databases delete --database='recupera'`) e a pasta `_recupera` do Storage.
+
+⚠️ **Nunca apague documentos da coleção `trips` pelo Console.** Cada viagem é um documento inteiro, e `_index` é a lista de viagens. Se precisar remover uma viagem de teste, peça ao Claude ou confira duas vezes o nome do documento antes de apagar.
