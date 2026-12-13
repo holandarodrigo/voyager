@@ -451,6 +451,16 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .top.slim .hphoto{aspect-ratio:auto;height:64px;min-height:0}
 .top.slim .row h1{font-size:19px!important}.top.slim .sub,.top.slim .count,.top.slim .lights{display:none}
 .top.slim{padding-bottom:8px}
+
+/* Campos de horário estruturados, trechos e bagagem */
+.tfx .trow,.field .trow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.tfx .trow span{font-size:12px;font-weight:700;color:var(--muted)}
+.tfx .trow input.tin{flex:1;min-width:0}
+.lgrow{display:grid;grid-template-columns:1fr 64px auto 1fr 64px 30px;gap:4px;align-items:center;margin-bottom:6px}
+.lgrow input{min-width:0;padding-left:6px;padding-right:6px}.lgrow span{color:var(--muted);font-weight:800}
+.lgx{width:30px;height:36px;border:0;background:none;color:var(--muted);font-size:16px}
+.bagt{width:100%;border-collapse:separate;border-spacing:6px 4px;margin-left:-6px}
+.bagt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left}.bagt td input{width:100%;min-width:0}
 /* ---------- Foto no topo ---------- */
 .top{padding-top:env(safe-area-inset-top)!important}
 .hphoto{position:relative;margin:0 -18px;aspect-ratio:868/289;max-height:260px;min-height:120px;background:linear-gradient(135deg,#1f3b4d,#0d1117 70%);background-size:cover;background-position:center 30%;background-repeat:no-repeat}
@@ -916,7 +926,7 @@ const FIELDS={
   maritimo:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['kind','Tipo (balsa, ferry, catamarã, lancha, cruzeiro)'],['from','Porto ou terminal de embarque'],['to','Porto ou terminal de chegada'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['checkinBy','Embarque até (hh:mm)'],['number','Embarcação'],['cabin','Cabine ou deck'],['seats','Assentos'],['vehicle','Veículo embarcado (placa)'],['docs','Documentos exigidos no embarque']],
   metro:[['line','Linha'],['from','Embarque (estação ou parada)'],['to','Desembarque (estação ou parada)'],['dep','Horário que pretende pegar'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Tarifa']],
   carro:[['company','Locadora'],['model','Modelo ou categoria'],['price','Valor do aluguel (pagar na retirada)'],['pickupTime','Hora da retirada'],['pickup','Local da retirada'],['dropoffTime','Hora da devolução'],['dropoff','Local da devolução'],['plate','Placa'],['phone','Telefone da locadora']],
-  hotel:[['kind','Tipo de hospedagem'],['roomNo','Nº do quarto ou apto'],['lockCode','Senha da fechadura (eletrônica)'],['address','Endereço'],['checkin','Check-in'],['checkout','Check-out'],['room','Tipo de quarto ou acomodação'],['phone','Telefone'],['breakfast','Café da manhã (incluso? valor?)'],['breakfastHours','Horário do café da manhã'],['reception','Recepção (horário ou 24h)'],['host','Anfitrião (nome e contato)'],['access','Como entrar (chave, cofre, teclado, portaria)'],['parking','Estacionamento'],['wifi','Wi-Fi (rede e senha)'],['rules','Regras e tarefas do check-out']],
+  hotel:[['kind','Tipo de hospedagem'],['roomNo','Nº do quarto ou apto'],['lockCode','Senha da fechadura (eletrônica)'],['address','Endereço'],['checkin','Check-in a partir de'],['checkout','Check-out até'],['room','Tipo de quarto ou acomodação'],['phone','Telefone'],['breakfast','Café da manhã (incluso? valor?)'],['breakfastHours','Horário do café da manhã'],['reception','Recepção (horário ou 24h)'],['host','Anfitrião (nome e contato)'],['access','Como entrar (chave, cofre, teclado, portaria)'],['parking','Estacionamento'],['wifi','Wi-Fi (rede e senha)'],['rules','Regras e tarefas do check-out']],
   atracao:[['hours','Horário'],['openDays','Dias de funcionamento'],['price','Preço'],['sector','Setor ou tipo de ingresso'],['address','Endereço ou local']],
   refeicao:[['cuisine','Tipo de comida'],['rating','Avaliação'],['priceRange','Faixa de preço'],['hours','Horário'],['address','Endereço ou local'],['phone','Telefone']],
   outro:[['hours','Horário'],['address','Local']]
@@ -2647,6 +2657,12 @@ const hkind=f=>{ const v=String((f&&f.kind)||'').toLowerCase(); return v==='casa
 function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat]||[]).filter(([k])=>k!==pk&&k!=='openDays'&&!(ROUTE.includes(cat)&&k==='dep')&&!(cat==='carro'&&k===(EDEV==='end'?'dropoffTime':'pickupTime'))&&!(k==='address'&&cat!=='hotel')).map(([k,l])=>{
   if(k==='arrDate'){ const o=arrOff(f,EDDAY); const raw=String(f.arrDate||''); return `<div class="field"><label>Chegada</label><div class="opts">${[[0,'Mesmo dia'],[1,'+1 dia'],[2,'+2 dias']].map(([v,t])=>`<label><input type="radio" name="f_arrOff" value="${v}" ${o===v?'checked':''}>${t}</label>`).join('')}</div>${raw&&!/^\d{4}-\d{2}-\d{2}$/.test(raw)?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:''}</div>`; }
   if(cat==='hotel'&&k==='address') return '';
+  if(RANGEF.includes(k)) return timeFieldHTML(k,k==='hours'?'Horário de funcionamento':l,f[k],true);
+  if(ONEF.includes(k)) return timeFieldHTML(k,l,f[k],false);
+  if(k==='legs') return legsHTML(f.legs);
+  if(k==='dur'&&ROUTE.includes(cat)) return durField(l,f.dur);
+  if(k==='bagHoldQty') return bagHTML(f);
+  if(k.startsWith('bag')) return '';
   if(k==='svc') return `<div class="field"><label>${l}</label><select name="f_svc">${SVC.map(([v,t])=>`<option value="${v}" ${(f.svc||'reserva')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if((ROUTE.includes(cat)&&['dep','arr','checkinBy'].includes(k)||cat==='carro'&&['pickupTime','dropoffTime'].includes(k))&&(!f[k]||/^\d{1,2}:\d{2}$/.test(f[k]))) return `<div class="field"><label>${l}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="f_${k}" value="${esc(f[k]?String(f[k]).padStart(5,'0'):'')}"></div>`;
   if(cat==='hotel'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind"><option value="">—</option>${HKIND.map(([v,t])=>`<option value="${v}" ${hkind(f)===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
@@ -2656,6 +2672,30 @@ function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return 
 function syncCat(){ const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; { const l=$('#ltday'); if(l) l.textContent=timeLabel(c,EDEV); } r.querySelectorAll('[data-cats]').forEach(x=>{ x.style.display=x.dataset.cats.split(',').includes(c)?'':'none'; }); syncHK(); }
 const grp=(t,inner,open,cats)=>`<details class="fgroup" ${open?'open':''} ${cats?`data-cats="${cats}"`:''}><summary>${t}</summary>${inner}</details>`;
 let EDF={}, EDEV='start', EDDAY='', EDLOC=false;
+/* Campos de horário estruturados, guardados como texto legível (o resto do app só exibe):
+   faixa "09:00–17:00 · obs" (hours, breakfastHours) e hora única "14:00 · obs" (checkin, checkout). */
+const RANGEF=['hours','breakfastHours'], ONEF=['checkin','checkout'];
+const tz2=(h,m)=>String(+h).padStart(2,'0')+':'+String(m==null||m===''?'00':m).padStart(2,'0');
+function tmParse(v){ v=String(v||'').trim(); const T=`(\\d{1,2})\\s*(?::|h)\\s*(\\d{2})?\\s*h?`;
+  const ok=(h,m)=>+h<24&&(!m||+m<60);
+  let m=v.match(/^(\d{2}):(\d{2})(?:–(\d{2}):(\d{2}))?(?: · (.+))?$/); if(m) return {a:m[1]+':'+m[2],b:m[3]?m[3]+':'+m[4]:'',obs:m[5]||'',canon:true};
+  m=v.match(new RegExp('^(?:das\\s+)?'+T+'\\s*(?:às|as|a|até|-|–)\\s*'+T+'$','i')); if(m&&ok(m[1],m[2])&&ok(m[3],m[4])) return {a:tz2(m[1],m[2]),b:tz2(m[3],m[4]),obs:'',canon:false,conv:true};
+  m=v.match(new RegExp('^(?:a partir d[ae]s?|após|até|ate|from)?\\s*'+T+'$','i')); if(m&&ok(m[1],m[2])) return {a:tz2(m[1],m[2]),b:'',obs:'',canon:false,conv:true};
+  return {a:'',b:'',obs:v,canon:!v}; }
+const tinH=(name,v)=>`<input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="${name}" value="${esc(v||'')}">`;
+function timeFieldHTML(k,l,v,range){ const t=tmParse(v);
+  return `<div class="field tfx"><label>${l}</label><div class="trow">${range?`<span>Abre</span>${tinH('f_'+k+'_a',t.a)}<span>Fecha</span>${tinH('f_'+k+'_b',t.b)}`:tinH('f_'+k+'_a',t.a)}</div>
+  <input type="text" name="f_${k}_o" value="${esc(t.obs)}" placeholder="Observação (opcional)" autocomplete="off">${t.conv?`<div class="help">Convertido de: ${esc(v)}</div>`:!t.canon?'<div class="help">Texto antigo mantido como observação. Se quiser, marque os horários acima.</div>':''}</div>`; }
+const legRow=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
+function legsHTML(v){ const L=parseLegs(v); const raw=String(v||'').trim(); const row=legRow; const _old=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
+  return `<div class="field"><label>Trechos e conexões</label><div id="legsbox">${(L.length?L:[{},{}]).map(row).join('')}</div><button type="button" class="btn" data-act="legadd" style="margin-top:6px">＋ Trecho</button>${raw&&!L.length?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:'<div class="help">Hora local de cada aeroporto ou estação. Deixe em branco se for direto.</div>'}</div>`; }
+function legsRead(root){ const out=[]; root.querySelectorAll('#legsbox .lgrow').forEach(r=>{ const t=r.querySelectorAll('input.tin'); const f=r.querySelector('.lg-f').value.trim(), to=r.querySelector('.lg-t').value.trim(), d=t[0].value, a=t[1].value; if(f&&to&&d&&a) out.push(`${f} ${d} → ${to} ${a}`); }); return out.join('; '); }
+function bagHTML(f){ const R=[['Hold','Porão','total (kg)'],['Cab','Cabine','por pessoa (kg)'],['Hand','Item pessoal','por pessoa (kg)']];
+  return `<div class="field"><label>Bagagem (família)</label><table class="bagt"><thead><tr><th></th><th>Qtd.</th><th>Peso</th></tr></thead><tbody>${R.map(([k,l,w])=>`<tr><th>${l}</th><td><input type="text" inputmode="numeric" name="f_bag${k}Qty" value="${esc(f['bag'+k+'Qty']||'')}"></td><td><input type="text" inputmode="decimal" name="f_bag${k}Kg" value="${esc(f['bag'+k+'Kg']||'')}" placeholder="${w}"></td></tr>`).join('')}</tbody></table></div>`; }
+function durField(l,v){ return `<div class="field"><label>${l}</label><div class="trow"><input type="text" name="f_dur" value="${esc(v||'')}" placeholder="ex.: 2h10" style="flex:1"><button type="button" class="btn" data-act="durcalc">Calcular</button></div><div class="help">Calcula pelo relógio de saída e chegada. Com fuso diferente, ajuste à mão.</div></div>`; }
+function durCalc(){ const r=$('#editform'); if(!r) return; const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||''); const toM=v=>{ const m=v.match(/^(\d{1,2}):(\d{2})/); return m?+m[1]*60+ +m[2]:null; };
+  let d=toM(g('time')), a=toM(g('f_arr')); const o=+((r.querySelector('[name="f_arrOff"]:checked')||{}).value||0); if(d==null||a==null){ toast('Preencha saída e chegada'); return; }
+  let m=a+o*1440-d; if(m<0) m+=1440; const el=r.querySelector('[name="f_dur"]'); if(el) el.value=fmtMin(m).replace(' min','min'); }
 /* Horário único: o horário do roteiro é a saída do transporte, a retirada/devolução do carro e o horário marcado.
    Hospedagem é exceção: check-in/check-out da reserva ficam à parte do horário em que vocês chegam ou saem. */
 function timeLabel(cat,ev){ if(ROUTE.includes(cat)) return cat==='metro'?'Horário que pretende pegar':'Saída (hora local)'; if(cat==='carro') return ev==='end'?'Hora da devolução':'Hora da retirada'; if(cat==='hotel') return ev==='end'?'Saída da hospedagem (no roteiro)':'Chegada na hospedagem (no roteiro)'; return 'Horário no dia'; }
@@ -2715,6 +2755,9 @@ function saveEdit(){
   const isNew=!pid; const cat=g('cat'); const name=g('name').trim(); if(!name){toast('Dê um nome à atividade');return;}
   const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act];
   const f={}; (FIELDS[cat]||[]).forEach(([k])=>{ const el=root.querySelector(`[name="f_${k}"]`); const v=el?String(el.value).trim():String(((old.f)||{})[k]||''); if(v) f[k]=v; });
+  RANGEF.concat(ONEF).forEach(k=>{ const a=root.querySelector(`[name="f_${k}_a"]`); if(!a) return; const b=root.querySelector(`[name="f_${k}_b"]`); const o=((root.querySelector(`[name="f_${k}_o"]`)||{}).value||'').trim();
+    const t=a.value?(b&&b.value?a.value+'–'+b.value:a.value):''; const v=[t,o].filter(Boolean).join(' · '); if(v) f[k]=v; else delete f[k]; });
+  if(root.querySelector('#legsbox')){ const L=legsRead(root); const oldL=String(((old.f)||{}).legs||''); if(L) f.legs=L; else if(oldL&&!parseLegs(oldL).length) f.legs=oldL; else delete f.legs; }
   const tm=g('time'), dday=g('day'); const ev=isNew?'start':(evOf(old,pid,S.plan[pid])||'start');
   if(ROUTE.includes(cat)){ if(tm) f.dep=tm; else delete f.dep; const ao=root.querySelector('[name="f_arrOff"]:checked'); if(ao){ const o=+ao.value; if(o>0) f.arrDate=isoAdd(dday,o); else delete f.arrDate; } }
   if(cat==='carro'){ const k=ev==='end'?'dropoffTime':'pickupTime'; if(tm) f[k]=tm; else delete f[k]; }
@@ -2820,6 +2863,9 @@ document.addEventListener('click',e=>{
     case 'menu': menuSheet(pid); break;
     case 'edit': editSheet(pid); break;
     case 'saveedit': saveEdit(); break;
+    case 'legadd': { const b=$('#legsbox'); if(b) b.insertAdjacentHTML('beforeend',legRow({})); break; }
+    case 'legdel': { const r=t.closest('.lgrow'); if(r) r.remove(); break; }
+    case 'durcalc': durCalc(); break;
     case 'editday': editDaySheet(day); break;
     case 'saveday': { const r=$('#dayform'); const iso=r.dataset.day; const t=r.querySelector('[name="title"]').value.trim(); const n=r.querySelector('[name="note"]').value; closeSheet(); commit({['meta.days.'+dayKey(iso)]:{title:t,note:n}}); toast('Dia atualizado'); break; }
     case 'resetday': closeSheet(); commit({['meta.days.'+dayKey(day)]:DEL}); toast('Texto original restaurado'); break;
