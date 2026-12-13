@@ -20,7 +20,7 @@
 :root{
   --snow:#EEF2F3; --paper:#FFFFFF; --field:#FFFFFF; --soft:#EDF1F2; --soft2:#F4F7F8; --track:#DDE6E8;
   --ink:#12262A; --muted:#55666A; --line:#D6DEE1;
-  --night:#0E2A2F; --night2:#16393F; --gold:#E3A72F; --berry:#B3263E;
+  --night:#0E2A2F; --night2:#16393F; --gold:#E3A72F; --ongold:#1C1A17; --berry:#B3263E;
   --pri:#0E2A2F; --onpri:#FFFFFF; --onc:#FFFFFF;
   --head:#0E2A2F; --head2:#16393F; --headink:#FFFFFF; --headsub:#B7CBCE; --barbg:rgba(238,242,243,.94);
   --navbg:#0E2A2F; --navline:#284C52; --navink:#A9C0C3; --navon:#16393F; --navonink:#FFFFFF;
@@ -571,6 +571,16 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .dchip.dmulti{border-style:dashed}
 .dchip.dmulti.on{border-style:solid}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.qtools{display:flex;gap:8px;padding:2px 12px 10px}
+.qb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 2px 0 color-mix(in srgb,var(--snow) 55%,#000),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .08s,box-shadow .08s}
+.qb:active{transform:translateY(2px);box-shadow:0 0 0 transparent,inset 0 1px 0 rgba(255,255,255,.07)}
+.qb .ico{width:17px;height:17px}.qb .ico svg{width:17px;height:17px}
+.qb.on{color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold),0 2px 0 color-mix(in srgb,var(--snow) 55%,#000)}
+.qb.pri{flex:1;background:var(--gold);color:var(--ongold);box-shadow:0 3px 0 color-mix(in srgb,var(--gold) 55%,#000),0 10px 20px -10px var(--gold),inset 0 1px 0 rgba(255,255,255,.35)}
+.qb.pri:active{box-shadow:0 0 0 transparent,inset 0 1px 0 rgba(255,255,255,.35)}
+.qtools .qb{border:0}
+[data-theme="light"] .qb:not(.pri){background:var(--paper);box-shadow:0 2px 0 color-mix(in srgb,var(--line) 100%,#000 10%),inset 0 0 0 1px var(--line)}
 .cats::-webkit-scrollbar{display:none}
 .cchip{min-height:40px;--c:var(--pri);flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 6px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--c) 50%,var(--line));background:var(--paper);font-size:13px;font-weight:700;color:var(--ink)}
 .cchip.all{padding-left:11px}
@@ -1118,16 +1128,18 @@ const THEMES=[['ouro','Ouro','#E8B04B','#0D1117','hospedagem'],['ambar','Âmbar'
   ['marfim','Marfim e terracota','#B4532A','#F5F1E8','',1],['linho','Linho e petróleo','#0F766E','#F2EEE6','',1],['perola','Pérola e índigo','#4338CA','#F1F0EC','',1],['areiaclara','Areia e vinho','#9F1239','#F3EDE7','',1]];
 const themeOf=id=>THEMES.find(t=>t[0]===id)||THEMES[0];
 function currentTheme(){ return themeOf(trip().themeId)[5]?'light':'dark'; }
+function onColor(hex){ const h=String(hex).replace('#',''); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  return 1.05/(L+0.05) >= 4 ? '#FFFFFF' : '#1C1A17'; } /* texto branco se tiver contraste ≥ 4:1; senão, escuro */
 function themeVars(t){ const [,,a,b,,lt]=t; const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
-  return lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#6B645A',
+  return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#6B645A',
       '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#6B645A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#6B645A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
     : {'--gold':a,'--snow':b,'--paper':mx(a,5,'#161B22'),'--field':mx(a,4,'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
-      '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}; }
+      '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
   const t=themeOf(trip().themeId), th=t[5]?'light':'dark', r=document.documentElement;
   if(r.dataset.theme!==th) r.dataset.theme=th; r.dataset.fim=tripStatus(trip())==='done'?'1':'';
-  if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
+  if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
     const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
   lsSet(LS_THEME+'last',th);
   return th;
@@ -1478,6 +1490,7 @@ function daysBar(){
     return `<button class="dchip ${on?'on':''} ${t===d.iso?'today':''} ${d.iso<t?'past':''}" data-act="day" data-v="${d.iso}" aria-pressed="${on}"><small>${WD[d.wd]}</small><b>${d.n}</b>${(()=>{const x=wxDay(d.iso);return x&&x.w&&x.w.pp>=60?'<i class="wd">💧</i>':'';})()}${alld?'<i class="dot g"></i>':pend?'<i class="dot"></i>':''}</button>`;
   }).join('')+`<button class="dchip dmulti ${UI.multi?'on':''}" data-act="daymulti" aria-pressed="${!!UI.multi}"><small>Vários</small><b>☑</b></button></div>`;
   const ds=selDays(); const cnt=k=>{ let n=0; ds.forEach(iso=>placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(k==='all'||(k==='transp'?TRANSP.includes(a.cat):a.cat===k)) n++; })); return n; };
+  if(!UI.multi) h+=`<div class="qtools"><button class="qb ${UI.rain?'on':''}" data-act="rain" aria-pressed="${!!UI.rain}">${icn('rain')}Chuva</button><button class="qb" data-act="search">${icn('search')}Buscar</button><button class="qb pri" data-act="openadd" data-day="${UI.day}">${icn('plus')}Adicionar</button></div>`;
   h+='<div class="cats">'+CATF.map(([k,l,ic])=>{ const n=cnt(k); if(k!=='all'&&!n&&UI.cat!==k) return ''; const c=ic?(CAT[ic]||CAT.outro).color:'var(--pri)';
     return `<button class="cchip ${ic?'':'all'} ${(UI.cat||'all')===k?'on':''}" style="--c:${c}" data-act="catf" data-v="${k}">${ic?ico(ic):''}${l}<span class="n">${n}</span></button>`; }).join('')+'</div></div>';
   return h;
@@ -1497,7 +1510,7 @@ function diasView(){
    <div class="prog" data-act="goresday" data-day="${d.iso}" role="button">${fd} de ${fx.length} fixos concluídos${opcDone?` · ${opcDone} opcional(is) feito(s)`:''}${pendN?` · <b style="color:var(--warn)">${pendN} com compra ou reserva pendente</b>`:''}</div>
    ${wxHTML(d.iso)}
    ${dayNote(d.iso)?`<div class="note">${md(dayNote(d.iso))}</div>`:''}</section>
-   <div class="tools"><button class="tbtn ${UI.rain?'on':''}" data-act="rain">${icn('rain')}Modo chuva</button><button class="tbtn" data-act="search">${icn('search')}Buscar</button><button class="tbtn gold" data-act="openadd">＋ Adicionar</button></div>`;
+`;
   { const ks=list.map(([,p])=>sortKey(p)).filter(k=>k!=null); if(ks.some((k,i)=>i&&k<ks[i-1])) h+=`<div class="tools"><button class="tbtn warnb" data-act="sortbytime">⏱ Horários fora de ordem · Ordenar</button></div>`; }
   if(UI.rain) h+=rainPanel(d.iso);
   { const hid=hiddenPlacements(d.iso); if(hid.length) h+=`<div class="hidn">👁 ${hid.length} atividade${hid.length>1?'s':''} deste dia ${hid.length>1?'estão ocultas':'está oculta'} por já ter${hid.length>1?'em':''} sido feita${hid.length>1?'s':''} em outro dia: ${hid.map(([,p])=>esc(S.acts[p.act].name)).join(', ')}. <button class="tbtn" data-act="unhide" data-day="${d.iso}">Mostrar neste dia</button></div>`; }
