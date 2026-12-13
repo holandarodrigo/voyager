@@ -1154,7 +1154,7 @@ function render(){
 document.addEventListener('focusout',()=>{ if(pendingRender) setTimeout(()=>{ if(pendingRender) render(); },500); });
 
 function loginHTML(){
-  return `<div class="login"><div><h2>${esc(CFG.title||'Guia de viagem')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
+  return `<div class="login"><div><h2>${esc(CFG.title||'Voyager')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
   <button class="btn pri" data-act="signin">Entrar com Google</button>${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`;
 }
 function countdownHTML(){
@@ -1607,18 +1607,24 @@ function fieldTier(k,s,name){ let t=srcTier(s,name); const h=(s.site||host(s.url
 const normV=v=>String(Array.isArray(v)?v.slice().sort().join(','):v==null?'':v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 function ageMonths(d){ if(!d) return null; const t=Date.parse(d.length===4?d+'-07-01':d.length===7?d+'-15':d); return isNaN(t)?null:(Date.now()-t)/2.63e9; }
 
+const FB_SDK=((CFG.ai||{}).sdk)||'12.19.0';
+let APPCHECK=null;
+async function appCheckOn(app,base){ const k=CFG.ai||{}; if(!k.recaptchaSiteKey) return null; if(APPCHECK) return APPCHECK;
+  try{ const acM=await import(base+'firebase-app-check.js'); const Prov=k.recaptchaType==='v3'?acM.ReCaptchaV3Provider:acM.ReCaptchaEnterpriseProvider;
+    if(window.__APPCHECK_DEBUG__) self.FIREBASE_APPCHECK_DEBUG_TOKEN=window.__APPCHECK_DEBUG__;
+    APPCHECK=acM.initializeAppCheck(app,{provider:new Prov(k.recaptchaSiteKey),isTokenAutoRefreshEnabled:true}); }catch(e){ console.warn('App Check',e); }
+  return APPCHECK; }
 async function aiInit(){
   if(AIX.ok) return AIX;
   if(window.__AI_MOCK__){ Object.assign(AIX,window.__AI_MOCK__,{ok:true}); return AIX; }
   if(!CFG.firebase) throw new Error('A IA precisa do Firebase configurado.');
   const k=CFG.ai||{};
   if(!k.recaptchaSiteKey) throw new Error('Falta a chave do App Check (reCAPTCHA) em GUIA_CONFIG.ai. Veja firebase/LEIA-ME.md.');
-  const v=k.sdk||'12.19.0', base='https://www.gstatic.com/firebasejs/'+v+'/';
-  const [appM,acM,aiM]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-app-check.js'),import(base+'firebase-ai.js')]);
-  /* Instância separada do Firebase só para a IA: login e sincronização do app seguem na versão atual, sem risco. */
-  const app=appM.getApps().find(a=>a.name==='ia')||appM.initializeApp(CFG.firebase,'ia');
-  const Prov=k.recaptchaType==='v3'?acM.ReCaptchaV3Provider:acM.ReCaptchaEnterpriseProvider;
-  try{ acM.initializeAppCheck(app,{provider:new Prov(k.recaptchaSiteKey),isTokenAutoRefreshEnabled:true}); }catch(e){}
+  const base='https://www.gstatic.com/firebasejs/'+FB_SDK+'/';
+  const [appM,aiM]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-ai.js')]);
+  /* Mesma instância do app (SDK único): login, App Check e IA compartilhados. */
+  const app=appM.getApps().find(a=>a.name==='[DEFAULT]')||appM.initializeApp(CFG.firebase);
+  await appCheckOn(app,base);
   /* provider "agent" = Agent Platform Gemini API (antigo Vertex AI), cobrado na conta Blaze; "developer" = Gemini Developer API (créditos pré-pagos no AI Studio). */
   const AP=aiM.AgentPlatformBackend||aiM.VertexAIBackend;
   const backend=(k.provider==='developer'||!AP)?new aiM.GoogleAIBackend():new AP(k.location||'global');
@@ -3059,10 +3065,12 @@ function startLocal(){
 }
 async function startCloud(){
   UI.phase='boot'; render();
-  const v='10.12.5', base='https://www.gstatic.com/firebasejs/'+v+'/';
+  /* SDK único (o mesmo da IA). App Check no app inteiro: Firestore, Storage e IA mandam o token;
+     a exigência (enforce) é ligada no console depois que todos os aparelhos estiverem nesta versão. */
+  const v=FB_SDK, base='https://www.gstatic.com/firebasejs/'+v+'/';
   try{
     const [appM,authM,fsM]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-    const app=appM.initializeApp(CFG.firebase); const auth=authM.getAuth(app);
+    const app=appM.initializeApp(CFG.firebase); await appCheckOn(app,base); const auth=authM.getAuth(app);
     let db; try{ db=fsM.initializeFirestore(app,{localCache:fsM.persistentLocalCache({tabManager:fsM.persistentMultipleTabManager()})}); }catch(e){ db=fsM.getFirestore(app); }
     const ref=fsM.doc(db,'trips',tripKey());
     CLOUD.db=db; CLOUD.doc=fsM.doc; CLOUD.getDoc=fsM.getDoc; CLOUD.idx=fsM.doc(db,'trips','_index');

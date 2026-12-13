@@ -46,7 +46,7 @@ O app usa o **Firebase AI Logic** com a **Gemini Developer API**. Não há chave
 2. Provedor **reCAPTCHA Enterprise** → cole o ID da chave → **Salvar**.
 3. Aba **APIs**: deixe **Firebase AI Logic** em "Aplicada" (enforced).
 
-⚠️ **Não aplique o App Check no Firestore nem no Storage.** O login e a sincronização do app ainda não mandam o token do App Check; aplicar ali tranca o roteiro para vocês.
+Desde a v38 o app inteiro (login, Firestore, Storage e IA) manda o token do App Check. Para exigir o token também no banco e nos arquivos, siga a seção 7.
 
 ## 4. Colocar a chave no app
 No `index.html`, em `GUIA_CONFIG.ai`, preencha `recaptchaSiteKey: "ID-DA-CHAVE"` (ou mande o ID para o Claude fazer).
@@ -80,3 +80,16 @@ Para o app baixar os PDFs e as fotos do Storage (cópia sem internet e leitura p
 4. Confira: `gcloud storage buckets describe gs://gramado-2026.firebasestorage.app --format="default(cors_config)"`
 
 Sem isso, o botão "Guardar arquivos da viagem" avisa que falhou, e a IA tenta ler o arquivo pelo endereço `gs://` (funciona com o provedor Agent Platform).
+
+## 7. Exigir o App Check no Firestore e no Storage (a partir da v38)
+
+Faça **só depois** que os dois celulares (Rodrigo e Cynthia) estiverem na v38 ou mais nova (Mais › rodapé mostra a versão; feche e abra o app duas vezes).
+
+1. Use o app normalmente por 1 ou 2 dias (abrir, editar um card, abrir um arquivo).
+2. Console do Firebase → **App Check** → aba **APIs**.
+3. Clique em **Cloud Firestore** e veja o gráfico: as solicitações devem estar quase 100% em **Verificadas**. Se houver muitas "Não verificadas" vindas de vocês, pare e avise o Claude.
+4. Estando ok: **Aplicar** (Enforce) → confirmar. Repita para **Cloud Storage**.
+5. Abra o app nos dois celulares e confira: roteiro carrega, edição salva, arquivo abre.
+6. Se algo travar: na mesma tela, **Desaplicar** (Unenforce) volta ao normal em poucos minutos.
+
+O que isso protege: alguém com a configuração pública do Firebase (que fica no HTML) não consegue ler nem gravar fora do app, mesmo tentando.
