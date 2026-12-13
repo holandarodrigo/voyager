@@ -292,7 +292,7 @@ nav.nav .bdg{position:absolute;top:1px;left:calc(50% + 8px);background:var(--gol
 .mi.danger{color:var(--bad)}
 .field{margin-bottom:12px}
 .field>label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
-.field input[type=text],.field input[type=date],.field input[type=time],.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--field)}
+.field input[type=text],.field input[type=email],.field input[type=date],.field input[type=time],.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--field)}
 .field textarea{min-height:90px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cbx{display:flex;flex-wrap:wrap;gap:6px}
@@ -461,6 +461,12 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .lgx{width:30px;height:36px;border:0;background:none;color:var(--muted);font-size:16px}
 .bagt{width:100%;border-collapse:separate;border-spacing:6px 4px;margin-left:-6px}
 .bagt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left}.bagt td input{width:100%;min-width:0}
+
+/* Viajantes e acesso */
+.accr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.accr>span{font-size:13px;font-weight:700}
+.accs button{padding:7px 11px}
+.trv .accl{color:var(--info);font-weight:700}
 /* ---------- Foto no topo ---------- */
 .top{padding-top:env(safe-area-inset-top)!important}
 .hphoto{position:relative;margin:0 -18px;aspect-ratio:868/289;max-height:260px;min-height:120px;background:linear-gradient(135deg,#1f3b4d,#0d1117 70%);background-size:cover;background-position:center 30%;background-repeat:no-repeat}
@@ -1009,8 +1015,31 @@ function applyPath(obj,path,val){
 }
 function saveLocal(){ try{localStorage.setItem(LS_STATE,JSON.stringify(S))}catch(e){} }
 let rt;
+/* ===== Acessos =====
+   Administradores (GUIA_CONFIG.allowedEmails = Rodrigo e Cynthia) veem e editam tudo, em todas as viagens.
+   Convidado: viajante com e-mail e acesso marcado NESTA viagem (meta.travelers.<id>.acc = {r, g:'n'|'r'|'t', e}).
+   r = vê o roteiro; g = gastos (não / restrito / total); e = edita o roteiro. Convidado só vê as viagens em que está.
+   Despesa ou valor de card marcado "restrito" (priv) some para quem tem gastos restritos.
+   O Firestore bloqueia de verdade: quem pode ler a viagem e quem pode gravar (acl.emails / acl.edit).
+   Ocultar gastos é só na tela (decisão de 12/12/2026). */
+const OWNERS=(CFG.allowedEmails||[]).map(x=>String(x).toLowerCase());
+const meEmail=()=>String((UI.user&&UI.user.email)||window.__VOY_USER__||'').toLowerCase();
+/* window.__VOY_USER__: só para teste local (simula um convidado sem Firebase). */
+const isOwner=()=>window.__VOY_USER__?OWNERS.includes(meEmail()):(!CFG.firebase||!UI.user||OWNERS.includes(meEmail()));
+const FULL={r:true,g:'t',e:true}, NONE={r:false,g:'n',e:false};
+function myAcc(){ if(isOwner()) return FULL; const me=meEmail(); const t=Object.values((S.meta&&S.meta.travelers)||{}).find(x=>x&&String(x.email||'').toLowerCase()===me); return Object.assign({},NONE,(t&&t.acc)||{}); }
+const canEdit=()=>myAcc().e, canRot=()=>myAcc().r, gLevel=()=>myAcc().g;
+const hideMoney=()=>gLevel()==='n', restrictMoney=()=>gLevel()==='r';
+const isMoneyPath=p=>/^meta\.exp(\.|$)|^meta\.expV$|\.(paid|paidCur|paidVo|paidFx|paidSp|est|priv)$/.test(p);
+const isCachePath=p=>/\.geo(\.|$)|^meta\.trip\.homeGeo$/.test(p);
+/* Lista de acesso gravada no documento da viagem (usada pelas regras do Firestore e do Storage). */
+function aclOf(trv){ const em=[],ed=[]; Object.values(trv||{}).forEach(x=>{ const e=String((x&&x.email)||'').toLowerCase().trim(); if(!e||OWNERS.includes(e)) return; const a=Object.assign({},NONE,x.acc||{}); if(a.r||a.g!=='n'){ em.push(e); if(a.e) ed.push(e); } }); return {emails:[...new Set(em)].sort(),edit:[...new Set(ed)].sort()}; }
 function commit(upd,defer){
   if(!CLOUD.ready && CFG.firebase){ toast('Aguarde a sincronização'); return; }
+  if(!isOwner()){ const ks=Object.keys(upd); if(!ks.length) return;
+    if(ks.every(isCachePath)){ for(const [p,v] of Object.entries(upd)) applyPath(S,p,v===DEL?DEL:clean(v)); if(defer){ clearTimeout(rt); rt=setTimeout(render,500); } else render(); return; }
+    if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
+    if(ks.some(p=>isMoneyPath(p)||/^meta\.travelers|^acl$|^meta\.trip\./.test(p))){ toast('Só os administradores mudam gastos, viajantes e dados da viagem'); return; } }
   for(const [p,v] of Object.entries(upd)) applyPath(S,p,v===DEL?DEL:clean(v));
   if(CLOUD.ready){
     const payload={};
@@ -1144,6 +1173,7 @@ function render(){
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
   if(!Array.isArray(UI.sel)) UI.sel=[UI.day]; UI.sel=UI.sel.filter(x=>DAYS.some(d=>d.iso===x));
   if(!UI.tab) UI.tab = (todayISO()<DAYS[0].iso)?'pend':'dias';
+  if(!canRot()&&['dias','pend'].includes(UI.tab)) UI.tab='info';
   const body = UI.tab==='dias'?diasView(): UI.tab==='pend'?pendView(): UI.tab==='info'?infoView(): maisView();
   const sx={d:($('.days')||{}).scrollLeft||0,c:($('.cats')||{}).scrollLeft||0,q:($('.quick')||{}).scrollLeft||0};
   app.innerHTML = headerHTML()+(UI.tab==='dias'?daysBar():'')+'<main>'+body+'</main>'+navHTML();
@@ -1180,7 +1210,8 @@ function totalPend(){
 function navHTML(){
   const n=totalPend();
   const t=(id,ic,lb,extra)=>`<button class="${UI.tab===id?'on':''}" data-act="tab" data-v="${id}"><span>${ic}</span>${lb}${extra||''}</button>`;
-  return `<nav class="nav">${t('dias',icn('cal'),'Dias')}${t('pend',icn('pend'),'Pendências',n?`<i class="bdg">${n}</i>`:'')}<button class="fab" data-act="extra" data-day="${UI.multi?todayISO():UI.day}" aria-label="Lançar gasto"><span>${icn('plus')}</span>Gasto</button>${t('info',icn('info'),'Info')}${t('mais',icn('mais'),'Mais')}</nav>`;
+  const A=myAcc(), fab=isOwner()?`<button class="fab" data-act="extra" data-day="${UI.multi?todayISO():UI.day}" aria-label="Lançar gasto"><span>${icn('plus')}</span>Gasto</button>`:'';
+  return `<nav class="nav">${A.r?t('dias',icn('cal'),'Dias'):''}${A.r?t('pend',icn('pend'),'Pendências',n?`<i class="bdg">${n}</i>`:''):''}${fab}${t('info',icn('info'),'Info')}${t('mais',icn('mais'),'Mais')}</nav>`;
 }
 const CATF=[['all','Tudo',''],['atracao','Atração','atracao'],['hotel','Hospedagem','hotel'],['refeicao','Restaurante','refeicao'],['transp','Transporte','voo'],['outro','Outro','outro']];
 function catMatch(a){ const c=UI.cat||'all'; return c==='all'||(c==='transp'?TRANSP.includes(a.cat):a.cat===c); }
@@ -2198,21 +2229,49 @@ function travelers(){ const m=(S.meta&&S.meta.travelers)||{}; return Object.entr
 function ageAt(nasc,iso){ if(!nasc) return null; const b=new Date(nasc+'T12:00:00'), d=new Date(iso+'T12:00:00'); let y=d.getFullYear()-b.getFullYear(); if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate())) y--; return y; }
 const fmtCPF = c => { const x=String(c||'').replace(/\D/g,''); return x.length===11? x.slice(0,3)+'.'+x.slice(3,6)+'.'+x.slice(6,9)+'-'+x.slice(9) : String(c||''); };
 const maskCPF = c => { const x=String(c||'').replace(/\D/g,''); return x.length===11? '***.***.'+x.slice(6,9)+'-'+x.slice(9) : (c?'•••':''); };
+const ACCG={n:'Não',r:'Restrito',t:'Total'};
+function accLabel(x){ const e=String(x.email||'').toLowerCase(); if(e&&OWNERS.includes(e)) return 'Administrador · acesso total'; if(!e) return 'Só viajante (sem acesso ao app)';
+  const a=Object.assign({},NONE,x.acc||{}); if(!a.r&&a.g==='n') return 'Sem acesso nesta viagem'; return [a.r?'Roteiro':'', a.g!=='n'?'Gastos '+ACCG[a.g].toLowerCase():'', a.e?'edita':'só vê'].filter(Boolean).join(' · '); }
 function travHTML(){
-  const L=travelers(); UI.cpf=UI.cpf||{};
+  const L=travelers(); UI.cpf=UI.cpf||{}; const own=isOwner();
   let h=L.map(x=>{ const age=ageAt(x.nasc,DAYS[0].iso); const show=UI.cpf[x.id];
-    return `<div class="trv"><div class="grow"><b>${esc(x.nome)}</b><small>${age!=null?age+' anos na viagem · ':''}${x.nasc?fmtDM(x.nasc)+'/'+x.nasc.slice(0,4):''}</small>${filesOf(x.docs).length?`<small>🪪 ${filesOf(x.docs).length} documento${filesOf(x.docs).length>1?'s':''}</small>`:''}${x.cpf?`<small>CPF ${show?esc(fmtCPF(x.cpf)):esc(maskCPF(x.cpf))} <button class="ied" data-act="cpfshow" data-id="${x.id}" aria-label="${show?'Ocultar':'Mostrar'} CPF">${show?'🙈':'👁'}</button></small>`:''}</div><button class="btn" data-act="travedit" data-id="${x.id}">✏️</button></div>`; }).join('');
+    return `<div class="trv"><div class="grow"><b>${esc(x.nome)}</b><small>${age!=null?age+' anos na viagem · ':''}${x.nasc?fmtDM(x.nasc)+'/'+x.nasc.slice(0,4):''}</small>${x.email?`<small>${esc(x.email)}</small>`:''}${own?`<small class="accl">${esc(accLabel(x))}</small>`:''}${filesOf(x.docs).length?`<small>🪪 ${filesOf(x.docs).length} documento${filesOf(x.docs).length>1?'s':''}</small>`:''}${x.cpf?`<small>CPF ${show?esc(fmtCPF(x.cpf)):esc(maskCPF(x.cpf))} <button class="ied" data-act="cpfshow" data-id="${x.id}" aria-label="${show?'Ocultar':'Mostrar'} CPF">${show?'🙈':'👁'}</button></small>`:''}</div>${own?`<button class="btn" data-act="travedit" data-id="${x.id}">✏️</button>`:''}</div>`; }).join('');
   if(!L.length) h='<div class="help">Nenhum viajante cadastrado.</div>';
-  return h+`<div class="btns" style="margin-top:8px"><button class="btn" data-act="travnew">＋ Viajante</button></div><p class="help">Documentos (RG, CNH, passaporte, certidão) ficam dentro de cada viajante, no ✏️.</p>`;
+  return h+(own?`<div class="btns" style="margin-top:8px"><button class="btn" data-act="travpick">＋ Viajante</button></div><p class="help">Quem tem e-mail pode receber acesso a esta viagem (roteiro, gastos e edição). Sem e-mail = só viajante. Documentos ficam no ✏️ de cada um.</p>`:'');
 }
-function travSheet(id){
-  const x=id? ((S.meta.travelers||{})[id]||{}) : {};
-  openSheet(`<h3>${id?'Editar viajante':'Novo viajante'}</h3><div id="travform" data-id="${id||''}">
+function accHTML(x){ const e=String(x.email||'').toLowerCase(); if(e&&OWNERS.includes(e)) return '<div class="help">Administrador: acesso total a todas as viagens.</div>';
+  const a=Object.assign({},NONE,x.acc||{}); const seg=(n,opts,v)=>`<div class="seg accs" data-k="${n}">${opts.map(([k,l])=>`<button type="button" class="${String(v)===String(k)?'on':''}" data-act="accset" data-k="${n}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  return `<div id="accbox" ${e?'':'hidden'}><div class="lblg">Acesso nesta viagem</div>
+  <div class="accr"><span>Roteiro</span>${seg('r',[['1','Sim'],['0','Não']],a.r?1:0)}</div>
+  <div class="accr"><span>Gastos</span>${seg('g',[['n','Não'],['r','Restrito'],['t','Total']],a.g)}</div>
+  <div class="accr"><span>Editar roteiro</span>${seg('e',[['1','Sim'],['0','Não']],a.e?1:0)}</div>
+  <div class="help">Restrito: vê os gastos, menos os marcados como restritos. Quem não tem acesso continua na viagem como viajante.</div></div>`; }
+function travSheet(id,pre){
+  const x=id? ((S.meta.travelers||{})[id]||{}) : (pre||{});
+  openSheet(`<h3>${id?'Editar viajante':'Novo viajante'}</h3><div id="travform" data-id="${id||''}" data-pid="${esc(x.pid||'')}">
   <div class="field"><label>Nome completo</label><input type="text" name="nome" value="${esc(x.nome||'')}" autocomplete="off"></div>
+  <div class="field"><label>E-mail da conta Google (só para quem vai usar o app)</label><input type="email" name="email" inputmode="email" value="${esc(x.email||'')}" autocomplete="off" placeholder="opcional" oninput="document.getElementById('accbox')&&(document.getElementById('accbox').hidden=!this.value.trim())"></div>
+  ${accHTML(x)}
   <div class="two"><div class="field"><label>CPF</label><input type="text" name="cpf" inputmode="numeric" value="${esc(fmtCPF(x.cpf||''))}" autocomplete="off"></div><div class="field"><label>Nascimento</label><input type="date" name="nasc" value="${esc(x.nasc||'')}"></div></div>
   ${id?`<div class="field"><label>Documentos</label>${filesOf(x.docs).map(d=>fileRow(d,DTIPOS,'ddel',id)).join('')||'<div class="help" style="margin:0 0 6px">Nenhum documento enviado.</div>'}<div class="btns"><button class="btn" data-act="dadd" data-id="${id}">＋ Enviar documento</button></div></div>`:'<div class="help">Salve o viajante para poder enviar documentos.</div>'}
-  <div class="btns"><button class="btn pri" data-act="travsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="travdel" data-id="${id}">Excluir</button>`:''}</div></div>`);
+  <div class="btns"><button class="btn pri" data-act="travsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="travdel" data-id="${id}">Tirar da viagem</button>`:''}</div></div>`);
 }
+/* Cadastro de pessoas (reaproveitado entre viagens): trips/_people no Firestore, só administradores. */
+let PEOPLE=null;
+async function peopleLoad(){ if(PEOPLE) return PEOPLE; try{ if(CLOUD.ready&&CLOUD.db){ const d=await CLOUD.getDoc(CLOUD.doc(CLOUD.db,'trips','_people')); PEOPLE=(d.exists()&&d.data().list)||{}; } else PEOPLE=JSON.parse(localStorage.getItem('voyager_people')||'{}'); }catch(e){ console.warn('pessoas',e); PEOPLE={}; } return PEOPLE; }
+function peopleSave(pid,rec){ PEOPLE=PEOPLE||{}; PEOPLE[pid]=Object.assign({},PEOPLE[pid]||{},rec); const r=clean(PEOPLE[pid]);
+  if(CLOUD.ready&&CLOUD.db) CLOUD.setDoc(CLOUD.doc(CLOUD.db,'trips','_people'),{list:{[pid]:r}},{merge:true}).catch(e=>console.warn('pessoas',e));
+  else try{ localStorage.setItem('voyager_people',JSON.stringify(PEOPLE)); }catch(e){} }
+const personOf=x=>({nome:x.nome||'',email:String(x.email||'').toLowerCase(),cpf:x.cpf||'',nasc:x.nasc||''});
+/* Garante que os viajantes desta viagem estão no cadastro (uma vez por sessão). */
+async function peopleSync(){ if(!isOwner()||peopleSync.done) return; peopleSync.done=true; const P=await peopleLoad(); const up={};
+  Object.entries((S.meta&&S.meta.travelers)||{}).forEach(([tid,x])=>{ if(!x||!x.nome) return; let pid=x.pid; if(!pid||!P[pid]){ const hit=Object.entries(P).find(([,y])=>(x.email&&y.email===String(x.email).toLowerCase())||nrm(y.nome)===nrm(x.nome)); pid=hit?hit[0]:'p'+uid(); }
+    if(!P[pid]) peopleSave(pid,personOf(x)); if(x.pid!==pid) up['meta.travelers.'+tid+'.pid']=pid; });
+  if(Object.keys(up).length) commit(up); }
+async function travPick(){ const P=await peopleLoad(); const inTrip=new Set(Object.values((S.meta&&S.meta.travelers)||{}).map(x=>x&&x.pid).filter(Boolean));
+  const L=Object.entries(P).filter(([pid,y])=>y&&y.nome&&!inTrip.has(pid)).sort((a,b)=>a[1].nome.localeCompare(b[1].nome));
+  openSheet(`<h3>Adicionar viajante</h3>${L.length?`<div class="lblg">Do cadastro</div>${L.map(([pid,y])=>`<button class="mi" data-act="travfrom" data-v="${pid}">${esc(y.nome)}<small>${y.email?esc(y.email):'sem e-mail · só viajante'}</small></button>`).join('')}`:'<div class="help">Ninguém no cadastro além de quem já está na viagem.</div>'}
+  <div class="btns"><button class="btn pri" data-act="travnew">＋ Pessoa nova</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
 /* ----- Viagem (título, datas, foto) ----- */
 function tripSheet(){
   const t=trip();
@@ -2262,8 +2321,8 @@ function infoView(){
   const confHTML=Object.entries(groups).map(([g,items])=>`<div class="lblg">${esc(g)}</div>`+items.map(([id,t])=>`<label class="chkrow ${checks[id]?'is-on':''}"><input type="checkbox" data-bind="meta.checks.${id}" ${checks[id]?'checked':''}><span>${esc(t)}</span></label>`).join('')).join('');
   const TT=tripExpense();
   let h='<h2 class="sec">Informações gerais</h2>';
-  h+='<div id="despesas">'+acc('despesas','Despesas realizadas · '+fmtBRL(TT.total),despesasHTML())+'</div>';
-  infoSections().forEach(x=>{
+  if(!hideMoney()) h+='<div id="despesas">'+acc('despesas','Despesas realizadas · '+fmtBRL(TT.total),despesasHTML())+'</div>';
+  infoSections().filter(x=>!(x.kind==='cost'&&hideMoney())).forEach(x=>{
     const body = x.kind==='issues'
       ? (issues().map(issueRow).join('')||'<div class="help">Nenhum ponto registrado.</div>')+`<div class="btns" style="margin-top:8px"><button class="btn" data-act="issnew">＋ Novo ponto</button></div>`
       : x.kind==='cost' ? costHTML()
@@ -2272,7 +2331,7 @@ function infoView(){
     h+=acc(x.id,esc(x.t),body);
   });
   const hidden=infoSections(true).filter(x=>x.hid);
-  h+=`<div class="btns" style="margin:4px 0 12px"><button class="btn" data-act="newinfo">＋ Nova seção</button></div>`;
+  if(canEdit()) h+=`<div class="btns" style="margin:4px 0 12px"><button class="btn" data-act="newinfo">＋ Nova seção</button></div>`;
   if(hidden.length) h+=`<div class="help" style="margin-bottom:12px">Seções ocultas: ${hidden.map(x=>`<button class="btn" style="margin:4px 4px 0 0" data-act="showinfo" data-v="${esc(x.id)}">↺ ${esc(x.t)}</button>`).join('')}</div>`;
   return h;
 }
@@ -2310,10 +2369,10 @@ function tripStatus(x){ const td=todayISO(); return x.end&&x.end<td?'done':x.sta
 const LS_TRIPS='voyager_trips';
 function localTrips(){ try{ return JSON.parse(localStorage.getItem(LS_TRIPS)||'{}'); }catch(e){ return {}; } }
 let IDX_LAST='';
-function tripIndexSync(){ const sm=tripSummary(); const k=JSON.stringify(sm); if(k===IDX_LAST) return; IDX_LAST=k;
+function tripIndexSync(){ if(!isOwner()) return; const sm=tripSummary(); const k=JSON.stringify(sm); if(k===IDX_LAST) return; IDX_LAST=k;
   if(CLOUD.ready&&CLOUD.idx){ CLOUD.setDoc(CLOUD.idx,{list:{[tripKey()]:sm}},{merge:true}).catch(e=>console.warn('índice',e)); }
   else { const m=localTrips(); m[tripKey()]=sm; try{ localStorage.setItem(LS_TRIPS,JSON.stringify(m)); }catch(e){} } }
-async function tripList(){ let m={};
+async function tripList(){ let m={}; if(!isOwner()){ (GUEST_TRIPS||[]).forEach(x=>m[x.id]=x); m[tripKey()]=tripSummary(); return Object.entries(m).map(([id,x])=>Object.assign({id},x)); }
   if(CLOUD.ready&&CLOUD.idx){ try{ const d=await CLOUD.getDoc(CLOUD.idx); m=(d.exists()&&d.data().list)||{}; }catch(e){ console.warn(e); } } else m=localTrips();
   m[tripKey()]=tripSummary(); return Object.entries(m).map(([id,x])=>Object.assign({id},x)); }
 async function tripsSheet(){
@@ -2322,7 +2381,7 @@ async function tripsSheet(){
   const row=x=>`<button class="trow ${x.id===tripKey()?'cur':''}" data-act="tripgo" data-v="${esc(x.id)}"><span class="ph" ${x.photo?`style="background-image:url('${esc(x.photo)}');background-position:${esc(x.pos||'50%')} 30%"`:''}></span><span class="grow"><b>${esc(x.title)}</b><small>${x.start?fmtDM(x.start)+' a '+fmtDM(x.end):'sem datas'}${x.city?' · '+esc(x.city):''}${x.id===tripKey()?' · aberta':''}</small></span></button>`;
   let h='<h3>Viagens</h3>';
   ['now','plan','done'].forEach(g=>{ const R=L.filter(x=>tripStatus(x)===g).sort((a,b)=>g==='done'?(b.start||'').localeCompare(a.start||''):(a.start||'').localeCompare(b.start||'')); if(R.length) h+=`<div class="tgl">${G[g]}</div>`+R.map(row).join(''); });
-  h+=`<div class="btns" style="margin-top:6px"><button class="btn pri" data-act="tripnew">＋ Nova viagem</button><button class="btn" data-act="sheetclose">Fechar</button></div>`;
+  h+=`<div class="btns" style="margin-top:6px">${isOwner()?'<button class="btn pri" data-act="tripnew">＋ Nova viagem</button>':''}<button class="btn" data-act="sheetclose">Fechar</button></div>`;
   if($('#sheet .tgl')||$('#sheet .help')) sheetPaint(h);
 }
 function tripNewSheet(){
@@ -2331,7 +2390,7 @@ function tripNewSheet(){
   <div class="field"><label for="tnt">Nome da viagem</label><input id="tnt" type="text" placeholder="Ex.: Itália 2027" autocomplete="off"></div>
   <div class="field"><label for="tnc">Cidade principal</label><input id="tnc" type="text" placeholder="Ex.: Roma" autocomplete="off"></div>
   <div class="two"><div class="field"><label for="tns">Início</label><input id="tns" type="date" value="${iso(new Date(d.getTime()+60*864e5))}"></div><div class="field"><label for="tne">Fim</label><input id="tne" type="date" value="${iso(new Date(d.getTime()+66*864e5))}"></div></div>
-  <p class="help">Os viajantes desta viagem são copiados para a nova; dá para tirar quem não for.</p>
+  <p class="help">Você e a Cynthia entram como viajantes e administradores. Os demais (Samuel, convidados) você adiciona em Info › Viajantes, a partir do cadastro.</p>
   <div class="btns"><button class="btn pri" data-act="tripcreate">Criar e abrir</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
 }
 async function tripCreate(){
@@ -2340,7 +2399,9 @@ async function tripCreate(){
   const id=tripSlug(t)+'-'+uid().slice(-4);
   const data=window.buildSeed({title:t,sub:'',start:st,end:en,city:c});
   { const tr=trip(); if(tr.home!=null) data.meta.trip.home=tr.home; if(tr.homeGeo&&tr.home!=null&&tr.homeGeo.q===tr.home&&!tr.homeGeo.miss) data.meta.trip.homeGeo=tr.homeGeo; }
-  data.meta.travelers=clean((S.meta&&S.meta.travelers)||{}); Object.values(data.meta.travelers).forEach(x=>{ delete x.docs; });
+  { const all=clean((S.meta&&S.meta.travelers)||{}); const own=Object.entries(all).filter(([,x])=>OWNERS.includes(String(x.email||'').toLowerCase()));
+    const keep=own.length?Object.fromEntries(own):all; Object.values(keep).forEach(x=>{ delete x.docs; delete x.acc; }); data.meta.travelers=keep;
+    Object.values(all).forEach(x=>{ if(x.pid) peopleSave(x.pid,personOf(x)); }); }
   DATA_PATCHES.forEach(pt=>data.meta.patches[pt.id]=true); data.meta.patches['arquivo-viagem']=true;
   const sm={title:t,start:st,end:en,city:c,photo:''};
   try{
@@ -2372,9 +2433,9 @@ setTimeout(()=>{ try{ if(UI.phase==='app') offlineSave(true); }catch(e){} },9000
 function maisView(){
   const off=Object.values(S.acts).filter(a=>a.active===false).sort((a,b)=>a.name.localeCompare(b.name));
   let h='<h2 class="sec">Mais</h2>';
-  h+=`<h2 class="sec">Viagens</h2><div class="acc"><div class="ab" style="padding-top:12px"><div class="btns"><button class="btn pri" data-act="trips">Trocar de viagem</button><button class="btn" data-act="tripnew">＋ Nova viagem</button></div></div></div>`;
+  h+=`<h2 class="sec">Viagens</h2><div class="acc"><div class="ab" style="padding-top:12px"><div class="btns"><button class="btn pri" data-act="trips">Trocar de viagem</button>${isOwner()?'<button class="btn" data-act="tripnew">＋ Nova viagem</button>':''}</div></div></div>`;
   h+=`<h2 class="sec">Sem internet</h2><div class="acc"><div class="ab" style="padding-top:12px"><p class="help" style="margin:0 0 8px">Ingressos, vouchers e bilhetes ficam guardados neste aparelho e abrem sem sinal.${UI.offline?` Guardados: <b>${UI.offline.ok} de ${UI.offline.total}</b>.`:''}</p><div class="btns"><button class="btn" data-act="offsave">Guardar arquivos da viagem</button></div></div></div>`;
-  h+=`<h2 class="sec">Esta viagem</h2><div class="acc"><div class="ab" style="padding-top:12px"><p><b>${esc(trip().title)}</b> · ${fmtDM(trip().start)} a ${fmtDM(trip().end)}</p><div class="btns"><button class="btn" data-act="tripedit">Título e datas</button><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${trip().photo?'<button class="btn" data-act="photodel">Foto padrão</button>':''}</div>${trip().photo?`<div class="field" style="margin-top:8px"><label>Enquadramento da miniatura</label><div class="seg pfoc">${[['15%','Esquerda'],['50%','Centro'],['85%','Direita']].map(([v,l])=>`<button class="${photoPos(trip())===v?'on g':''}" data-act="photopos" data-v="${v}">${l}</button>`).join('')}</div><div class="help">Escolha o lado da foto onde estão as pessoas. A miniatura da lista de viagens corta as laterais.</div></div>`:''}
+  if(isOwner()) h+=`<h2 class="sec">Esta viagem</h2><div class="acc"><div class="ab" style="padding-top:12px"><p><b>${esc(trip().title)}</b> · ${fmtDM(trip().start)} a ${fmtDM(trip().end)}</p><div class="btns"><button class="btn" data-act="tripedit">Título e datas</button><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${trip().photo?'<button class="btn" data-act="photodel">Foto padrão</button>':''}</div>${trip().photo?`<div class="field" style="margin-top:8px"><label>Enquadramento da miniatura</label><div class="seg pfoc">${[['15%','Esquerda'],['50%','Centro'],['85%','Direita']].map(([v,l])=>`<button class="${photoPos(trip())===v?'on g':''}" data-act="photopos" data-v="${v}">${l}</button>`).join('')}</div><div class="help">Escolha o lado da foto onde estão as pessoas. A miniatura da lista de viagens corta as laterais.</div></div>`:''}
   <div class="lblg" style="margin-top:12px">Cidades por período</div>${places().map(x=>`<div class="trv"><div class="grow"><b>${esc(x.city)}</b><small>${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small></div><button class="btn" data-act="placeedit" data-id="${x.id}">✏️</button></div>`).join('')||`<div class="help">Só a cidade padrão: ${esc(trip().city||'não definida')}. Para viagens com várias cidades, cadastre cada período.</div>`}
   <div class="btns" style="margin-top:6px"><button class="btn" data-act="placenew">＋ Cidade e período</button></div>
   <div class="lblg" style="margin-top:12px">Casa</div><div class="trv"><div class="grow"><b>${esc(homeAddr()||'Não cadastrada')}</b><small>Partida do 1º dia e chegada do último, na linha do dia</small></div><button class="btn" data-act="homeedit">${icn('edit')}</button></div>${fxConfigHTML()}</div></div>`;
@@ -2401,12 +2462,12 @@ const fmtBRL = n => 'R$\u00a0'+fmtNum(n||0); /* espaço que não quebra: R$ e va
 const dayKey = iso => 'd'+String(iso).replace(/-/g,'');
 const EXCAT=new Proxy({},{get:(_,c)=>exK(CARDX[c]||'outros')[2]});
 function firstDay(id){ const pl=actPlacements(id); return pl.length? pl[0][1].day : ''; }
-function expActs(){
-  return Object.values(S.acts).map(a=>({a,v:parseBRL(a.paid)})).filter(x=>x.v>0).map(x=>Object.assign(x,{day:firstDay(x.a.id)}));
+function expActs(){ if(hideMoney()) return [];
+  return Object.values(S.acts).filter(a=>!(a.priv&&restrictMoney())).map(a=>({a,v:parseBRL(a.paid)})).filter(x=>x.v>0).map(x=>Object.assign(x,{day:firstDay(x.a.id)}));
 }
-function expExtras(iso){
+function expExtras(iso){ if(hideMoney()) return [];
   const m=((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{};
-  return Object.entries(m).map(([id,e])=>({id,d:(e&&e.d)||'Outras despesas',v:+(e&&e.v)||0,ts:(e&&e.ts)||0,k:exKind(e||{}),a:(e&&e.a&&S.acts[e.a])?e.a:'',cur:(e&&e.cur)||'BRL',vo:e&&e.vo})).filter(e=>e.v>0).sort((a,b)=>a.ts-b.ts);
+  return Object.entries(m).map(([id,e])=>({id,priv:!!(e&&e.priv),d:(e&&e.d)||'Outras despesas',v:+(e&&e.v)||0,ts:(e&&e.ts)||0,k:exKind(e||{}),a:(e&&e.a&&S.acts[e.a])?e.a:'',cur:(e&&e.cur)||'BRL',vo:e&&e.vo})).filter(e=>e.v>0&&!(e.priv&&restrictMoney())).sort((a,b)=>a.ts-b.ts);
 }
 function dayExpense(iso){
   const acts=expActs().filter(x=>x.day===iso), ex=expExtras(iso);
@@ -2416,17 +2477,18 @@ function tripExpense(){
   const acts=expActs(); let extras=0; DAYS.forEach(d=>expExtras(d.iso).forEach(e=>extras+=e.v));
   return {acts,extras,total:acts.reduce((s,x)=>s+x.v,0)+extras};
 }
-function dayExpHTML(iso){
+function dayExpHTML(iso){ if(hideMoney()) return '';
   const t=dayExpense(iso).total;
   return `<div class="dexp"><button class="dsum" data-act="dayexp" data-day="${iso}">Gastos do dia<b class="${t>0?'pos':''}">${fmtBRL(t)}</b></button><button class="db add" data-act="extra" data-day="${iso}">${icn('wallet')}Despesa</button><button class="db ext" data-act="extrato">${icn('receipt')}Extrato</button></div>`;
 }
-function spendHTML(a,p){
+function spendHTML(a,p){ if(hideMoney()||(a.priv&&restrictMoney())) return ''; if(!isOwner()) return spendView(a);
   const v=parseBRL(a.paid);
   const xt=exLinked(a.id);
   if(!v&&!xt) return `<button class="spendb" data-act="spend" data-id="${a.id}">＋ Lançar gasto</button>`;
   const fd=firstDay(a.id);
   return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Gasto ${fmtBRL(v+xt)}${xt?` <small>· ${v?fmtBRL(v)+' + ':''}extras ${fmtBRL(xt)}</small>`:''}${fd&&fd!==p.day&&v?` <small>· somado em ${dayShort(fd)}</small>`:''}</button>`;
 }
+function spendView(a){ const v=parseBRL(a.paid)+exLinked(a.id); return v?`<span class="spent">Gasto ${fmtBRL(v)}</span>`:''; }
 function spendSheet(id){
   const a=S.acts[id]; if(!a) return; const cur=parseBRL(a.paid), fd=firstDay(id);
   openSheet(`<h3>${esc(a.name)}</h3><p class="help" style="margin:-4px 0 12px">Valor gasto de fato${fd?`. Entra nos gastos de ${dayShort(fd)}`:''}, feita ou não a atividade.</p>
@@ -2481,6 +2543,7 @@ function extraSheet(iso,id,link){
   ${fxBlockHTML('ex',id?(e.cur||'BRL'):dayCur(iso),id?(e.vo!=null?e.vo:e.v):'',e.fx||'')}
   <div class="field"><label for="exday">Dia</label><select id="exday">${DAYS.map(d=>`<option value="${d.iso}" ${d.iso===iso?'selected':''}>${WD[d.wd]} ${d.n}</option>`).join('')}</select></div>
   <div class="field" id="exalink" ${NOLINK.includes(k)?'hidden':''}><label for="exa">Ligar a uma atividade (soma no custo dela)</label><select id="exa"><option value="">Nenhuma</option>${opts.map(x=>`<option value="${x}" ${x===lk?'selected':''}>${esc(S.acts[x].name)}</option>`).join('')}</select></div>
+  ${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" id="expriv" ${e.priv?'checked':''}><span><b>Restrita</b> · não aparece para quem tem gastos restritos</span></label>`:''}
   <div class="btns"><button class="btn pri" data-ok data-act="extraok">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="extradel" data-day="${iso}" data-id="${id}">Excluir</button>`:''}</div></div>`);
   setTimeout(()=>{ const i=$('#exv'); if(i){ i.focus(); i.select&&i.select(); } fxSync('ex',iso,false); },260);
 }
@@ -2505,14 +2568,14 @@ function dayExpSheet(iso){
 /* Extrato: três leituras (categoria, atividade, dia) e três ordens (data, maior valor, menor valor). */
 function expItems(){ const L=[];
   expActs().forEach(x=>L.push({t:'card',id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:x.a.name,ts:0}));
-  DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo})));
+  DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv})));
   return L; }
 const isCarCost = x => x.k==='carro' || (CARK.includes(x.k)&&x.a&&S.acts[x.a]&&S.acts[x.a].cat==='carro');
 function exSorter(){ const s=UI.exS||'data'; return s==='desc'?(a,b)=>b.v-a.v : s==='asc'?(a,b)=>a.v-b.v : (a,b)=>(a.day||'9').localeCompare(b.day||'9')||a.ts-b.ts; }
 function exRow(x,ctx){ const sub=exK(x.k)[2]; const la=x.t==='ex'&&x.a&&S.acts[x.a]&&ctx!=='act'?' · '+esc(S.acts[x.a].name):''; const dd=ctx!=='dia'&&x.day?' · '+dayShort(x.day):'';
   return x.t==='card'
     ? `<button class="exr" data-act="spend" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${ctx==='cat'?'reserva':sub} · roteiro${dd}</small></span><b>${fmtBRL(x.v)}</b></button>`
-    : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
+    : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.priv?'restrita · ':''}${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
 const sumV = L => L.reduce((s,x)=>s+x.v,0);
 /* ===== Moedas e câmbio =====
    Cada despesa pode ser em qualquer moeda. Padrão: moeda da cidade do dia > moeda da viagem > real.
@@ -2709,7 +2772,7 @@ function timeOf(a,ev,p){ const f=a.f||{}; const ok=v=>/^\d{1,2}:\d{2}$/.test(Str
 const isoAdd=(iso,n)=>{ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 function arrOff(f,day){ const v=String((f||{}).arrDate||''); if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&day) return Math.max(0,Math.min(2,dayDiff(day,v))); if(/\+ ?2|2 dias/i.test(v)) return 2; if(v) return 1; return 0; }
-function editSheet(pid,newDay){
+function editSheet(pid,newDay){ if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
   const isNew=!pid; const p=isNew?{day:newDay,role:'opc',slot:'',time:'',tag:'',done:false}:S.plan[pid]; const a=isNew?defaultAct('atracao'):S.acts[p.act];
   const sel=(name,val,opts)=>`<select name="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const optc=(name,val,opts)=>`<div class="opts">${opts.map(([v,l,c])=>`<label${c?` style="--c:${c}"`:''}><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}>${l}</label>`).join('')}</div>`;
@@ -2724,9 +2787,9 @@ function editSheet(pid,newDay){
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
    <div class="field" data-cats="atracao,outro"><label>Tempo de visita sugerido (opcional)</label><input type="text" name="dur" value="${esc(a.dur||'')}" placeholder="Ex.: 2h30 a 3h"><div class="help">Aparece logo abaixo do nome, no card fechado.</div></div>
    <div class="field" data-cats="atracao,refeicao,outro,hotel"><label>Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`,true)}
-  ${grp('Valores',`
+  ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
-   <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>
+   <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para quem tem gastos restritos</span></label>`:''}
    <div class="field" data-cats="atracao"><label>Custo</label>${optc('cost',a.cost||'',[['','Não se aplica','var(--muted)'],['free','🆓 Grátis','var(--okfill)'],['paid','💰 Pago','var(--gold)']])}</div>`,true)}
   ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro')}
   ${grp('Compra e reserva',`
@@ -2774,7 +2837,7 @@ function saveEdit(){
   const day=g('day'); const sched=g('sched'); const buy=g('buy');
   let schedDone=g('schedDone')==='1'; if(sched!=='date'&&sched!=='time') schedDone=false;
   if(buy==='done'&&old.buy!=='done'&&sched==='date'&&!schedDone) schedDone=true;
-  const act=Object.assign({},old,{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')?day:'',schedTime:sched==='time'?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,f,details,notes:'',dur:g('dur').trim(),durEst:(g('dur').trim()===(old.dur||''))?!!old.durEst:false});
+  const act=Object.assign({},old,isOwner()?{priv:!!(root.querySelector('[name="priv"]')||{}).checked}:{},{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')?day:'',schedTime:sched==='time'?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,f,details,notes:'',dur:g('dur').trim(),durEst:(g('dur').trim()===(old.dur||''))?!!old.durEst:false});
   if(sched==='date'&&schedDone&&!act.schedDate) act.schedDate=day;
   { const c=g('acity').trim(); if(c) act.city=c; else delete act.city; }
   if(EDLOC&&act.geofix&&act.geofix.m){ act.geofix=Object.assign({},act.geofix); delete act.geofix.m; if(!Object.keys(act.geofix).length) delete act.geofix; }
@@ -2825,8 +2888,16 @@ document.addEventListener('click',e=>{
     case 'issdel': if(confirm('Excluir este ponto?')){ closeSheet(); commit({['meta.issues.'+id]:DEL}); } break;
     case 'travnew': travSheet(null); break;
     case 'travedit': travSheet(id); break;
-    case 'travsave': { const r=$('#travform'); const tid=r.dataset.id||('t'+uid()); const nome=r.querySelector('[name="nome"]').value.trim(); if(!nome){ toast('Informe o nome'); break; } const cpf=r.querySelector('[name="cpf"]').value.replace(/\D/g,''); const nasc=r.querySelector('[name="nasc"]').value; const cur=((S.meta.travelers||{})[tid])||{o:Date.now()}; closeSheet(); commit({['meta.travelers.'+tid]:Object.assign({},cur,{nome,cpf,nasc})}); toast('Viajante salvo'); break; }
-    case 'travdel': if(confirm('Excluir este viajante e os documentos dele?')){ closeSheet(); filesOf(((S.meta.travelers||{})[id]||{}).docs).forEach(d=>stDel(d.path)); commit({['meta.travelers.'+id]:DEL}); } break;
+    case 'travpick': travPick(); break;
+    case 'travfrom': { const y=(PEOPLE||{})[v]; if(y) travSheet(null,Object.assign({pid:v},y)); break; }
+    case 'accset': { const box=t.closest('.accs'); if(box) box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); break; }
+    case 'travsave': { const r=$('#travform'); const tid=r.dataset.id||('t'+uid()); const q=n=>(r.querySelector(`[name="${n}"]`)||{}).value||''; const nome=q('nome').trim(); if(!nome){ toast('Informe o nome'); break; }
+      const email=q('email').trim().toLowerCase(); if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('Confira o e-mail'); break; }
+      const sv=k=>((r.querySelector(`.accs[data-k="${k}"] button.on`)||{}).dataset||{}).v; const acc=email&&!OWNERS.includes(email)?{r:sv('r')==='1',g:sv('g')||'n',e:sv('e')==='1'}:null;
+      const cur=((S.meta.travelers||{})[tid])||{o:Date.now()}; const pid=r.dataset.pid||cur.pid||('p'+uid());
+      const rec=Object.assign({},cur,{nome,cpf:q('cpf').replace(/\D/g,''),nasc:q('nasc'),email,pid}); if(acc) rec.acc=acc; else delete rec.acc; if(!email) delete rec.email;
+      const trv=Object.assign({},S.meta.travelers||{},{[tid]:rec}); closeSheet(); commit({['meta.travelers.'+tid]:rec,acl:aclOf(trv)}); peopleSave(pid,personOf(rec)); toast('Viajante salvo'); break; }
+    case 'travdel': if(confirm('Tirar esta pessoa da viagem? Ela continua no cadastro para outras viagens. Os documentos enviados nesta viagem são apagados.')){ closeSheet(); filesOf(((S.meta.travelers||{})[id]||{}).docs).forEach(d=>stDel(d.path)); const trv=Object.assign({},S.meta.travelers||{}); delete trv[id]; commit({['meta.travelers.'+id]:DEL,acl:aclOf(trv)}); } break;
     case 'fadd': uploadSheet('act',id); break;
     case 'metro': metroSheet(day); break;
     case 'metrotxt': dayTextSheet(day); break;
@@ -2915,7 +2986,7 @@ document.addEventListener('click',e=>{
       const kk=(r.querySelector('[name="exk"]:checked')||{}).value||'outros'; const d=(($('#exd')||{}).value||'').trim()||exK(kk)[2]; let la=($('#exa')||{}).value||''; if(NOLINK.includes(kk)) la=''; if(CARK.includes(kk)&&carOn(($('#exday')||{}).value||r.dataset.day)) la=carOn(($('#exday')||{}).value||r.dataset.day);
       const oday=r.dataset.day, oid=r.dataset.id, nday=($('#exday')||{}).value||oday; const old=oid? ((((S.meta.exp||{})[dayKey(oday)])||{})[oid]||{}) : {};
       const upd={}; const nid=oid||uid(); if(oid&&nday!==oday) upd['meta.exp.'+dayKey(oday)+'.'+oid]=DEL;
-      upd['meta.exp.'+dayKey(nday)+'.'+nid]=Object.assign({d,v:n,k:kk,ts:old.ts||Date.now()},la?{a:la}:{},X.cur!=='BRL'?{cur:X.cur,vo:X.vo,fx:X.fx,sp:X.sp}:{}); if(!(S.meta||{}).expV) upd['meta.expV']=2; closeSheet(); commit(upd); toast((oid?'Despesa atualizada: ':'Despesa lançada: ')+(X.cur!=='BRL'?fmtCur(X.vo,X.cur)+' = ':'')+fmtBRL(n)); break; }
+      upd['meta.exp.'+dayKey(nday)+'.'+nid]=Object.assign({d,v:n,k:kk,ts:old.ts||Date.now()},la?{a:la}:{},X.cur!=='BRL'?{cur:X.cur,vo:X.vo,fx:X.fx,sp:X.sp}:{},(($('#expriv')||{}).checked)?{priv:true}:{}); if(!(S.meta||{}).expV) upd['meta.expV']=2; closeSheet(); commit(upd); toast((oid?'Despesa atualizada: ':'Despesa lançada: ')+(X.cur!=='BRL'?fmtCur(X.vo,X.cur)+' = ':'')+fmtBRL(n)); break; }
     case 'extraedit': extraSheet(day,id); break;
     case 'xcat': { const r=$('#exform'); if(!r) break; r.querySelectorAll('.xcats button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); r.querySelectorAll('.xsubs label').forEach(l=>{ l.hidden=l.dataset.xc!==v; }); const cur=r.querySelector('[name="exk"]:checked'); if(!cur||cur.closest('label').hidden){ const f=r.querySelector(`.xsubs label[data-xc="${v}"] input`); if(f) f.checked=true; } exLinkSync(); break; }
     case 'pendtab': UI.pendTab=v; saveUI(); render(); break;
@@ -3051,7 +3122,8 @@ function applyPatches(){
   DATA_PATCHES.forEach(pt=>{ if(done[pt.id]||(pt.trip&&pt.trip!==tripKey())) return; Object.assign(u,pt.run()); u['meta.patches.'+pt.id]=true; });
   if(Object.keys(u).length){ patching=true; commit(normalizeUpd(u)); toast('Roteiro atualizado'); setTimeout(()=>{patching=false;},4000); }
 }
-function maybeMigrate(){
+let GUEST_TRIPS=null;
+function maybeMigrate(){ if(!isOwner()) return; peopleSync();
   const v=(S.meta&&S.meta.seedV)||1;
   if(v<12&&!migrating){ migrating=true; commit({'meta.seedV':12}); return; }
   applyPatches(); tripArchive(); tripIndexSync();
@@ -3079,14 +3151,20 @@ async function startCloud(){
     CLOUD.signIn=async()=>{ const prov=new authM.GoogleAuthProvider(); try{ await authM.signInWithPopup(auth,prov); }catch(e){ if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)) await authM.signInWithRedirect(auth,prov); else throw e; } };
     CLOUD.signOut=()=>authM.signOut(auth);
     let unsub=null;
-    authM.onAuthStateChanged(auth,user=>{
+    authM.onAuthStateChanged(auth,async user=>{
       if(unsub){unsub();unsub=null;} CLOUD.ready=false;
       if(!user){ UI.user=null; UI.phase='login'; render(); return; }
       const allowed=(CFG.allowedEmails||[]).map(s=>s.toLowerCase());
-      if(allowed.length && !allowed.includes((user.email||'').toLowerCase())){ UI.err='A conta '+user.email+' não tem acesso a este guia.'; UI.phase='login'; render(); authM.signOut(auth); return; }
+      const me=(user.email||'').toLowerCase(); let tref=ref;
+      if(allowed.length && !allowed.includes(me)){
+        /* Convidado: só as viagens em que ele foi incluído com acesso. */
+        let L=[]; try{ const qs=await fsM.getDocs(fsM.query(fsM.collection(db,'trips'),fsM.where('acl.emails','array-contains',me))); qs.forEach(d=>{ const t=((d.data().meta||{}).trip)||{}; L.push({id:d.id,title:t.title||'Viagem',start:t.start||'',end:t.end||'',city:t.city||'',photo:/^(https?:|img\/)/.test(t.photo||'')?t.photo:'',pos:t.photoPos||'50%'}); }); }catch(e){ console.warn('convidado',e); }
+        if(!L.length){ UI.err='A conta '+user.email+' não tem acesso a nenhuma viagem.'; UI.phase='login'; render(); authM.signOut(auth); return; }
+        GUEST_TRIPS=L; if(!L.some(x=>x.id===tripKey())){ localStorage.setItem('voyager_trip',L.sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0].id); location.reload(); return; }
+      }
       UI.user=user; UI.err='';
-      unsub=fsM.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-        if(!snap.exists()){ if(!snap.metadata.fromCache){ fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
+      unsub=fsM.onSnapshot(tref,{includeMetadataChanges:true},snap=>{
+        if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){ fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
         const d=snap.data(); S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
         CLOUD.ready=true; UI.phase='app'; UI.sync= snap.metadata.hasPendingWrites?'saving':(snap.metadata.fromCache?'offline':'ok'); render(); if(!snap.metadata.fromCache) maybeMigrate();
       },err=>{ UI.err=(err.code==='permission-denied'?'Sem permissão. Confira as regras do Firestore e o e-mail autorizado.':err.message); UI.phase='login'; render(); });

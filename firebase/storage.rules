@@ -1,23 +1,27 @@
 rules_version = '2';
-// Storage: arquivos de reserva, documentos dos viajantes e foto do topo.
-// Regras publicadas no console em 08/12/2026: só os participantes, com e-mail verificado;
-// envio limitado a PDF ou imagem de até 20 MB.
+// Storage (v39, 12/12/2026). Publicar no console: Storage > Regras.
+// Administradores: tudo. Convidado: lê os arquivos das viagens em que está (acl.emails)
+// e envia se puder editar (acl.edit). PDF ou imagem de até 20 MB.
 service firebase.storage {
   match /b/{bucket}/o {
-    function participante() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in [
-          'holanda_rodrigo@hotmail.com',
-          'cynthia.pimenta@hotmail.com'
-        ];
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function admin() {
+      return signed() && me() in ['holanda_rodrigo@hotmail.com', 'cynthia.pimenta@hotmail.com'];
     }
-    match /trips/{tripId}/{allPaths=**} {
-      allow read, delete: if participante();
-      allow create, update: if participante()
-        && request.resource.size < 20 * 1024 * 1024
+    function acl(tripId) {
+      return firestore.get(/databases/(default)/documents/trips/$(tripId)).data.get('acl', {'emails': [], 'edit': []});
+    }
+    function guest(tripId, k) { return signed() && me() in acl(tripId).get(k, []); }
+    function okFile() {
+      return request.resource.size < 20 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
             || request.resource.contentType == 'application/pdf');
+    }
+    match /trips/{tripId}/{allPaths=**} {
+      allow read: if admin() || guest(tripId, 'emails');
+      allow delete: if admin() || guest(tripId, 'edit');
+      allow create, update: if (admin() || guest(tripId, 'edit')) && okFile();
     }
   }
 }

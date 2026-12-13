@@ -1,15 +1,25 @@
 rules_version = '2';
-// Firestore: regras publicadas no console (conferidas em 09/12/2026).
-// Só os participantes, com e-mail verificado, leem e gravam.
+// Firestore (v39, 12/12/2026). Publicar no console: Firestore Database > Regras.
+// Administradores (Rodrigo e Cynthia) leem e gravam tudo.
+// Convidado: lê a viagem se o e-mail estiver em acl.emails; grava se estiver em acl.edit,
+// sem poder mudar a própria lista de acesso. _index e _people: só administradores.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function admin() {
+      return signed() && me() in ['holanda_rodrigo@hotmail.com', 'cynthia.pimenta@hotmail.com'];
+    }
+    function inList(d, k) { return signed() && me() in d.get('acl', {}).get(k, []); }
+
     match /trips/{tripId} {
-      allow read, write: if request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [
-          'holanda_rodrigo@hotmail.com',
-          'cynthia.pimenta@hotmail.com'
-        ];
+      allow get: if admin() || inList(resource.data, 'emails');
+      // Convidado lista só com where('acl.emails','array-contains', e-mail dele).
+      allow list: if admin() || (signed() && me() in resource.data.acl.emails);
+      allow create, delete: if admin();
+      allow update: if admin()
+        || (inList(resource.data, 'edit')
+            && request.resource.data.get('acl', null) == resource.data.get('acl', null));
     }
   }
 }

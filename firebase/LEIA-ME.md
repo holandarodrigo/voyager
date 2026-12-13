@@ -93,3 +93,15 @@ Faça **só depois** que os dois celulares (Rodrigo e Cynthia) estiverem na v38 
 6. Se algo travar: na mesma tela, **Desaplicar** (Unenforce) volta ao normal em poucos minutos.
 
 O que isso protege: alguém com a configuração pública do Firebase (que fica no HTML) não consegue ler nem gravar fora do app, mesmo tentando.
+
+## 8. Acessos por viagem (a partir da v39): publicar as regras novas
+
+Sem este passo os convidados não conseguem entrar (para vocês dois nada muda).
+
+1. Console do Firebase → **Firestore Database** → aba **Regras** → apague tudo e cole o conteúdo de `firebase/firestore.rules` deste repositório → **Publicar**.
+2. Console → **Storage** → aba **Regras** → cole `firebase/storage.rules` → **Publicar**.
+   - Se aparecer um aviso pedindo permissão para o Storage consultar o Firestore, aceite (é o que deixa o convidado abrir os vouchers da viagem dele).
+3. No app: Info › Viajantes › ✏️ na pessoa → e-mail da conta Google + Roteiro / Gastos / Editar → Salvar.
+4. A pessoa abre https://holandarodrigo.github.io/voyager/ e entra com aquele e-mail. Ela só vê as viagens em que foi incluída.
+
+O que é bloqueado de verdade pelo Firebase: quem entra, quais viagens vê, quem grava. O que é escondido só na tela: gastos (Não / Restrito / Total) e as despesas marcadas como restritas.
