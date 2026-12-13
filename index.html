@@ -478,6 +478,54 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .top .row{margin-top:2px}
 .top h1{font-size:28px!important}
 
+/* ===== v44: topo cartão flutuante (2a) ===== */
+.top.t2{background:var(--snow);padding:calc(10px + env(safe-area-inset-top)) 14px 6px!important}
+.t2 .hph{position:relative;overflow:hidden;height:200px;border-radius:24px;background:linear-gradient(135deg,#1f3b4d,#0d1117 70%)}
+.t2 .hph .tl{position:absolute;z-index:2;top:10px;left:10px}
+.t2 .hph .tr{position:absolute;z-index:2;top:8px;right:8px;display:flex;gap:8px}
+.t2 .hph .sync,.t2 .hph .thm,.t2.mini .thm{background:rgba(8,14,18,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.t2 .sync{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px}
+.t2 .thm{width:36px;height:36px;color:#F4D58A}
+.tcard{margin:-46px 12px 0;position:relative;z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 40px rgba(0,0,0,.35);color:var(--ink)}
+.tcr{display:flex;align-items:flex-start;gap:10px}.tcr h1{margin:0;font-size:26px!important;line-height:1.08;color:var(--ink)}.tcr .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.tsw2{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.tch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.t2 .tstc{background:var(--soft);color:var(--ink)}
+.tmon{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px 3px 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:left}
+.tmon span{display:flex;flex-direction:column;line-height:1.15}.tmon b{font-size:13px}.tmon small{font-size:11px;color:#22A06B;font-weight:700}.tmon small.neg{color:var(--bad)}
+.tcard .cdt{font-size:13px;color:var(--muted)}
+.t2.mini{padding-bottom:8px!important}
+.mrow{display:flex;align-items:center;gap:10px}
+.mav{position:relative;width:48px;height:48px;border-radius:24px;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--gold);padding:0;background:var(--soft)}
+.mav .avi{display:grid;place-items:center;width:100%;height:100%;font-weight:800;font-size:20px;color:var(--gold)}
+.sdot{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:7px;border:2px solid var(--snow);background:#94A3B8;z-index:2}.sdot.ok{background:#22A06B}.sdot.saving{background:var(--gold)}.sdot.offline,.sdot.local{background:#E5484D}
+.mtt{flex:1;min-width:0;text-align:left;background:none;color:var(--ink);padding:0}.mtt b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtt small{color:var(--muted);font-size:12px}
+.t2.mini .tr{display:flex;gap:6px}
+.dexp .cota{display:block;font-size:11px;color:var(--muted);font-weight:600}
+/* funcionamento por dia */
+.ohr{display:grid;grid-template-columns:64px 1fr auto 1fr;gap:6px;align-items:center;margin-bottom:6px}.ohd{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.ohr span{font-size:12px;color:var(--muted)}
+/* ===== Resumo da viagem (B detalhado / A bilhete) ===== */
+.rsg{margin-bottom:12px}
+.rkp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rkp>button{text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:inherit}
+.rkp small{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}.rkp b{font-size:24px}.rkp i{font-style:normal;font-size:12px;color:var(--muted);display:block}
+.rtr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.rtr>span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--soft);font-size:12.5px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}.rtr .ico{color:var(--c);width:18px;height:18px}
+.rlg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:6px}.rlg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:-1px}
+.rst{display:grid;grid-template-columns:40px 24px 1fr auto;align-items:center;width:100%;min-height:64px;text-align:left;background:none;color:inherit;padding:0}
+.rst .dn{text-align:right;padding-right:8px}.rst .dn small{display:block;font-size:10px;font-weight:700;color:var(--muted)}.rst .dn b{font-size:19px}
+.rst .ln{position:relative;align-self:stretch;display:flex;justify-content:center;align-items:center}.rst .ln:before{content:'';position:absolute;top:0;bottom:0;width:7px;background:var(--gold)}.rst .ln i{position:relative;width:18px;height:18px;border-radius:9px;background:var(--paper);border:4px solid var(--gold);box-sizing:border-box;z-index:1}
+.rst.first .ln:before{top:50%}.rst.last .ln:before{bottom:50%}
+.rst .tx{padding-left:10px;min-width:0}.rst .tx b{display:block;font-size:13.5px}.rst .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;align-items:center}.rst .dots span{width:11px;height:11px;border-radius:6px}.rst .dots .s{border:2px solid var(--muted);box-sizing:border-box}.rst .dots .ico{width:15px;height:15px;color:var(--c)}
+.rst .vl{text-align:right;padding-left:6px;font-size:12.5px}.rst .vl b{display:block}.rst .vl small{display:block;color:var(--muted);font-size:11px}
+.rex{margin:0 0 6px 64px;border-left:2px dashed var(--line);padding:2px 0 8px 10px}
+.rsi{display:grid;grid-template-columns:44px 22px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;padding:7px 8px;border-radius:10px;background:var(--soft);margin-bottom:4px;color:inherit;font-size:13px}
+.rsi .t{color:var(--muted);font-size:12px}.rsi .ico{color:var(--c);width:16px;height:16px}.rsi .r{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-left:4px}.rsi .v{font-weight:700;font-size:12.5px}.rsi.op{opacity:.75}
+.rexb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rbp{background:#F4EFE6;color:#141413;border-radius:18px;overflow:hidden;margin-bottom:12px}.rbp .h{background:#B4532A;color:#fff;padding:9px 14px;display:flex;justify-content:space-between;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.rbp .rt{padding:14px;display:flex;align-items:center;gap:10px}.rbp .rt b{font:800 34px ui-monospace,Menlo,monospace;line-height:1}.rbp .rt small{display:block;font-size:11px;color:#6B6459}.rbp .ar{flex:1;border-top:2px dotted #CFC6B6}
+.rbp .gr{padding:0 14px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rbp .gr small{display:block;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#6B6459}.rbp .gr b{font:700 14px ui-monospace,Menlo,monospace}
+.rbp .cut{border-top:2px dashed #CFC6B6;margin:0 12px}.rbp .nm{padding:12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rbp .nm>button{border:1.5px solid #141413;border-radius:12px;padding:8px 10px;text-align:left;background:none;color:#141413}.rbp .nm b{font:800 28px ui-monospace,Menlo,monospace}
+.rbp .tt{margin:0 14px 14px;background:#141413;color:#F4EFE6;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 28px);text-align:left}.rbp .tt b{font:800 20px ui-monospace,Menlo,monospace}
 /* ===== v12: filtros, pendências, conflitos, viajantes ===== */
 :root{--c-onibus:#174C54;--c-trem:#4D7C0F;--c-metro:#B4637E;--c-maritimo:#1D4ED8;--roleFixo:#4D7C0F;--onfixo:#FFFFFF;--must:#C2410C;--mustbg:#FFEDD5;--recc:#6D5BD0;--recbg:#EDE9FE;--issue:#B3263E;--issuebg:#FCE3E7}
 :root[data-theme="dark"]{--c-onibus:#7FB6BF;--c-trem:#A3E635;--c-metro:#F7A8BE;--c-maritimo:#3B82F6;--roleFixo:#84CC16;--onfixo:#0B0F14;--must:#FDBA74;--mustbg:#3A2412;--recc:#C4B5FD;--recbg:#2A2347;--issue:#FF8A9B;--issuebg:#3A1A21}
@@ -1302,16 +1350,40 @@ function countdownHTML(){
   else if(st==='conf'||st==='plan'){ if(t<a) txt=`Faltam <b>${days(t,a)}</b> dias`; else if(st==='conf'&&t<=b&&isOwner()) txt=`<button class="tstart" data-act="tstset" data-v="trip">${icn('st_trip')} Começa hoje: iniciar viagem</button>`; }
   return `${statusChip()}${txt?`<span class="cdt">${txt}</span>`:''}`;
 }
+const SVG_SWAP='M7 7h13l-3-3M17 17H4l3 3', SVG_CLOUD='M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z';
+const svgI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function rangeTxt(t){ t=t||trip(); if(!t.start||!t.end) return ''; const a=t.start.split('-'), b=t.end.split('-'); const n=x=>+x;
+  return a[1]===b[1]? `${n(a[2])} a ${n(b[2])} de ${MESES[n(a[1])-1].slice(0,3)}` : `${n(a[2])} ${MESES[n(a[1])-1].slice(0,3)} a ${n(b[2])} ${MESES[n(b[1])-1].slice(0,3)}`; }
+/* Avatar redondo das outras abas: imagem própria (meta.trip.avatar) ou a capa; enquadramento próprio. */
+function avImg(T){ T=T||trip(); const src=T.avatar||T.photo; if(!src) return `<span class="avi">${esc((T.title||'V').slice(0,1))}</span>`;
+  return T.avatarPos? pimg(src,xyOf(T.avatarPos,'50% 50%'),T.avatarZoom) : pimg(src,thumbXY(T),T.thumbPos?T.thumbZoom:T.photoZoom); }
+/* Orçamento: saldo = orçamento − tudo que já tem valor; cota = saldo ÷ dias que faltam (todos, se não iniciou; de hoje em diante, em viagem). */
+function budgetInfo(){ const b=parseBRL(trip().budget); if(!(b>0)||hideMoney()) return null; const tot=tripExpense().total, saldo=b-tot, st=tripStatus(trip()), td=todayISO();
+  let days=[]; if(st==='plan'||st==='conf') days=DAYS.map(d=>d.iso); else if(st==='trip') days=DAYS.map(d=>d.iso).filter(x=>x>=td);
+  return {budget:b,total:tot,saldo,days,cota:days.length?saldo/days.length:null}; }
+function cotaFor(iso){ const B=budgetInfo(); return B&&B.cota!=null&&B.days.includes(iso)?B.cota:null; }
+function moneyChip(){ if(hideMoney()) return ''; const B=budgetInfo(), tot=tripExpense().total;
+  return `<button class="tmon" data-act="extrato" aria-label="Abrir despesas realizadas"><span><b>${fmtBRL(tot)}</b>${B?`<small class="${B.saldo<0?'neg':''}">Saldo ${fmtBRL(B.saldo)}</small>`:''}</span>${svgI('m9 6 6 6-6 6',14)}</button>`; }
+function cdtText(){ if(!DAYS.length) return ''; const t=todayISO(), a=DAYS[0].iso, b=DAYS[DAYS.length-1].iso, st=tripStatus(trip());
+  const days=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
+  if(st==='trip') return t<a?`Embarque em <b>${days(t,a)}</b> dias`: t<=b?`Dia <b>${days(a,t)+1}</b> de ${DAYS.length}`:'';
+  if(st==='conf'||st==='plan'){ if(t<a) return `Faltam <b>${days(t,a)}</b> dias`; if(st==='conf'&&t<=b&&isOwner()) return `<button class="tstart" data-act="tstset" data-v="trip">${icn('st_trip')} Começa hoje: iniciar viagem</button>`; }
+  return ''; }
+function countdownHTML(){ const c=cdtText(); return `${statusChip()}${c?`<span class="cdt">${c}</span>`:''}`; }
 function headerHTML(){
-  const syncMap={ok:['☁ Sincronizado','ok'],saving:['Salvando…','saving'],offline:['Sem conexão: salva ao voltar','offline'],local:['Só neste aparelho','local']};
+  const syncMap={ok:['Sincronizado','ok'],saving:['Salvando…','saving'],offline:['Sem conexão: salva ao voltar','offline'],local:['Só neste aparelho','local']};
   const s=syncMap[UI.sync]||syncMap.local;
   const dk=document.documentElement.dataset.theme==='dark';
   const tb=`<button class="thm" data-act="theme" aria-label="${dk?'Usar tema claro':'Usar tema escuro'}" title="${dk?'Tema claro':'Tema escuro'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dk?SVG_SUN:SVG_MOON}"/></svg></button>`;
   const T=trip();
-  const ur=canEdit()?`${HIST.u.length?`<button class="thm" data-act="undo" aria-label="Desfazer: ${esc(HIST.u[HIST.u.length-1].l)}" title="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC.undo}"/></svg></button>`:''}${HIST.r.length?`<button class="thm" data-act="redo" aria-label="Refazer" title="Refazer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC.redo}"/></svg></button>`:''}`:'';
-  return `<header class="top ${UI.tab!=='dias'?'slim':''}"><div class="hphoto" role="img" aria-label="Foto da viagem">${T.photo?pimg(T.photo,photoXY(T),T.photoZoom):''}<div class="tr">${ur}${tb}</div></div>
-  <div class="row"><div><h1>${esc(T.title)}</h1><div class="sub">${esc(T.sub||'')}</div></div><div class="rtc"><span class="sync ${s[1]}">${s[0]}</span><button class="tsw" data-act="trips" aria-label="Trocar de viagem">Viagens ▾</button></div></div>
-  <div class="count">${countdownHTML()}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
+  const ub=(a,d,l)=>`<button class="thm" data-act="${a}" aria-label="${esc(l)}" title="${a==='undo'?'Desfazer':'Refazer'}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`;
+  const ur=canEdit()?`${HIST.u.length?ub('undo',IC.undo,'Desfazer: '+HIST.u[HIST.u.length-1].l):''}${HIST.r.length?ub('redo',IC.redo,'Refazer'):''}`:'';
+  const syncEl=`<span class="sync ${s[1]}">${svgI(SVG_CLOUD,14)}${s[0]}</span>`;
+  if(UI.tab!=='dias') return `<header class="top t2 mini"><div class="mrow"><button class="mav" data-act="trips" aria-label="Trocar de viagem">${avImg(T)}<i class="sdot ${s[1]}" title="${s[0]}"></i></button><button class="mtt" data-act="trips"><b>${esc(T.title)}</b><small>${TST[tripStatus(T)][0]} · ${esc(rangeTxt(T))}</small></button><div class="tr">${ur}${tb}</div></div></header>`;
+  const c=cdtText();
+  return `<header class="top t2"><div class="hph">${T.photo?pimg(T.photo,photoXY(T),T.photoZoom):''}<div class="tl">${syncEl}</div><div class="tr">${ur}${tb}</div></div>
+  <div class="tcard"><div class="tcr"><div class="grow"><h1>${esc(T.title)}</h1><div class="sub">${esc([T.sub,/\d/.test(T.sub||'')?'':rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</div></div><button class="tsw2" data-act="trips" aria-label="Trocar de viagem">${svgI(SVG_SWAP)}</button></div>
+  <div class="tch">${statusChip()}${moneyChip()}</div>${c?`<div class="cdt">${c}</div>`:''}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
 }
 function totalPend(){
   return pendList().filter(x=>x.any&&x.ess&&x.a.req!=='rec').length+issues().filter(x=>!x.done&&!x.ign).length;
@@ -2413,14 +2485,14 @@ async function travPick(){ const P=await peopleLoad(); const inTrip=new Set(Obje
   openSheet(`<h3>Adicionar viajante</h3>${L.length?`<div class="lblg">Do cadastro</div>${L.map(([pid,y])=>`<button class="mi" data-act="travfrom" data-v="${pid}">${esc(y.nome)}<small>${y.email?esc(y.email):'sem e-mail · só viajante'}</small></button>`).join('')}`:'<div class="help">Ninguém no cadastro além de quem já está na viagem.</div>'}
   <div class="btns"><button class="btn pri" data-act="travnew">＋ Pessoa nova</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
 /* ----- Viagem (título, datas, foto) ----- */
-function cropSheet(target){ const t=trip(); if(!t.photo) return; target=target||'capa';
-  const ic=target==='icone'; const pos=ic?thumbXY(t):photoXY(t); const m=pos.match(/(\d+)% (\d+)%/);
-  UI.crop={t:target,x:+m[1],y:+m[2],z:zOk(ic?(t.thumbPos?t.thumbZoom:t.photoZoom):t.photoZoom)};
-  const box=(st)=>`<div class="crp" style="${st}">${pimg(t.photo,pos,UI.crop.z)}</div>`;
+function cropSheet(target){ const t=trip(); target=target||'capa'; const av=target==='avatar'; const src=av?(t.avatar||t.photo):t.photo; if(!src){ toast('Envie uma imagem primeiro'); return; }
+  const ic=target==='icone'; const pos=av?(t.avatarPos?xyOf(t.avatarPos,'50% 50%'):thumbXY(t)):ic?thumbXY(t):photoXY(t); const m=pos.match(/(\d+)% (\d+)%/);
+  UI.crop={t:target,x:+m[1],y:+m[2],z:zOk(av?(t.avatarPos?t.avatarZoom:(t.thumbPos?t.thumbZoom:t.photoZoom)):ic?(t.thumbPos?t.thumbZoom:t.photoZoom):t.photoZoom)};
+  const box=(st)=>`<div class="crp" style="${st}">${pimg(src,pos,UI.crop.z)}</div>`;
   openSheet(`<h3>Enquadrar a foto</h3>
-  <div class="seg" style="margin-bottom:10px"><button class="${!ic?'on g':''}" data-act="cropopen" data-v="capa">Capa</button><button class="${ic?'on g':''}" data-act="cropopen" data-v="icone">Ícone da viagem</button></div>
-  <div class="help" style="margin-bottom:10px">Arraste para mover e use o zoom. ${ic?'O ícone aparece na lista de viagens.':'Vale para a capa da aba Dias e a faixa das outras abas.'}</div>
-  ${ic?`<div class="lblg">Ícone · lista de viagens</div>${box('width:252px;height:138px')}`:`<div class="lblg">Capa · aba Dias</div>${box('aspect-ratio:3/1')}<div class="lblg">Faixa · outras abas</div>${box('aspect-ratio:6/1')}`}
+  <div class="seg" style="margin-bottom:10px"><button class="${!ic?'on g':''}" data-act="cropopen" data-v="capa">Capa</button><button class="${ic?'on g':''}" data-act="cropopen" data-v="icone">Ícone</button><button class="${av?'on g':''}" data-act="cropopen" data-v="avatar">Círculo</button></div>
+  <div class="help" style="margin-bottom:10px">Arraste para mover e use o zoom. ${av?'O círculo aparece no topo das abas Pendências, Info e Mais.':ic?'O ícone aparece na lista de viagens.':'Vale para a capa da aba Dias e a faixa das outras abas.'}</div>
+  ${av?`<div class="lblg">Círculo · topo das outras abas</div>${box('width:200px;height:200px;border-radius:100px;margin-left:auto;margin-right:auto')}`:ic?`<div class="lblg">Ícone · lista de viagens</div>${box('width:252px;height:138px')}`:`<div class="lblg">Capa · aba Dias</div>${box('aspect-ratio:3/1')}<div class="lblg">Faixa · outras abas</div>${box('aspect-ratio:6/1')}`}
   <div class="field"><label>Zoom</label><input type="range" id="cropz" min="1" max="3" step="0.05" value="${UI.crop.z}"></div>
   <div class="btns"><button class="btn pri" data-act="cropsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`);
   const els=[...document.querySelectorAll('#sheet .crp')];
@@ -2436,12 +2508,18 @@ function tripSheet(){
   <div class="field"><label>Título</label><input type="text" name="title" value="${esc(t.title)}"></div>
   <div class="field"><label>Subtítulo</label><input type="text" name="sub" value="${esc(t.sub||'')}"></div>
   <div class="two"><div class="field"><label>Início</label><input type="date" name="start" value="${esc(t.start)}"></div><div class="field"><label>Fim</label><input type="date" name="end" value="${esc(t.end)}"></div></div>
+  <div class="field"><label>Orçamento da viagem (R$)</label><input type="text" name="budget" inputmode="decimal" value="${esc(t.budget||'')}" placeholder="Ex.: 25.000"><div class="help">O que já tem valor é descontado; o saldo vira uma cota por dia que falta (some quando a viagem é concluída).</div></div>
   <div class="field"><label>Sigla (começa o nome dos arquivos)</label><input type="text" name="code" maxlength="8" value="${esc(tripCode(t))}" placeholder="${esc(tripCodeAuto(t))}" autocapitalize="characters"></div>
   <div class="help">As cidades ficam em Mais › Cidades por período.</div>
   <div class="help">Atividades em dias fora do período deixam de aparecer na aba Dias, mas não são apagadas.</div>
   <div class="btns"><button class="btn pri" data-act="tripsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
 }
-function photoUpload(file){
+function avatarUpload(file){ if(!canUpload()){ toast('Precisa estar conectado à nuvem'); return; }
+  const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); const W=Math.min(800,img.width); c.width=W; c.height=Math.round(img.height*W/img.width); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(async bl=>{ if(!bl){ toast('Não foi possível ler a imagem'); return; } const path=`trips/${tripKey()}/trip/avatar-${uid()}.jpg`; const old=trip().avatarPath;
+      try{ const url=await stPut(path,bl,pct=>toast('Enviando imagem · '+pct+'%')); commit(Object.assign({'meta.trip.avatar':url,'meta.trip.avatarPath':path,'meta.trip.avatarPos':'50% 50%','meta.trip.avatarZoom':1},trashUpd(old))); toast('Imagem redonda atualizada'); setTimeout(()=>cropSheet('avatar'),400); }catch(e){ toast(stErr(e)); } },'image/jpeg',.86); };
+    img.onerror=()=>toast('Não foi possível ler a imagem'); img.src=r.result; }; r.readAsDataURL(file); }
+function photoUpload(file,kind){ if(kind==='avatar') return avatarUpload(file);
   const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{
     let w=Math.min(1200,img.width), q=.78, out='';
     for(let k=0;k<6;k++){ const c=document.createElement('canvas'); c.width=w; c.height=Math.round(img.height*w/img.width); c.getContext('2d').drawImage(img,0,0,c.width,c.height); out=c.toDataURL('image/jpeg',q); if(out.length<320000) break; q-=.1; w=Math.round(w*.85); }
@@ -2472,6 +2550,37 @@ function infoSections(all){
   L.sort((a,b)=>a.o-b.o);
   return all? L : L.filter(x=>!x.hid);
 }
+/* ===== Resumo da viagem: B (mapa de linha, padrão) e A (bilhete resumido) ===== */
+const TRL={voo:'Voos',carro:'Carros alugados',onibus:'Ônibus / van',trem:'Trem',maritimo:'Barco',metro:'Metrô'};
+function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S.acts[p.act]&&S.acts[p.act].active!==false).map(([pid,p])=>({pid,p,a:S.acts[p.act]})).sort((x,y)=>(x.p.order||0)-(y.p.order||0)); }
+function resStats(){ const r={atr:[0,0],rest:[0,0],tr:{},hotel:new Set(),nights:0};
+  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||!DAYS.some(d=>d.iso===p.day)) return; const fx=p.role==='fixo'?0:1;
+    if(a.cat==='atracao') r.atr[fx]++; else if(a.cat==='refeicao') r.rest[fx]++; else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&p.role==='fixo') (r.tr[a.cat]=r.tr[a.cat]||new Set()).add(a.id); });
+  r.nights=DAYS.filter(d=>stayAt(d.iso).length).length; return r; }
+function resumoHTML(){ const v=UI.resv||'b'; return `<div class="seg rsg"><button class="${v==='b'?'on g':''}" data-act="resv" data-v="b">Mapa detalhado</button><button class="${v==='a'?'on g':''}" data-act="resv" data-v="a">Bilhete resumido</button></div>`+(v==='a'?resumoA():resumoB()); }
+function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=!hideMoney();
+  const k=(cat,lab,n,sub)=>`<button data-act="gocat" data-v="${cat}"><small>${lab}</small><b style="color:${(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`;
+  let h=`<div class="rkp">${k('atracao','Atrações',R.atr[0],'fixas · +'+R.atr[1]+' sugestões')}${k('refeicao','Restaurantes',R.rest[0],'fixos · +'+R.rest[1]+' sugestões')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
+  const tr=Object.entries(R.tr); if(tr.length) h+=`<div class="rtr">${tr.map(([c,set])=>`<span style="--c:${CAT[c].color}">${ico(c)}<b>${set.size}</b> ${TRL[c]||CAT[c].label}</span>`).join('')}</div>`;
+  h+=`<div class="rlg"><span><i style="background:var(--c-atracao)"></i>atração</span><span><i style="background:var(--c-refeicao)"></i>restaurante</span><span><i style="border:2px solid var(--muted);box-sizing:border-box"></i>sugestão</span><span>toque no dia para abrir</span></div>`;
+  UI.resOpen=UI.resOpen||{};
+  DAYS.forEach((d,i)=>{ const L=dayPl(d.iso); const fx=L.filter(x=>x.p.role==='fixo'), sg=L.filter(x=>x.p.role!=='fixo'&&['atracao','refeicao'].includes(x.a.cat));
+    const dots=fx.filter(x=>x.a.cat==='atracao').map(()=>`<span style="background:var(--c-atracao)"></span>`).join('')+fx.filter(x=>x.a.cat==='refeicao').map(()=>`<span style="background:var(--c-refeicao)"></span>`).join('')+sg.map(()=>'<span class="s"></span>').join('')+[...new Set(fx.filter(x=>TRANSP.includes(x.a.cat)).map(x=>x.a.cat))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${CAT[c].color}">${ico(c)}</span>`).join('');
+    const ex=money?dayExpense(d.iso).total:0, ct=money?cotaFor(d.iso):null, op=!!UI.resOpen[d.iso];
+    h+=`<button class="rst ${i===0?'first':''} ${i===DAYS.length-1?'last':''}" data-act="resday" data-day="${d.iso}" aria-expanded="${op}"><span class="dn"><small>${WD[d.wd].toUpperCase()}</small><b>${d.n}</b></span><span class="ln"><i></i></span><span class="tx"><b>${esc(dayTitle(d)||'')}</b><span class="dots">${dots}</span></span><span class="vl">${money?`<b>${fmtBRL(ex)}</b>${ct!=null?`<small>cota ${fmtBRL(ct)}</small>`:''}`:''}</span></button>`;
+    if(op){ h+=`<div class="rex">${L.map(x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
+        return `<button class="rsi ${x.p.role==='fixo'?'':'op'}" data-act="goto" data-pid="${x.pid}" style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${ico(x.a.cat)}<span>${esc(x.a.name)}${x.p.role!=='fixo'?`<span class="r">${x.p.role==='sug'?'sugestão':'opção'}</span>`:''}</span><span class="v">${val}</span></button>`; }).join('')||'<div class="help">Nada no roteiro deste dia.</div>'}
+      <div class="rexb">${money?`<button class="btn" data-act="dayexp" data-day="${d.iso}">Extrato do dia · ${fmtBRL(ex)}</button>`:''}<button class="btn" data-act="goday" data-day="${d.iso}">Abrir o dia</button></div></div>`; } });
+  return h; }
+function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideMoney(), B=budgetInfo();
+  const cod=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'—';
+  const home=(String(homeAddr()||'').split(',').slice(-1)[0]||'').replace(/\d+/g,'').trim()||'Casa', dest=(places()[0]||{}).city||T.city||T.title;
+  const nv=Object.values(R.tr).reduce((s,x)=>s+x.size,0), tv=Object.keys((S.meta&&S.meta.travelers)||{}).length;
+  return `<div class="rbp"><div class="h"><span>VOYAGER · CARTÃO DE EMBARQUE</span><span>${esc(tripCode())}</span></div>
+  <div class="rt"><div><b>${esc(cod(home))}</b><small>${esc(home)}</small></div><span class="ar"></span>${icn('st_trip')}<span class="ar"></span><div style="text-align:right"><b>${esc(cod(dest))}</b><small>${esc(dest)}</small></div></div>
+  <div class="gr"><div><small>EMBARQUE</small><b>${fmtDM(T.start)}</b></div><div><small>RETORNO</small><b>${fmtDM(T.end)}</b></div><div><small>DURAÇÃO</small><b>${DAYS.length} DIAS</b></div><div><small>VIAJANTES</small><b>${tv||'—'}</b></div><div><small>TRANSPORTES</small><b>${nv}</b></div><div><small>NOITES</small><b>${R.nights}</b></div></div>
+  <div class="cut"></div><div class="nm"><button data-act="gocat" data-v="atracao"><small>ATRAÇÕES</small><br><b>${R.atr[0]}</b> fixas<br><small>+${R.atr[1]} sugestões</small></button><button data-act="gocat" data-v="refeicao"><small>RESTAURANTES</small><br><b>${R.rest[0]}</b> fixos<br><small>+${R.rest[1]} sugestões</small></button></div>
+  ${money?`<button class="tt" data-act="extrato"><span><small>TOTAL DA VIAGEM${B?' · SALDO '+fmtBRL(B.saldo):''}</small><br><b>${fmtBRL(TT.total)}</b></span>${svgI('m9 6 6 6-6 6')}</button>`:''}</div>`; }
 function infoView(){
   const checks=S.meta.checks||{};
   const groups={}; confirmItems().forEach(x=>{(groups[x.g]=groups[x.g]||[]).push([x.id,x.t]);});
@@ -2480,7 +2589,8 @@ function infoView(){
   let h='<h2 class="sec">Informações gerais</h2>';
   if(!hideMoney()) h+='<div id="despesas">'+acc('despesas','Despesas realizadas · '+fmtBRL(TT.total),despesasHTML())+'</div>';
   infoSections().filter(x=>!(x.kind==='cost'&&hideMoney())).forEach(x=>{
-    const body = x.kind==='issues'
+    const body = x.id==='resumo' ? resumoHTML()+(x.b?`<div style="margin-top:12px">${md(x.b)}</div>`:'')+`<div class="btns"><button class="btn" data-act="editinfo" data-v="resumo">Editar texto do resumo</button></div>`
+      : x.kind==='issues'
       ? (issues().map(issueRow).join('')||'<div class="help">Nenhum ponto registrado.</div>')+`<div class="btns" style="margin-top:8px"><button class="btn" data-act="issnew">＋ Novo ponto</button></div>`
       : x.kind==='cost' ? costHTML()
       : x.kind==='trav' ? travHTML()
@@ -2609,7 +2719,7 @@ function maisView(){
   let h='<h2 class="sec">Mais</h2>';
   h+=`<h2 class="sec">Viagens</h2><div class="acc"><div class="ab" style="padding-top:12px"><div class="btns"><button class="btn pri" data-act="trips">Trocar de viagem</button>${isOwner()?'<button class="btn" data-act="tripnew">＋ Nova viagem</button>':''}</div></div></div>`;
   h+=`<h2 class="sec">Sem internet</h2><div class="acc"><div class="ab" style="padding-top:12px"><p class="help" style="margin:0 0 8px">Ingressos, vouchers e bilhetes ficam guardados neste aparelho e abrem sem sinal.${UI.offline?` Guardados: <b>${UI.offline.ok} de ${UI.offline.total}</b>.`:''}</p><div class="btns"><button class="btn" data-act="offsave">Guardar arquivos da viagem</button></div></div></div>`;
-  if(isOwner()) h+=`<h2 class="sec">Esta viagem</h2><div class="acc"><div class="ab" style="padding-top:12px"><p><b>${esc(trip().title)}</b> · ${fmtDM(trip().start)} a ${fmtDM(trip().end)}</p><div class="btns"><button class="btn" data-act="tripedit">Título e datas</button><label class="btn">Trocar foto do topo (3:1)<input type="file" accept="image/*" id="photofile" style="display:none"></label>${trip().photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="help">Ideal: 2400×800 px (3:1), com os rostos na faixa do meio. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>
+  if(isOwner()) h+=`<h2 class="sec">Esta viagem</h2><div class="acc"><div class="ab" style="padding-top:12px"><p><b>${esc(trip().title)}</b> · ${fmtDM(trip().start)} a ${fmtDM(trip().end)}</p><div class="btns"><button class="btn" data-act="tripedit">Título e datas</button><label class="btn">Trocar foto do topo (3:1)<input type="file" accept="image/*" id="photofile" style="display:none"></label>${trip().photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${trip().avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 2400×800 px (3:1), com os rostos na faixa do meio. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>
   <div class="lblg" style="margin-top:12px">Cidades por período</div>${places().map(x=>`<div class="trv"><div class="grow"><b>${esc(x.city)}</b><small>${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small></div><button class="btn" data-act="placeedit" data-id="${x.id}">✏️</button></div>`).join('')||`<div class="help">Nenhuma cidade cadastrada. Cadastre ao menos uma: ela define a previsão do tempo, a moeda e a busca no Maps.</div>`}
   <div class="btns" style="margin-top:6px"><button class="btn" data-act="placenew">＋ Cidade e período</button></div>
   <div class="lblg" style="margin-top:12px">Casa</div><div class="trv"><div class="grow"><b>${esc(homeAddr()||'Não cadastrada')}</b><small>Partida do 1º dia e chegada do último, na linha do dia</small></div><button class="btn" data-act="homeedit">${icn('edit')}</button></div>${fxConfigHTML()}</div></div>`;
@@ -2652,8 +2762,8 @@ function tripExpense(){
   return {acts,extras,total:acts.reduce((s,x)=>s+x.v,0)+extras};
 }
 function dayExpHTML(iso){ if(hideMoney()) return '';
-  const t=dayExpense(iso).total;
-  return `<div class="dexp"><button class="dsum" data-act="dayexp" data-day="${iso}">Gastos do dia<b class="${t>0?'pos':''}">${fmtBRL(t)}</b></button><button class="db add" data-act="extra" data-day="${iso}">${icn('wallet')}Despesa</button><button class="db ext" data-act="extrato">${icn('receipt')}Extrato</button></div>`;
+  const t=dayExpense(iso).total, ct=cotaFor(iso);
+  return `<div class="dexp"><button class="dsum" data-act="dayexp" data-day="${iso}">Gastos do dia<b class="${t>0?'pos':''}">${fmtBRL(t)}${ct!=null?`<small class="cota">cota ${fmtBRL(ct)}</small>`:''}</b></button><button class="db add" data-act="extra" data-day="${iso}">${icn('wallet')}Despesa</button><button class="db ext" data-act="extrato">${icn('receipt')}Extrato</button></div>`;
 }
 function spendHTML(a,p){ if(hideMoney()||(a.priv&&restrictMoney())) return ''; if(!isOwner()) return spendView(a);
   const v=parseBRL(a.paid);
@@ -2897,7 +3007,7 @@ const PRICEK={atracao:['price','Preço de tabela (texto livre)','Ex.: R$ 120 adu
 const HK={breakfast:'hotel',breakfastHours:'hotel',reception:'hotel',host:'casa',access:'casa',rules:'casa'};
 const HKIND=[['hotel','Hotel ou pousada'],['casa','Airbnb, apartamento ou casa']];
 const hkind=f=>{ const v=String((f&&f.kind)||'').toLowerCase(); return v==='casa'||/airbnb|apart|apto|casa|aluguel|flat|loft|chal/.test(v)?'casa':v?'hotel':''; };
-function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat]||[]).filter(([k])=>k!==pk&&k!=='openDays'&&!(ROUTE.includes(cat)&&k==='dep')&&!(cat==='carro'&&k===(EDEV==='end'?'dropoffTime':'pickupTime'))&&!(k==='address'&&cat!=='hotel')).map(([k,l])=>{
+function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat]||[]).filter(([k])=>k!==pk&&k!=='openDays'&&!(k==='hours'&&['atracao','refeicao','outro'].includes(cat))&&!(ROUTE.includes(cat)&&k==='dep')&&!(cat==='carro'&&k===(EDEV==='end'?'dropoffTime':'pickupTime'))&&!(k==='address'&&cat!=='hotel')).map(([k,l])=>{
   if(k==='arrDate'){ const o=arrOff(f,EDDAY); const raw=String(f.arrDate||''); return `<div class="field"><label>Chegada</label><div class="opts">${[[0,'Mesmo dia'],[1,'+1 dia'],[2,'+2 dias']].map(([v,t])=>`<label><input type="radio" name="f_arrOff" value="${v}" ${o===v?'checked':''}>${t}</label>`).join('')}</div>${raw&&!/^\d{4}-\d{2}-\d{2}$/.test(raw)?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:''}</div>`; }
   if(cat==='hotel'&&k==='address') return '';
   if(RANGEF.includes(k)) return timeFieldHTML(k,k==='hours'?'Horário de funcionamento':l,f[k],true);
@@ -2917,7 +3027,7 @@ const grp=(t,inner,open,cats)=>`<details class="fgroup" ${open?'open':''} ${cats
 let EDF={}, EDEV='start', EDDAY='', EDLOC=false;
 /* Campos de horário estruturados, guardados como texto legível (o resto do app só exibe):
    faixa "09:00–17:00 · obs" (hours, breakfastHours) e hora única "14:00 · obs" (checkin, checkout). */
-const RANGEF=['hours','breakfastHours'], ONEF=['checkin','checkout'];
+const RANGEF=['hours','breakfastHours','reception'], ONEF=['checkin','checkout'];
 const tz2=(h,m)=>String(+h).padStart(2,'0')+':'+String(m==null||m===''?'00':m).padStart(2,'0');
 function tmParse(v){ v=String(v||'').trim(); const T=`(\\d{1,2})\\s*(?::|h)\\s*(\\d{2})?\\s*h?`;
   const ok=(h,m)=>+h<24&&(!m||+m<60);
@@ -2926,6 +3036,20 @@ function tmParse(v){ v=String(v||'').trim(); const T=`(\\d{1,2})\\s*(?::|h)\\s*(
   m=v.match(new RegExp('^(?:a partir d[ae]s?|após|até|ate|from)?\\s*'+T+'$','i')); if(m&&ok(m[1],m[2])) return {a:tz2(m[1],m[2]),b:'',obs:'',canon:false,conv:true};
   return {a:'',b:'',obs:v,canon:!v}; }
 const tinH=(name,v)=>`<input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="${name}" value="${esc(v||'')}">`;
+/* Tempo de visita: faixa "1h30 a 2h" escolhida em seletores (passos de 15 min). */
+const DURS=(()=>{ const o=[]; for(let m=15;m<=12*60;m+=m<120?15:30) o.push(m); return o; })();
+const durTxt=m=>m<60?m+'min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+function durMin1(t){ const m=String(t||'').trim().match(/^(\d{1,2})\s*h\s*(\d{1,2})?\s*(?:min)?$|^(\d{1,3})\s*min$/i); if(!m) return null; return m[3]?+m[3]:(+m[1])*60+(+(m[2]||0)); }
+function durRangeHTML(v){ const raw=String(v||'').trim(); const pts=raw.split(/\s+(?:a|até|-|–)\s+/); let a=durMin1(pts[0]), b=pts[1]?durMin1(pts[1]):null; const ok=raw===''||(a!=null&&(pts.length===1||b!=null));
+  const opt=(sel)=>`<option value="">—</option>`+DURS.map(m=>`<option value="${m}" ${sel===m?'selected':''}>${durTxt(m)}</option>`).join('');
+  return `<div class="field" data-cats="atracao,outro"><label>Tempo de visita sugerido (opcional)</label><div class="trow"><select name="dur_a">${opt(a)}</select><span>a</span><select name="dur_b">${opt(b)}</select></div><div class="help">${ok?'Aparece logo abaixo do nome, no card fechado. O segundo campo é opcional.':'Antes estava escrito: '+esc(raw)+'. Escolha a faixa acima para trocar.'}</div><input type="hidden" name="dur_old" value="${esc(ok?'':raw)}"></div>`; }
+/* Funcionamento no padrão do Google Maps: cada dia aberto com seu horário. a.openH = {"1":"09:00–17:00", ...} */
+function openHText(a){ const H=a&&a.openH; if(!H||!Object.keys(H).length) return ''; const ord=[1,2,3,4,5,6,0]; const val=i=>H[i]!=null?(H[i]||'aberto'):'fechado';
+  const out=[]; let st=null, pv=null, last=null; ord.forEach(i=>{ const v=val(i); if(v===pv){ last=i; return; } if(st!=null) out.push([st,last,pv]); st=i; last=i; pv=v; }); out.push([st,last,pv]);
+  return out.map(([x,y,v])=>(x===y?WD[x]:WD[x]+'–'+WD[y])+' '+v).join(' · '); }
+function openHoursHTML(a){ const H=a.openH||{}; const wd=a.openWd||[]; const gen=tmParse((a.f||{}).hours||'');
+  const row=i=>{ const on=H[i]!=null||(!a.openH&&wd.includes(i)); const t=tmParse(H[i]||(on&&!a.openH?(a.f||{}).hours||'':'')); return `<div class="ohr"><label class="ohd"><input type="checkbox" name="wd" value="${i}" ${on?'checked':''}>${WD[i]}</label>${tinH('oh_a_'+i,t.a)}<span>às</span>${tinH('oh_b_'+i,t.b)}</div>`; };
+  return `<div class="field"><label>Dias e horários de funcionamento</label>${[1,2,3,4,5,6,0].map(row).join('')}<div class="btns" style="margin-top:6px"><button type="button" class="btn" data-act="ohcopy">Repetir o 1º horário nos dias marcados</button></div><div class="help">Nenhum dia marcado = sem restrição conhecida. Dia marcado sem horário = aberto, horário não informado.${(a.f||{}).openDays?' Informado antes: '+esc(a.f.openDays)+'.':''}${gen.obs&&!gen.a?' Antes: '+esc(a.f.hours)+'.':''}</div></div>`; }
 function timeFieldHTML(k,l,v,range){ const t=tmParse(v);
   return `<div class="field tfx"><label>${l}</label><div class="trow">${range?`<span>Abre</span>${tinH('f_'+k+'_a',t.a)}<span>Fecha</span>${tinH('f_'+k+'_b',t.b)}`:tinH('f_'+k+'_a',t.a)}</div>
   <input type="text" name="f_${k}_o" value="${esc(t.obs)}" placeholder="Observação (opcional)" autocomplete="off">${t.conv?`<div class="help">Convertido de: ${esc(v)}</div>`:!t.canon?'<div class="help">Texto antigo mantido como observação. Se quiser, marque os horários acima.</div>':''}</div>`; }
@@ -2955,11 +3079,11 @@ function editSheet(pid,newDay){ if(!canEdit()){ toast('Somente leitura nesta via
   ${grp('Básico',`
    <div class="field"><label>Categoria</label>${optc('cat',a.cat,Object.entries(CAT).map(([k,v])=>[k,ico(k)+' '+v.label,v.color]))}</div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
-   <div class="field"><label>Cidade</label><input type="text" name="acity" value="${esc(a.city||'')}" placeholder="Ex.: Florença (para viagens com várias cidades)"></div>
+   ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
    <div class="two"><div class="field"><label>Dia</label>${sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]))}</div><div class="field"><label id="ltday">${timeLabel(a.cat,EDEV)}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="time" value="${esc(p.time||timeOf(a,EDEV,p))}"></div></div>
    <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
-   <div class="field" data-cats="atracao,outro"><label>Tempo de visita sugerido (opcional)</label><input type="text" name="dur" value="${esc(a.dur||'')}" placeholder="Ex.: 2h30 a 3h"><div class="help">Aparece logo abaixo do nome, no card fechado.</div></div>
+   ${durRangeHTML(a.dur)}
    <div class="field" data-cats="atracao,refeicao,outro,hotel"><label>Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`,true)}
   ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
@@ -2975,7 +3099,7 @@ function editSheet(pid,newDay){ if(!canEdit()){ toast('Somente leitura nesta via
    <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
    <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'))}
   ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
-  ${grp('Funcionamento',`${(a.f||{}).openDays?`<div class="help" style="margin:0 0 6px">Informado: ${esc(a.f.openDays)}</div>`:''}<div class="field"><label>Dias em que abre (nenhum marcado = sem restrição conhecida)</label><div class="cbx">${WD.map((n,i)=>`<label><input type="checkbox" name="wd" value="${i}" ${wd.includes(i)?'checked':''}>${n}</label>`).join('')}</div></div>`,wd.length>0,'atracao,refeicao,outro')}
+  ${grp('Funcionamento',openHoursHTML(a),wd.length>0||!!a.openH,'atracao,refeicao,outro')}
   ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>`,true)}
   ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
   <div class="btns"><button class="btn pri" data-act="saveedit">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
@@ -3006,12 +3130,15 @@ function saveEdit(){
   if(cat==='carro'){ const k=ev==='end'?'dropoffTime':'pickupTime'; if(tm) f[k]=tm; else delete f[k]; }
   { const lc=g('aloc').trim(); const oldLoc=((old.f||{}).address)||(old.mapq&&old.mapq!=='-'?old.mapq:'');
     if(['atracao','refeicao','outro','hotel'].includes(cat)){ if(lc) f.address=lc; else delete f.address; } EDLOC=lc!==oldLoc; }
-  const wd=[...root.querySelectorAll('input[name="wd"]:checked')].map(e=>+e.value);
+  const wd=[...root.querySelectorAll('input[name="wd"]:checked')].map(e=>+e.value).sort();
+  let openH=null; if(root.querySelector('[name="oh_a_1"]')){ openH={}; wd.forEach(i=>{ const x=(root.querySelector(`[name="oh_a_${i}"]`)||{}).value||'', y=(root.querySelector(`[name="oh_b_${i}"]`)||{}).value||''; openH[i]=x?(y?x+'–'+y:x):''; }); if(!wd.length) openH=null;
+    if(['atracao','refeicao','outro'].includes(cat)){ const vals=[...new Set(Object.values(openH||{}))]; if(openH&&vals.length===1&&vals[0]) f.hours=vals[0]; else if(openH&&Object.values(openH).some(Boolean)) f.hours=openHText({openH}); else if(openH) delete f.hours; } }
+  const durA=+g('dur_a')||0, durB=+g('dur_b')||0; const durS=durA?(durTxt(durA)+(durB&&durB>durA?' a '+durTxt(durB):'')):(g('dur_old')||'');
   const details=g('details').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(': ');return i<0?{k:'',v:s}:{k:s.slice(0,i),v:s.slice(i+2)};});
   const day=g('day'); const sched=g('sched'); const buy=g('buy');
   let schedDone=g('schedDone')==='1'; if(sched!=='date'&&sched!=='time') schedDone=false;
   if(buy==='done'&&old.buy!=='done'&&sched==='date'&&!schedDone) schedDone=true;
-  const act=Object.assign({},old,isOwner()?{priv:!!(root.querySelector('[name="priv"]')||{}).checked}:{},{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')?day:'',schedTime:sched==='time'?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,f,details,notes:'',dur:g('dur').trim(),durEst:(g('dur').trim()===(old.dur||''))?!!old.durEst:false});
+  const act=Object.assign({},old,isOwner()?{priv:!!(root.querySelector('[name="priv"]')||{}).checked}:{},{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')?day:'',schedTime:sched==='time'?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,openH,f,details,notes:'',dur:durS,durEst:(durS===(old.dur||''))?!!old.durEst:false});
   if(sched==='date'&&schedDone&&!act.schedDate) act.schedDate=day;
   { const c=g('acity').trim(); if(c) act.city=c; else delete act.city; }
   if(EDLOC&&act.geofix&&act.geofix.m){ act.geofix=Object.assign({},act.geofix); delete act.geofix.m; if(!Object.keys(act.geofix).length) delete act.geofix; }
@@ -3110,7 +3237,7 @@ document.addEventListener('click',e=>{
     case 'issign': { const x=(S.meta.issues||{})[id]||{}; commit({['meta.issues.'+id+'.ign']:x.ign?DEL:true}); toast(x.ign?'Voltou para a lista':'Ignorado'); break; }
     case 'cpfshow': UI.cpf=UI.cpf||{}; UI.cpf[id]=!UI.cpf[id]; render(); break;
     case 'tripedit': tripSheet(); break;
-    case 'tripsave': { const r=$('#tripform'); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); const st=q('start'), en=q('end'); if(!st||!en||en<st){ toast('Confira as datas'); break; } closeSheet(); const cd=q('code').toUpperCase().replace(/[^A-Z0-9]/g,''); commit({'meta.trip.title':q('title')||'Viagem','meta.trip.sub':q('sub'),'meta.trip.start':st,'meta.trip.end':en,'meta.trip.code':cd&&cd!==tripCodeAuto(Object.assign({},trip(),{title:q('title'),start:st}))?cd:DEL}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Viagem atualizada'); break; }
+    case 'tripsave': { const r=$('#tripform'); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); const st=q('start'), en=q('end'); if(!st||!en||en<st){ toast('Confira as datas'); break; } closeSheet(); const cd=q('code').toUpperCase().replace(/[^A-Z0-9]/g,''); const bdg=parseBRL(q('budget')); commit({'meta.trip.budget':bdg>0?bdg:DEL,'meta.trip.title':q('title')||'Viagem','meta.trip.sub':q('sub'),'meta.trip.start':st,'meta.trip.end':en,'meta.trip.code':cd&&cd!==tripCodeAuto(Object.assign({},trip(),{title:q('title'),start:st}))?cd:DEL}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Viagem atualizada'); break; }
     case 'undo': histSheet('u'); break;
     case 'redo': histSheet('r'); break;
     case 'histdo': histDo(v,+t.dataset.n||1); break;
@@ -3119,7 +3246,8 @@ document.addEventListener('click',e=>{
       if((v==='plan'||v==='conf')&&(cur==='done'||cur==='trip')&&!confirm('Voltar a viagem para “'+TST[v][0]+'”? Ela deixa de contar como '+(cur==='done'?'feita':'em andamento')+'.')) break;
       closeSheet(); commit({'meta.trip.status':v}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Status: '+TST[v][0]); break; }
     case 'cropopen': cropSheet(v); break;
-    case 'cropsave': { const c=UI.crop; if(c){ const xy=Math.round(c.x)+'% '+Math.round(c.y)+'%', z=Math.round(c.z*100)/100; commit(c.t==='icone'?{'meta.trip.thumbPos':xy,'meta.trip.thumbZoom':z}:{'meta.trip.photoPos':xy,'meta.trip.photoZoom':z}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Enquadramento salvo'); } closeSheet(); break; }
+    case 'avatardel': commit(Object.assign({'meta.trip.avatar':DEL,'meta.trip.avatarPath':DEL,'meta.trip.avatarPos':DEL,'meta.trip.avatarZoom':DEL},trashUpd(trip().avatarPath))); toast('O círculo volta a usar a capa · ↶ desfaz'); break;
+    case 'cropsave': { const c=UI.crop; if(c){ const xy=Math.round(c.x)+'% '+Math.round(c.y)+'%', z=Math.round(c.z*100)/100; commit(c.t==='avatar'?{'meta.trip.avatarPos':xy,'meta.trip.avatarZoom':z}:c.t==='icone'?{'meta.trip.thumbPos':xy,'meta.trip.thumbZoom':z}:{'meta.trip.photoPos':xy,'meta.trip.photoZoom':z}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Enquadramento salvo'); } closeSheet(); break; }
     case 'photopos': commit({'meta.trip.photoPos':v}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Enquadramento salvo'); break;
     case 'photodel': commit(Object.assign({'meta.trip.photo':DEL,'meta.trip.photoPath':DEL,'meta.trip.photoPos':DEL,'meta.trip.photoZoom':DEL,'meta.trip.thumbPos':DEL,'meta.trip.thumbZoom':DEL},trashUpd(trip().photoPath))); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Foto removida · use ↶ para desfazer'); break;
     case 'toggle': UI.open.has(pid)?UI.open.delete(pid):UI.open.add(pid); render(); break;
@@ -3199,6 +3327,12 @@ document.addEventListener('click',e=>{
     case 'quickbuy': { const a=S.acts[id]; const upd={['acts.'+id+'.buy']:'done'}; if(a.sched==='date'&&!a.schedDone){ upd['acts.'+id+'.schedDone']=true; if(!a.schedDate){ const pl=actPlacements(id)[0]; if(pl) upd['acts.'+id+'.schedDate']=pl[1].day; } } commit(upd); toast('Registrado. Se tiver nº, preencha no card.'); break; }
     case 'quicksched': commit({['acts.'+id+'.schedDone']:true}); toast('Registrado. Ajuste data e hora no card.'); break;
     case 'goto': { closeSheet(); const p=S.plan[pid]; UI.tab='dias'; UI.day=p.day; UI.multi=false; UI.sel=[p.day]; UI.centerDay=true; UI.open.add(pid); saveUI(); render(); setTimeout(()=>{const el=document.querySelector(`[data-pid="${pid}"].card`); if(el) el.scrollIntoView({block:'center'});},50); break; }
+    case 'ohcopy': { const r=$('#editform'); if(!r) break; const on=[...r.querySelectorAll('input[name="wd"]:checked')].map(e=>+e.value); const o=[1,2,3,4,5,6,0].find(i=>on.includes(i)&&(r.querySelector(`[name="oh_a_${i}"]`)||{}).value); if(o==null){ toast('Preencha o horário de um dia marcado'); break; }
+      const A=r.querySelector(`[name="oh_a_${o}"]`).value, B=r.querySelector(`[name="oh_b_${o}"]`).value; on.forEach(i=>{ r.querySelector(`[name="oh_a_${i}"]`).value=A; r.querySelector(`[name="oh_b_${i}"]`).value=B; }); toast('Horário repetido'); break; }
+    case 'resv': UI.resv=v; saveUI(); render(); break;
+    case 'resday': UI.resOpen=UI.resOpen||{}; UI.resOpen[day]=!UI.resOpen[day]; render(); break;
+    case 'goday': closeSheet(); UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.centerDay=true; saveUI(); render(); window.scrollTo({top:0}); break;
+    case 'gocat': closeSheet(); UI.tab='dias'; UI.multi=true; UI.sel=DAYS.map(d=>d.iso); UI.cat=v; saveUI(); render(); window.scrollTo({top:0}); break;
     case 'infoacc': UI.infoOpen[v]=!UI.infoOpen[v]; saveUI(); render(); break;
     case 'openadd': addSheet(day||UI.day); break;
     case 'search': searchSheet(''); setTimeout(()=>{const i=$('#sq'); if(i) i.focus();},300); break;
@@ -3241,6 +3375,7 @@ document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
+  if(el.id==='avatarfile'){ const fl=el.files[0]; if(fl) avatarUpload(fl); el.value=''; return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); $('#editform').querySelectorAll('input[name^="f_"],select[name^="f_"]').forEach(i=>{ if(i.value) EDF[i.name.slice(2)]=i.value; else delete EDF[i.name.slice(2)]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
   if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
