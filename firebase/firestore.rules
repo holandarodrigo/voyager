@@ -1,5 +1,5 @@
 rules_version = '2';
-// Firestore (v39, 12/12/2026). Publicar no console: Firestore Database > Regras.
+// Firestore (v49, 13/12/2026). Publicar no console: Firestore Database > Regras.
 // Administradores (Rodrigo e Cynthia) leem e gravam tudo.
 // Convidado: lê a viagem se o e-mail estiver em acl.emails; grava se estiver em acl.edit,
 // sem poder mudar a própria lista de acesso. _index e _people: só administradores.
@@ -20,6 +20,13 @@ service cloud.firestore {
       allow update: if admin()
         || (inList(resource.data, 'edit')
             && request.resource.data.get('acl', null) == resource.data.get('acl', null));
+
+      // Leituras da IA (texto transcrito de cada arquivo): mesmo acesso da viagem.
+      match /leituras/{fileId} {
+        function trip() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+        allow read: if admin() || inList(trip(), 'emails');
+        allow write: if admin() || inList(trip(), 'edit');
+      }
     }
   }
 }
