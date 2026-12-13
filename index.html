@@ -644,17 +644,21 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .opts input{position:absolute;opacity:0;pointer-events:none}
 .opts label:has(input:checked){background:var(--c);border-color:var(--c);color:var(--onc)}
 .opts label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
-.pax{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px}
-.pxr{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--field)}
-.pxn{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.pxl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.pxm{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;font-size:12.5px;text-decoration:none;color:inherit;font:inherit;font-size:12.5px}
-.pxm i{font-style:normal;opacity:.7}
-.pxm.on{border:1.5px solid var(--c,#4ade80);background:color-mix(in srgb,var(--c,#4ade80) 20%,transparent);font-weight:700}
+.ied.lt{width:auto;min-height:34px;padding:0 9px;font-size:11.5px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-family:inherit}
+.ied.lt.off{opacity:.6;border-style:dashed}
+.lres{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);margin-bottom:10px}
+.lq{width:100%;box-sizing:border-box;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:inherit;font:inherit;margin-bottom:8px}
+.ltx{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;max-height:55vh;overflow:auto;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+.ltx mark{background:var(--gold);color:#1C1A17;border-radius:3px}
+.pax{display:grid;grid-template-columns:minmax(0,1fr) 46px 52px 60px;align-items:center;gap:6px 8px;margin:6px 0 10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+.pxh{font-size:10.5px;letter-spacing:0;color:var(--muted);text-align:center;white-space:nowrap}
+.pxh:first-child{text-align:left}
+.pxn{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxm{display:flex;align-items:center;justify-content:center;width:100%;height:40px;border-radius:10px;text-decoration:none;color:inherit;font:inherit;position:relative;padding:0}
+.pxm i{position:absolute;right:2px;top:0;font-style:normal;font-size:10px;opacity:.75}
+.pxm.on{border:1.5px solid var(--c,#4ade80);background:color-mix(in srgb,var(--c,#4ade80) 20%,transparent)}
 .pxm.off{border:1.5px dashed var(--line);background:transparent;opacity:.55}
-.pxs{display:flex;align-items:center;gap:6px;margin-left:auto}
-.pxs small{font-size:11px;color:var(--muted)}
-.pxs .seat{width:72px;min-height:40px;text-align:center;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
+.pax .seat{width:60px;height:40px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;box-sizing:border-box;padding:0}
 .legs .lgl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .legs .leg{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--field)}
 .legs .lgn{display:flex;flex-direction:column;min-width:70px}.legs .lgn.r{text-align:right;align-items:flex-end}
@@ -1563,7 +1567,7 @@ function friendlyBody(x,kind,id){ if(x.rotulo) return fnSafe(x.rotulo);
 const friendlyName=(x,kind,id)=>friendlyBase(x,kind,id)+'.'+fileExt(x);
 function fileRow(x,L,delAct,delId){
   const ti=tipoInfo(L,x.tipo); const who=x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):''; const kind=delAct==='ddel'?'doc':'act';
-  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="Original: ${esc(x.nome||'')}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(ti[2])}${who?' · '+esc(who):''}</b><small>${esc(friendlyName(x,kind,delId))}</small></span><span class="go">Abrir</span></a><button class="ied" data-act="fdl" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Baixar com nome amigável" title="Baixar">⤓</button><button class="ied" data-act="fren" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Renomear" title="Renomear">✎</button><button class="ied" data-act="${delAct}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Excluir arquivo">✕</button></div>`;
+  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="Original: ${esc(x.nome||'')}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(ti[2])}${who?' · '+esc(who):''}</b><small>${esc(friendlyName(x,kind,delId))}</small></span><span class="go">Abrir</span></a>${kind==='act'?(x.leit?`<button class="ied lt" data-act="leit" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Ver texto lido pela IA" title="Texto lido">Texto</button>`:(CFG.firebase&&(CFG.ai||{}).recaptchaSiteKey&&/pdf|image/.test(x.mime||'pdf')?`<button class="ied lt off" data-act="leitread" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Ler com IA" title="Ler com IA">Ler</button>`:'')):''}<button class="ied" data-act="fdl" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Baixar com nome amigável" title="Baixar">⤓</button><button class="ied" data-act="fren" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Renomear" title="Renomear">✎</button><button class="ied" data-act="${delAct}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Excluir arquivo">✕</button></div>`;
 }
 function fileRec(kind,id,fid){ return kind==='doc'?((((S.meta.travelers||{})[id]||{}).docs||{})[fid]):(((S.acts[id]||{}).files||{})[fid]); }
 const filePath=(kind,id,fid)=>(kind==='doc'?'meta.travelers.'+id+'.docs.':'acts.'+id+'.files.')+fid;
@@ -1595,9 +1599,9 @@ function pnrHTML(a){ const f=a.f||{}; const lb=a.cat==='voo'?'LOCALIZADOR':'RESE
   return `<div class="sels">${pnr}${two}${three}</div>`; }
 function paxHTML(a){
   const tv=travelers(); if(!tv.length) return ''; const fl=filesOf(a.files); const seat=a.seat||{}; const lbl=a.cat==='voo'?'Assento':'Poltrona';
-  const mk=(t,k,ico,nm)=>{ const f=fl.find(x=>x.viajante===t.id&&x.tipo===k);
-    return f?`<a class="pxm on" href="${esc(f.url)}" target="_blank" rel="noopener"><span>${ico}</span>${nm}<i>↗</i></a>`:`<button class="pxm off" data-act="paxup" data-id="${a.id}" data-t="${t.id}" data-k="${k}" aria-label="Enviar ${nm} de ${esc(t.nome.split(' ')[0])}"><span>${ico}</span>${nm}<i>＋</i></button>`; };
-  return `<div class="pax">${tv.map(t=>`<div class="pxr"><b class="pxn">${esc(t.nome.split(' ')[0])}</b><div class="pxl">${mk(t,'bilhete','🎫','Bilhete')}${mk(t,'embarque','📲','Cartão de embarque')}<div class="pxs"><small>${lbl}</small><input class="seat" data-id="${a.id}" data-t="${t.id}" value="${esc(seat[t.id]||'')}" maxlength="8" placeholder="22D" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${lbl} de ${esc(t.nome.split(' ')[0])}"></div></div></div>`).join('')}</div>`; }
+  const mk=(t,k,ico,nm)=>{ const f=fl.find(x=>x.viajante===t.id&&x.tipo===k); const who=esc(t.nome.split(' ')[0]);
+    return f?`<a class="pxm on" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Abrir ${nm} de ${who}" title="${nm}"><span>${ico}</span><i>↗</i></a>`:`<button class="pxm off" data-act="paxup" data-id="${a.id}" data-t="${t.id}" data-k="${k}" aria-label="Enviar ${nm} de ${who}" title="${nm}"><span>${ico}</span><i>＋</i></button>`; };
+  return `<div class="pax"><span class="pxh">Viajante</span><span class="pxh">Bilhete</span><span class="pxh">Embarque</span><span class="pxh">${lbl}</span>${tv.map(t=>`<b class="pxn">${esc(t.nome.split(' ')[0])}</b>${mk(t,'bilhete','🎫','Bilhete')}${mk(t,'embarque','📲','Cartão de embarque')}<input class="seat" data-id="${a.id}" data-t="${t.id}" value="${esc(seat[t.id]||'')}" maxlength="8" placeholder="—" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${lbl} de ${esc(t.nome.split(' ')[0])}">`).join('')}</div>`; }
 /* Escalas: f.legs = "SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20 · LA 3001" */
 function parseLegs(str){ return String(str||'').split(/;|\n/).map(x=>x.trim()).filter(Boolean).map(x=>{
     const m=x.match(/^(.+?)\s+(\d{1,2}[:h]\d{2})\s*(?:→|->|—|–|-|>)\s*(.+?)\s+(\d{1,2}[:h]\d{2})(?:\s*[·|,]\s*(.+))?$/); if(!m) return null;
@@ -1957,6 +1961,37 @@ function jsonFrom(t){ const s=String(t||''); const a=s.indexOf('{'), b=s.lastInd
 async function storedPart(x){ try{ const r=await fetch(x.url,{mode:'cors'}); if(!r.ok) throw 0; const b=await r.blob(); return {inlineData:{mimeType:x.mime||b.type,data:await fileB64(b)}}; }catch(e){ return {fileData:{mimeType:x.mime||'application/pdf',fileUri:'gs://'+((CFG.firebase||{}).storageBucket||'')+'/'+x.path}}; } }
 const fileB64=f=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=ko; r.readAsDataURL(f); });
 
+/* ----- Leituras guardadas (trips/{id}/leituras/{fileId}) ----- */
+function pnrFromCodes(doc,cat){ if(!doc) return; doc.f=doc.f||{}; if(doc.f.pnr||!(ROUTE.includes(cat)||['hotel','carro'].includes(cat)||ROUTE.includes(doc.cat))) return;
+  const C=(doc.codes||[]).filter(c=>c&&c.v); const k=C.find(c=>/locali|reserva|pnr|booking|confirma/i.test(c.t||''))||(C.length===1?C[0]:null);
+  if(k) doc.f.pnr=String(k.v).replace(/^\s*N[ºo°]\s*/i,'').trim().toUpperCase(); }
+const leitRef=fid=>CLOUD.doc(CLOUD.db,'trips',tripKey(),'leituras',fid);
+async function leitGet(fid){ if(!CLOUD.ready) throw new Error('sem conexão com a nuvem'); const d=await CLOUD.getDoc(leitRef(fid)); return d.exists()?d.data():null; }
+async function leitSave(actId,fid,doc){ if(!CLOUD.ready||!doc) return; const texto=String(doc.texto||''), resumo=String(doc.resumo||'').slice(0,300); const dados=Object.assign({},doc); delete dados.texto; delete dados.resumo;
+  if(!texto&&!resumo) return; const em=new Date().toISOString();
+  await CLOUD.setDoc(leitRef(fid),{act:actId,fid,em,resumo,texto:texto.slice(0,200000),dados:JSON.parse(JSON.stringify(dados)),por:(UI.user&&UI.user.email)||''});
+  if(((S.acts[actId]||{}).files||{})[fid]) commit({['acts.'+actId+'.files.'+fid+'.leit']:{em:em.slice(0,10),res:resumo.slice(0,160)}},false,true); }
+async function leitSheet(actId,fid){ const x=((S.acts[actId]||{}).files||{})[fid]; if(!x) return; const nm=friendlyName(Object.assign({id:fid},x),'act',actId);
+  openSheet(`<h3>Leitura do documento</h3><div class="help">Carregando…</div>`);
+  let L=null; try{ L=await leitGet(fid); }catch(e){ openSheet(`<h3>Leitura do documento</h3><div class="help">Não foi possível abrir: ${esc((e&&e.message)||e)}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
+  if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Este arquivo ainda não tem leitura guardada.</div><div class="btns"><button class="btn pri" data-act="leitread" data-id="${actId}" data-v="${fid}">Ler com IA</button><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
+  UI.leitTxt=L.texto||''; const showRes=L.resumo&&(x.tipo==='outro'||!x.tipo);
+  openSheet(`<h3>Leitura do documento</h3><div class="help" style="margin:-4px 0 8px">${esc(nm)}</div>
+   ${showRes?`<div class="lres">${esc(L.resumo)}</div>`:''}
+   <input type="search" id="leitq" class="lq" placeholder="Buscar no texto" autocomplete="off">
+   <div id="leittx" class="ltx">${esc(UI.leitTxt)||'<span class="help">A leitura não trouxe texto.</span>'}</div>
+   <div class="help" style="margin-top:8px">Lida em ${esc(String(L.em||'').slice(0,10).split('-').reverse().join('/'))}</div>
+   <div class="btns"><button class="btn pri" data-act="copytxt" data-v="${esc(UI.leitTxt)}">Copiar texto</button><button class="btn" data-act="leitread" data-id="${actId}" data-v="${fid}" data-re="1">Ler de novo</button><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir arquivo</a></div>`); }
+function leitFind(q){ const el=$('#leittx'); if(!el) return; const T=UI.leitTxt||''; q=String(q||'').trim();
+  if(!q){ el.innerHTML=esc(T); return; } const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'); let out='',i=0,m,n=0;
+  while((m=re.exec(T))){ out+=esc(T.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>'; i=m.index+m[0].length; n++; if(!m[0].length) re.lastIndex++; }
+  el.innerHTML=out+esc(T.slice(i)); const f=el.querySelector('mark'); if(f) f.scrollIntoView({block:'center'}); }
+async function leitExport(){ if(!CLOUD.ready){ toast('Precisa estar conectado à nuvem'); return; } toast('Juntando as transcrições…');
+  try{ const qs=await CLOUD.getDocs(CLOUD.coll(CLOUD.db,'trips',tripKey(),'leituras')); const L=[]; qs.forEach(d=>{ const r=d.data(); const a=S.acts[r.act]||{}; const x=(a.files||{})[d.id]||{};
+      L.push({arquivo:x.url?friendlyName(Object.assign({id:d.id},x),'act',r.act):d.id,card:a.name||'',tipo:x.tipo||'',lidaEm:r.em||'',resumo:r.resumo||'',dados:r.dados||{},texto:r.texto||''}); });
+    if(!L.length){ toast('Nenhuma leitura guardada nesta viagem'); return; }
+    const b=new Blob([JSON.stringify({viagem:trip().title||'',exportado:new Date().toISOString(),leituras:L},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=fnSafe(tripCode()+' - Transcricoes')+'.json'; a.click(); toast(L.length+' leituras exportadas');
+  }catch(e){ toast('Não foi possível exportar: '+((e&&e.message)||e)); } }
 function aiFieldKeys(cat){ return (FIELDS[cat]||[]).map(x=>x[0]); }
 function aiReadPrompt(cat,known){
   const cats=Object.entries(CAT).map(([k,v])=>k+' ('+v.label+')').join(', ');
@@ -1966,8 +2001,8 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 {"cat":"uma de: ${cats}","name":"nome curto do serviço ou lugar","city":"cidade","date":"AAAA-MM-DD do uso/evento/check-in/retirada","time":"HH:MM","endDate":"AAAA-MM-DD (check-out/devolução, se houver)",
 "f":{ chaves possíveis por categoria (chave = significado): ${Object.entries(FIELDS).map(([c,L])=>c+': '+L.map(x=>x[0]+'='+x[1]).join('; ')).join(' | ')} },
 "codes":[{"t":"título do grupo (ex.: Planetário, Admissão geral, Ida, Volta)","v":"número/localizador/código","traveler":"nome do passageiro ou titular, se houver"}],
-"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}]}
-Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\" ou \"casa\" (Airbnb, apartamento, casa); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva, f.arrDate só se chegar em outro dia; em voo ou trem com conexão, f.legs lista TODOS os trechos separados por ponto e vírgula, no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
+"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
+Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\" ou \"casa\" (Airbnb, apartamento, casa); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; em voo ou trem com conexão, f.legs lista TODOS os trechos separados por ponto e vírgula, no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 ${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}`;
 }
 function aiWebPrompt(a,need){
@@ -2002,10 +2037,11 @@ function aiShow(k,v){ if(k==='openWd'&&Array.isArray(v)) return v.map(i=>WD[+i])
 
 /* Folha da IA: escolher arquivo e/ou pesquisar na web */
 function aiSheet(actId,day){
-  const a=actId?S.acts[actId]:null; UI.aiCtx={actId:actId||'',day:day||UI.day};
+  const a=actId?S.acts[actId]:null; UI.aiCtx={actId:actId||'',day:day||UI.day}; setTimeout(()=>{ UI.aiPre=''; UI.aiReread=false; },0);
   openSheet(`<h3>✨ ${a?'Completar com IA · '+esc(a.name):'Criar card com IA'}</h3><div id="aiform">
    <div class="field"><label>Voucher, passagem, reserva ou ingresso (PDF ou foto, opcional)</label><input type="file" id="aifile" accept="application/pdf,image/*"></div>
-   ${a&&filesOf(a.files).length?`<div class="field"><label>Ou um arquivo já guardado neste card</label><select name="aistored"><option value="">Nenhum</option>${filesOf(a.files).map(x=>`<option value="${x.id}">${esc(tipoInfo(FTIPOS,x.tipo)[2])} · ${esc(x.nome||'')}</option>`).join('')}</select></div>`:''}
+   ${a&&filesOf(a.files).length?`<div class="field"><label>Ou um arquivo já guardado neste card</label><select name="aistored"><option value="">Nenhum</option>${filesOf(a.files).map(x=>`<option value="${x.id}" ${UI.aiPre===x.id?'selected':''}>${esc(tipoInfo(FTIPOS,x.tipo)[2])} · ${esc(x.nome||'')}${x.leit?' · lido':''}</option>`).join('')}</select></div>
+   ${filesOf(a.files).some(x=>x.leit)?`<label class="chkrow"><input type="checkbox" name="aireread" ${UI.aiReread?'checked':''}><span>Ler de novo (sem marcar, usa a leitura já guardada do arquivo)</span></label>`:''}`:''}
    ${a?'':`<div class="field"><label>Ou só o nome do lugar (a IA pesquisa o resto)</label><input type="text" name="ainame" placeholder="Ex.: nome do restaurante e cidade"></div>
    <div class="field"><label>Categoria (se for só pelo nome)</label><select name="aicat">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k==='atracao'?'selected':''}>${v.label}</option>`).join('')}</select></div>`}
    <label class="chkrow"><input type="checkbox" name="aiweb" checked><span>Pesquisar na web o que faltar (fontes oficiais primeiro)</span></label>
@@ -2034,7 +2070,12 @@ async function aiRun(){
     let doc=null;
     if(file||stored){ step('Lendo o documento…');
       const known=ctx.actId?JSON.stringify({name:base.name,cat:base.cat,f:base.f,date:base.schedDate}):'';
-      doc=jsonFrom(await AIX.read([{text:aiReadPrompt(ctx.actId?base.cat:'',known)},(file?{inlineData:{mimeType:file.type,data:await fileB64(file)}}:await storedPart(stored))]));
+      const reread=!!(r.querySelector('[name="aireread"]')||{}).checked; let saved=null;
+      if(!file&&stored&&stored.leit&&!reread){ step('Usando a leitura guardada…'); try{ saved=await leitGet(sid); }catch(e){ console.warn('leitura',e); } }
+      if(saved&&saved.dados) doc=Object.assign({},saved.dados,{resumo:saved.resumo||'',texto:saved.texto||''});
+      else { doc=jsonFrom(await AIX.read([{text:aiReadPrompt(ctx.actId?base.cat:'',known)},(file?{inlineData:{mimeType:file.type,data:await fileB64(file)}}:await storedPart(stored))]));
+        if(!file&&stored&&ctx.actId) leitSave(ctx.actId,sid,doc).catch(e=>console.warn('leitura',e)); }
+      pnrFromCodes(doc,base.cat);
       if(!ctx.actId&&doc.cat&&CAT[doc.cat]) base.cat=doc.cat;
       if(!base.name&&doc.name) base.name=doc.name;
     }
@@ -2121,9 +2162,9 @@ function aiApply(){
   const ed=R.doc&&String(R.doc.endDate||'').slice(0,10);
   if(EVL[a.cat]&&ed&&DAYS.some(d=>d.iso===ed)&&!actPlacements(a.id).some(([,x])=>x.day===ed)&&!Object.keys(upd).some(k=>k==='plan.p_'+a.id+'_'+ed.slice(8))){
     const ep={act:a.id,day:ed,role:'fixo',slot:'',time:evTime(a,'end'),tag:'',done:false,order:0,ev:'end'}; ep.order=computeOrder(ed,ep); upd['plan.p_'+a.id+'_'+ed.slice(8)+'e']=ep; }
-  const keep=R.file; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(isNew?'Card criado com a IA':'Card atualizado com a IA');
+  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(isNew?'Card criado com a IA':'Card atualizado com a IA');
   if(keep&&canUpload()){ const fid='f'+uid(); const path=`trips/${tripKey()}/acts/${a.id}/${fid}-${safeName(keep.name)}`;
-    stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ commit({['acts.'+a.id+'.files.'+fid]:Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{})}); toast('Arquivo guardado no card'); }).catch(e=>toast(stErr(e))); }
+    stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ commit({['acts.'+a.id+'.files.'+fid]:Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{})}); toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
 }
 /* Avisos no card para campos com divergência ainda em aberto */
 function aiPendChips(a){ const P=a.aiPend||{}; const I=(S.meta&&S.meta.issues)||{};
@@ -2813,7 +2854,7 @@ function maisView(){
   h+='<h2 class="sec">Conta e dados</h2><div class="acc"><div class="ab" style="padding-top:12px">';
   h+= UI.user? `<p>Conectado como <b>${esc(UI.user.email||'')}</b>. Alterações aparecem na hora para quem estiver logado.</p><div class="btns"><button class="btn" data-act="signout">Sair</button></div>`
     : `<p>${CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho. Para sincronizar entre aparelhos, configure o Firebase (veja o passo a passo).'}</p>`;
-  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div>${(()=>{ const b=bakBest(); return b&&CFG.firebase?`<p class="help" style="margin:10px 0 6px">Cópia automática neste aparelho: ${esc(bakLabel(b))}.</p><div class="btns"><button class="btn" data-act="bakrestore">Restaurar esta cópia</button></div>`:''; })()}</div></div>`;
+  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><button class="btn" data-act="leitexp">Exportar transcrições (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div>${(()=>{ const b=bakBest(); return b&&CFG.firebase?`<p class="help" style="margin:10px 0 6px">Cópia automática neste aparelho: ${esc(bakLabel(b))}.</p><div class="btns"><button class="btn" data-act="bakrestore">Restaurar esta cópia</button></div>`:''; })()}</div></div>`;
   return h;
 }
 
@@ -3305,10 +3346,13 @@ document.addEventListener('click',e=>{
     case 'dadd': uploadSheet('trav',id); break;
     case 'fsend': sendFiles(); break;
     case 'fdl': fileDownload(t.dataset.k,id,v); break;
+    case 'leit': leitSheet(id,v); break;
+    case 'leitread': UI.aiPre=v; UI.aiReread=!!t.dataset.re; aiSheet(id); break;
+    case 'leitexp': leitExport(); break;
     case 'fren': { const k=t.dataset.k, x=fileRec(k,id,v); if(!x) break; const cur=friendlyBody(x,k,id);
       const nv=prompt('Nome do arquivo, sem a sigla '+tripCode()+' e sem extensão. Deixe vazio para voltar ao nome automático:',cur); if(nv===null) break;
       const t=fnSafe(nv).slice(0,110); commit({[filePath(k,id,v)+'.rotulo']: t&&t!==cur?t:DEL}); toast(t?'Nome alterado':'Nome automático'); break; }
-    case 'fdel': { const x=((S.acts[id]||{}).files||{})[v]; if(x){ commit(Object.assign({['acts.'+id+'.files.'+v]:DEL},trashUpd(x.path))); toast('Arquivo excluído'); } break; }
+    case 'fdel': { const x=((S.acts[id]||{}).files||{})[v]; if(x){ if(x.leit&&CLOUD.ready) CLOUD.delDoc(leitRef(v)).catch(e=>console.warn('leitura',e)); commit(Object.assign({['acts.'+id+'.files.'+v]:DEL},trashUpd(x.path))); toast('Arquivo excluído'); } break; }
     case 'ddel': { const x=(((S.meta.travelers||{})[id]||{}).docs||{})[v]; if(x){ commit(Object.assign({['meta.travelers.'+id+'.docs.'+v]:DEL},trashUpd(x.path))); closeSheet(); toast('Documento excluído'); } break; }
     case 'daytext': dayTextSheet(day); break;
     case 'aiopen': aiSheet(id); break;
@@ -3496,7 +3540,7 @@ document.addEventListener('change',e=>{
   commit({[b]:val},true);
 });
 document.addEventListener('paste',e=>{ const t=e.target; if(!(t.classList&&t.classList.contains('cpn'))) return; const txt=(e.clipboardData||window.clipboardData).getData('text'); if(/[\n;]/.test(txt.trim())){ e.preventDefault(); t.value=txt; cpAdd(t.dataset.id); } });
-document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ searchSheet(q); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='leitq'){ const q=e.target.value; clearTimeout(window.__lq); window.__lq=setTimeout(()=>leitFind(q),200); return; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ searchSheet(q); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
 document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- Atualização de roteiro (v2) ---------- */
@@ -3518,6 +3562,8 @@ function normalizeUpd(upd){
 }
 let migrating=false;
 const DATA_PATCHES=[
+ {id:'pnr-dos-codigos',run(){ const u={}; Object.values(S.acts).forEach(a=>{ if(!a||(a.f||{}).pnr) return; if(!(ROUTE.includes(a.cat)||['hotel','carro'].includes(a.cat))) return;
+   const d={codes:getCodes(a).map(c=>({t:c.t,v:c.v})),f:{}}; pnrFromCodes(d,a.cat); if(d.f.pnr) u['acts.'+a.id+'.f.pnr']=d.f.pnr; }); return u; }},
  {id:'secoes-ocultas',run(){ const u={}; Object.entries((S.meta&&S.meta.info)||{}).forEach(([k,o])=>{ if(!o||!o.hid) return; if(INFO_DEFAULT.some(d=>d.id===k)) u['meta.info.'+k+'.hid']=DEL; else u['meta.info.'+k]=DEL; }); return u; }},
  {id:'cidade-periodo',run(){ const t=(S.meta&&S.meta.trip)||{}; if(places().length||!t.city) return {}; return {['meta.trip.places.c'+uid()]:{city:t.city,start:t.start||'',end:t.end||''}}; }},
  {id:'horario-unico',run(){ const u={};
@@ -3581,7 +3627,7 @@ async function startCloud(){
     const ref=fsM.doc(db,'trips',tripKey());
     CLOUD.db=db; CLOUD.doc=fsM.doc; CLOUD.getDoc=fsM.getDoc; CLOUD.idx=fsM.doc(db,'trips','_index');
     try{ const stM=await import(base+'firebase-storage.js'); CLOUD.st={storage:stM.getStorage(app),ref:stM.ref,up:stM.uploadBytesResumable,url:stM.getDownloadURL,del:stM.deleteObject}; }catch(e){ CLOUD.st=null; }
-    CLOUD.ref=ref; CLOUD.updateDoc=fsM.updateDoc; CLOUD.setDoc=fsM.setDoc; CLOUD.deleteField=fsM.deleteField;
+    CLOUD.ref=ref; CLOUD.coll=fsM.collection; CLOUD.getDocs=fsM.getDocs; CLOUD.delDoc=fsM.deleteDoc; CLOUD.updateDoc=fsM.updateDoc; CLOUD.setDoc=fsM.setDoc; CLOUD.deleteField=fsM.deleteField;
     CLOUD.signIn=async()=>{ const prov=new authM.GoogleAuthProvider(); try{ await authM.signInWithPopup(auth,prov); }catch(e){ if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)) await authM.signInWithRedirect(auth,prov); else throw e; } };
     CLOUD.signOut=()=>authM.signOut(auth);
     let unsub=null;

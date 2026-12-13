@@ -140,3 +140,12 @@ gcloud firestore backups schedules list --database='(default)'
 3. Apagar o clone (`gcloud firestore databases delete --database='recupera'`) e a pasta `_recupera` do Storage.
 
 ⚠️ **Nunca apague documentos da coleção `trips` pelo Console.** Cada viagem é um documento inteiro, e `_index` é a lista de viagens. Se precisar remover uma viagem de teste, peça ao Claude ou confira duas vezes o nome do documento antes de apagar.
+
+## 10. Leituras guardadas da IA (a partir da v49): publicar as regras de novo
+O texto que a IA lê de cada arquivo fica em `trips/{viagem}/leituras/{arquivo}`. Sem a regra nova, o app não consegue guardar nem abrir as leituras: o botão "Texto" não aparece e o "Completar com IA" lê o arquivo de novo a cada uso.
+
+1. Abra o console do Firebase, projeto `gramado-2026`, e vá em **Firestore Database > Regras**.
+2. Apague o que está lá e cole todo o conteúdo de `firebase/firestore.rules` (versão v49).
+3. Clique em **Publicar**.
+
+Quem pode ler ou gravar uma leitura é o mesmo grupo que pode ler ou gravar a viagem. As leituras não entram no backup JSON da viagem, mas têm um botão próprio: **Mais > Exportar transcrições (JSON)**.
