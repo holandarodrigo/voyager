@@ -1014,6 +1014,18 @@ function applyPath(obj,path,val){
   if(val===DEL) delete o[k[k.length-1]]; else o[k[k.length-1]]=val;
 }
 function saveLocal(){ try{localStorage.setItem(LS_STATE,JSON.stringify(S))}catch(e){} }
+/* ===== Proteção contra perda: cópia automática neste aparelho =====
+   Guarda a última versão boa vinda da nuvem (no máx. a cada 10 min) e a do dia anterior.
+   Nunca grava cópia vazia. Serve para restaurar se a nuvem chegar vazia ou a viagem sumir. */
+const LS_BAK='voyager_'+CUR_TRIP+'_bak', LS_BAK2='voyager_'+CUR_TRIP+'_bak_prev';
+const bakCount=d=>Object.keys((d&&d.acts)||{}).length+Object.keys((d&&d.plan)||{}).length;
+function bakGet(k){ try{ const b=JSON.parse(localStorage.getItem(k)||'null'); return b&&b.data&&bakCount(b.data)?b:null; }catch(e){ return null; } }
+function bakBest(){ const a=bakGet(LS_BAK), b=bakGet(LS_BAK2); return a||b; }
+function bakSave(force){ try{ if(!S||!bakCount(S)) return; const cur=bakGet(LS_BAK); const now=Date.now();
+  if(!force&&cur&&now-cur.ts<6e5) return;
+  if(cur&&now-cur.ts>864e5) localStorage.setItem(LS_BAK2,JSON.stringify(cur));
+  localStorage.setItem(LS_BAK,JSON.stringify({ts:now,n:Object.keys(S.acts||{}).length,data:S})); }catch(e){ console.warn('cópia automática',e); } }
+const bakLabel=b=>{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+b.n+' atividades'; };
 let rt;
 /* ===== Acessos =====
    Administradores (GUIA_CONFIG.allowedEmails = Rodrigo e Cynthia) veem e editam tudo, em todas as viagens.
@@ -1050,9 +1062,10 @@ function commit(upd,defer){
   if(defer){ clearTimeout(rt); rt=setTimeout(render,500); } else render();
 }
 function replaceAll(ns){
+  bakSave(true);
   const keepPrefs=S&&S.meta&&S.meta.prefs;
   S=clean(ns); if(!S.meta) S.meta={}; if(keepPrefs&&!S.meta.prefs) S.meta.prefs=clean(keepPrefs); if(!S.meta.checks) S.meta.checks={};
-  if(CLOUD.ready) CLOUD.setDoc(CLOUD.ref,clean(S)).catch(e=>toast('Não salvou: '+(e.message||e))); else saveLocal();
+  if(CLOUD.ready||UI.phase==='missing') CLOUD.setDoc(CLOUD.ref,clean(S)).then(()=>{ if(UI.phase==='missing'){ UI.phase='boot'; UI.missingEmpty=false; render(); } }).catch(e=>toast('Não salvou: '+(e.message||e))); else saveLocal();
   render();
 }
 
@@ -1168,6 +1181,7 @@ function render(){
   applyTheme();
   const app=$('#app'); const y=window.scrollY;
   if(UI.phase==='login'){ app.innerHTML=loginHTML(); return; }
+  if(UI.phase==='missing'){ app.innerHTML=missingHTML(); return; }
   if(UI.phase==='boot'){ app.innerHTML='<div class="login"><div><h2>Carregando o guia…</h2><p>Sincronizando com o Firebase.</p></div></div>'; return; }
   buildDays();
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
@@ -1183,6 +1197,14 @@ function render(){
 }
 document.addEventListener('focusout',()=>{ if(pendingRender) setTimeout(()=>{ if(pendingRender) render(); },500); });
 
+function missingHTML(){ const b=bakBest();
+  return `<div class="login"><div><h2>Viagem não encontrada na nuvem</h2>
+  <p>${UI.missingEmpty?'A nuvem devolveu esta viagem <b>vazia</b>, mas este aparelho tem uma cópia com dados.':'O documento desta viagem não existe mais no Firebase. Nada foi criado por cima: escolha como continuar.'}</p>
+  ${b?`<button class="btn pri" data-act="bakrestore">Restaurar a cópia deste aparelho<br><small>${esc(bakLabel(b))}</small></button>`:''}
+  <label class="btn" style="margin-top:8px">Importar backup (JSON)<input type="file" accept="application/json" id="importfile" style="display:none"></label>
+  ${UI.missingEmpty?`<button class="btn" style="margin-top:8px" data-act="missingkeep">Continuar com a viagem vazia</button>`:`<button class="btn" style="margin-top:8px" data-act="missingnew">Começar esta viagem vazia</button>`}
+  <p class="help" style="margin-top:12px">Se não tiver cópia, dá para voltar o banco no Console do Firebase (recuperação pontual, veja firebase/LEIA-ME.md, seção 9).</p>
+  ${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`; }
 function loginHTML(){
   return `<div class="login"><div><h2>${esc(CFG.title||'Voyager')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
   <button class="btn pri" data-act="signin">Entrar com Google</button>${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`;
@@ -1317,10 +1339,37 @@ const tripKey=()=>CUR_TRIP;
 const canUpload=()=>!!(CFG.firebase&&CLOUD.ready&&CLOUD.st);
 function filesOf(m){ return Object.entries(m||{}).filter(([,x])=>x&&x.url).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>String(a.em||'').localeCompare(String(b.em||''))); }
 function trvName(id){ const t=((S.meta&&S.meta.travelers)||{})[id]; return t&&t.nome? t.nome.split(' ')[0] : ''; }
+/* ===== Nome amigável dos arquivos: Card - Tipo - Pessoa - Data (calculado; "rotulo" guarda o nome editado à mão).
+   O arquivo na nuvem não muda de endereço; o nome vale na lista, no Baixar e no título. */
+const FTIPO_CURTO={bilhete:'Bilhete',embarque:'Cartão de embarque',ingresso:'Ingresso',voucher:'Voucher',reserva:'Reserva',comprovante:'Comprovante',outro:'Arquivo',rg:'RG',cnh:'CNH',passaporte:'Passaporte',certidao:'Certidão de nascimento'};
+function fileExt(x){ const m=String(x.nome||'').match(/\.([a-z0-9]{2,5})$/i); if(m) return m[1].toLowerCase(); const t=x.mime||''; return t==='application/pdf'?'pdf':/png/.test(t)?'png':/jpe?g/.test(t)?'jpg':/webp/.test(t)?'webp':/heic/.test(t)?'heic':'pdf'; }
+const fnSafe=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim();
+function origLabel(n){ return fnSafe(String(n||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').replace(/\b[0-9a-f]{8,}\b/gi,'')).slice(0,30).trim(); }
+function fileOwner(kind,id){ return kind==='doc'?Object.assign({nome:''},((S.meta&&S.meta.travelers)||{})[id]):(S.acts[id]||{}); }
+function friendlyBase(x,kind,id){ if(x.rotulo) return fnSafe(x.rotulo);
+  const o=fileOwner(kind,id); const P=[];
+  if(kind==='doc'){ P.push(FTIPO_CURTO[x.tipo]||'Documento', (o.nome||'').trim()); }
+  else { const pl=actPlacements(id)[0]; const d=(pl&&pl[1].day)||o.schedDate||'';
+    P.push(o.name||'Card', x.tipo==='outro'?(x.rotuloIA||origLabel(x.nome)||'Arquivo'):(FTIPO_CURTO[x.tipo]||'Arquivo'),
+      x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):'', /^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(8,10)+'-'+d.slice(5,7):''); }
+  return fnSafe(P.filter(Boolean).map(fnSafe).join(' - ')).slice(0,110)||'Arquivo'; }
+const friendlyName=(x,kind,id)=>friendlyBase(x,kind,id)+'.'+fileExt(x);
 function fileRow(x,L,delAct,delId){
-  const ti=tipoInfo(L,x.tipo); const who=x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):'';
-  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(ti[2])}${who?' · '+esc(who):''}</b><small>${esc(x.nome||'')}</small></span><span class="go">Abrir</span></a><button class="ied" data-act="${delAct}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Excluir arquivo">✕</button></div>`;
+  const ti=tipoInfo(L,x.tipo); const who=x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):''; const kind=delAct==='ddel'?'doc':'act';
+  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="Original: ${esc(x.nome||'')}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(ti[2])}${who?' · '+esc(who):''}</b><small>${esc(friendlyName(x,kind,delId))}</small></span><span class="go">Abrir</span></a><button class="ied" data-act="fdl" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Baixar com nome amigável" title="Baixar">⤓</button><button class="ied" data-act="fren" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Renomear" title="Renomear">✎</button><button class="ied" data-act="${delAct}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="Excluir arquivo">✕</button></div>`;
 }
+function fileRec(kind,id,fid){ return kind==='doc'?((((S.meta.travelers||{})[id]||{}).docs||{})[fid]):(((S.acts[id]||{}).files||{})[fid]); }
+const filePath=(kind,id,fid)=>(kind==='doc'?'meta.travelers.'+id+'.docs.':'acts.'+id+'.files.')+fid;
+/* Baixar: usa a cópia do aparelho se houver; senão baixa da nuvem (precisa do CORS). Salva em Downloads com o nome amigável. */
+async function fileDownload(kind,id,fid){ const x=fileRec(kind,id,fid); if(!x) return; const nm=friendlyName(x,kind,id);
+  try{ let r=null; try{ const c=await caches.open(FCACHE); r=await c.match(x.url); }catch(e){}
+    if(!r){ if(!navigator.onLine) throw new Error('sem internet e o arquivo não está guardado neste aparelho'); toast('Baixando…'); r=await fetch(x.url,{mode:'cors'}); if(!r.ok) throw new Error('HTTP '+r.status); }
+    const b=await r.blob(); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); toast('Salvo como "'+nm+'"');
+  }catch(e){ toast('Não foi possível baixar: '+((e&&e.message)||e)); } }
+/* Tipo "Outro": a IA lê o arquivo e sugere um título curto. Silencioso: se falhar, fica o nome derivado do original. */
+async function fileAiTitle(kind,id,fid,blob){ try{ if(!CFG.firebase||!(CFG.ai||{}).recaptchaSiteKey) return; await aiInit();
+    const t=jsonFrom(await AIX.read([{text:'Este é um documento de viagem. Responda só JSON {"titulo":"..."} com um título curto em português (2 a 5 palavras) que diga do que se trata, sem datas nem nomes de pessoas. Exemplos: "Seguro viagem", "Voucher do hotel", "Comprovante de pagamento", "Mapa do parque".'},{inlineData:{mimeType:blob.type||'application/pdf',data:await fileB64(blob)}}]));
+    const tt=fnSafe((t&&t.titulo)||'').slice(0,40); if(tt&&fileRec(kind,id,fid)) commit({[filePath(kind,id,fid)+'.rotuloIA']:tt}); }catch(e){ console.warn('título IA',e); } }
 const isGroupF=x=>!x.viajante||x.viajante==='grupo';
 const TKT=['bilhete','embarque','ingresso','voucher'];
 /* Arquivo ligado a um número: o do mesmo viajante (bilhete/ingresso/voucher). Arquivo de grupo não prende número. */
@@ -1357,7 +1406,7 @@ function ticketChipsHTML(a){
   const used=new Set(getCodes(a).map(c=>{ const f=fileOfCode(a,c); return f&&f.id; }).filter(Boolean)); if(ROUTE.includes(a.cat)){ const ids=new Set(travelers().map(t=>t.id)); filesOf(a.files).forEach(x=>{ if(ids.has(x.viajante)&&['bilhete','embarque'].includes(x.tipo)) used.add(x.id); }); }
   const L=filesOf(a.files).filter(x=>!used.has(x.id)); if(!L.length) return '';
   return `<div class="tkrow">${L.map(x=>{ const ti=tipoInfo(FTIPOS,x.tipo); const g=isGroupF(x); const w=g?'Grupo':trvName(x.viajante);
-    return `<a class="tkchip ${g?'grp':''}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.nome||'')}"><span>${g?icn('fam'):ti[1]}</span><b>${esc(ti[2].split(' ')[0])}${w?' · '+esc(w):''}</b><i>↗</i></a>`; }).join('')}</div>`; }
+    return `<a class="tkchip ${g?'grp':''}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,'act',a.id))}"><span>${g?icn('fam'):ti[1]}</span><b>${esc(ti[2].split(' ')[0])}${w?' · '+esc(w):''}</b><i>↗</i></a>`; }).join('')}</div>`; }
 function defTipo(cat){ return ['voo','onibus','trem','maritimo'].includes(cat)?'bilhete':cat==='atracao'?'ingresso':'reserva'; }
 function uploadSheet(kind,id,pre){ pre=pre||{};
   const isAct=kind==='act'; const o=isAct? S.acts[id] : ((S.meta.travelers||{})[id]||{});
@@ -1391,6 +1440,7 @@ async function sendFiles(){
       const url=await stPut(path,f,pct=>toast(`Enviando ${i+1}/${fl.length} · ${pct}%`));
       const rec={tipo,nome:f.name,path,url,size:f.size,mime:f.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''}; if(vj) rec.viajante=vj;
       commit({[(kind==='act'?'acts.'+id+'.files.':'meta.travelers.'+id+'.docs.')+fid]:rec});
+      if(kind==='act'&&tipo==='outro') fileAiTitle('act',id,fid,f);
     }catch(e){ toast(stErr(e)); return; }
   }
   toast(fl.length>1?fl.length+' arquivos enviados':'Arquivo enviado');
@@ -2424,12 +2474,14 @@ function tripArchive(){ if(ARCH) return; const P=(S.meta&&S.meta.patches)||{}; i
 const FCACHE='voyager-arquivos';
 function tripFileURLs(){ const L=[]; Object.values(S.acts).forEach(a=>{ if(a.active===false) return; filesOf(a.files).forEach(x=>x.url&&L.push(x.url)); });
   Object.values((S.meta&&S.meta.travelers)||{}).forEach(t=>Object.values(t.docs||{}).forEach(x=>x&&x.url&&L.push(x.url))); return [...new Set(L)]; }
-async function offlineSave(quiet){ if(!('caches' in window)||!navigator.onLine) return; const c=await caches.open(FCACHE); const L=tripFileURLs(); let ok=0, fail=0;
+async function offlineSave(quiet){ if(!('caches' in window)||!navigator.onLine) return; if(!quiet){ try{ localStorage.setItem('voyager_'+CUR_TRIP+'_offok','1'); }catch(e){} } const c=await caches.open(FCACHE); const L=tripFileURLs(); let ok=0, fail=0;
   for(const u of L){ if(await c.match(u)){ ok++; continue; } try{ const r=await fetch(u,{mode:'cors'}); if(r.ok){ await c.put(u,r); ok++; } else fail++; }catch(e){ fail++; } }
   UI.offline={ok,total:L.length,fail}; if(!quiet){ toast(fail?`${ok} de ${L.length} guardados. ${fail} falharam (confira o CORS do Storage).`:`${ok} arquivos guardados para usar sem internet`); render(); } }
 async function openCached(url){ try{ const c=await caches.open(FCACHE); const r=await c.match(url); if(!r) throw 0; const b=await r.blob(); const u=URL.createObjectURL(b); if(!window.open(u,'_blank')) location.href=u; }catch(e){ toast('Este arquivo não foi guardado para uso sem internet'); } }
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href*="firebasestorage.googleapis.com"]'); if(a&&!navigator.onLine){ e.preventDefault(); openCached(a.href); } },true);
-setTimeout(()=>{ try{ if(UI.phase==='app') offlineSave(true); }catch(e){} },9000);
+/* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
+const LS_OFF='voyager_'+CUR_TRIP+'_offok';
+setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
 function maisView(){
   const off=Object.values(S.acts).filter(a=>a.active===false).sort((a,b)=>a.name.localeCompare(b.name));
   let h='<h2 class="sec">Mais</h2>';
@@ -2445,7 +2497,7 @@ function maisView(){
   h+='<h2 class="sec">Conta e dados</h2><div class="acc"><div class="ab" style="padding-top:12px">';
   h+= UI.user? `<p>Conectado como <b>${esc(UI.user.email||'')}</b>. Alterações aparecem na hora para quem estiver logado.</p><div class="btns"><button class="btn" data-act="signout">Sair</button></div>`
     : `<p>${CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho. Para sincronizar entre aparelhos, configure o Firebase (veja o passo a passo).'}</p>`;
-  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div></div></div>`;
+  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div>${(()=>{ const b=bakBest(); return b&&CFG.firebase?`<p class="help" style="margin:10px 0 6px">Cópia automática neste aparelho: ${esc(bakLabel(b))}.</p><div class="btns"><button class="btn" data-act="bakrestore">Restaurar esta cópia</button></div>`:''; })()}</div></div>`;
   return h;
 }
 
@@ -2917,6 +2969,10 @@ document.addEventListener('click',e=>{
     case 'paxup': uploadSheet('act',id,{tipo:t.dataset.k,viajante:t.dataset.t}); break;
     case 'dadd': uploadSheet('trav',id); break;
     case 'fsend': sendFiles(); break;
+    case 'fdl': fileDownload(t.dataset.k,id,v); break;
+    case 'fren': { const k=t.dataset.k, x=fileRec(k,id,v); if(!x) break; const cur=friendlyBase(x,k,id);
+      const nv=prompt('Nome do arquivo (sem extensão). Deixe vazio para voltar ao nome automático:',cur); if(nv===null) break;
+      const t=fnSafe(nv).slice(0,110); commit({[filePath(k,id,v)+'.rotulo']: t&&t!==cur?t:DEL}); toast(t?'Nome alterado':'Nome automático'); break; }
     case 'fdel': { const x=((S.acts[id]||{}).files||{})[v]; if(x&&confirm('Excluir o arquivo "'+(x.nome||'')+'"? Ele some da nuvem para todos.')){ stDel(x.path); commit({['acts.'+id+'.files.'+v]:DEL}); toast('Arquivo excluído'); } break; }
     case 'ddel': { const x=(((S.meta.travelers||{})[id]||{}).docs||{})[v]; if(x&&confirm('Excluir o documento "'+(x.nome||'')+'"?')){ stDel(x.path); commit({['meta.travelers.'+id+'.docs.'+v]:DEL}); closeSheet(); toast('Documento excluído'); } break; }
     case 'daytext': dayTextSheet(day); break;
@@ -3018,6 +3074,11 @@ document.addEventListener('click',e=>{
     case 'addfilter': addSheet(day,v,($('#addq')||{}).value); break;
     case 'addplace': { closeSheet(); UI.day=day; saveUI(); if(UI.tab!=='dias'){UI.tab='dias';} addPlace(id,day); toast('Adicionado a '+dayShort(day)); break; }
     case 'create': editSheet(null,day); break;
+    case 'bakrestore': { const b=bakBest(); if(!b){ toast('Não há cópia neste aparelho'); break; }
+      if(!confirm('Restaurar a cópia de '+bakLabel(b)+'? Ela substitui o que está na nuvem para esta viagem.')) break;
+      replaceAll(b.data); toast('Cópia restaurada'); break; }
+    case 'missingnew': if(confirm('Começar esta viagem vazia? Use só se tiver certeza de que não precisa dos dados antigos.')){ CLOUD.setDoc(CLOUD.ref,clean(window.buildSeed())).then(()=>{UI.phase='boot';render();}).catch(e=>toast('Não salvou: '+(e.message||e))); } break;
+    case 'missingkeep': if(confirm('Continuar com a viagem vazia? A cópia deste aparelho fica guardada à parte (voyager_…_bak_old) e deixa de ser oferecida.')){ try{ [LS_BAK,LS_BAK2].forEach(k=>{ const v=localStorage.getItem(k); if(v){ localStorage.setItem(k+'_old',v); localStorage.removeItem(k); } }); }catch(e){} location.reload(); } break;
     case 'signin': if(CLOUD.signIn) CLOUD.signIn().catch(err=>{UI.err=err.message||String(err);render();}); break;
     case 'signout': if(CLOUD.signOut) CLOUD.signOut(); break;
     case 'export': { const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='guia-'+(trip().title||'viagem').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-backup.json'; a.click(); break; }
@@ -3047,7 +3108,7 @@ function tpkClose(){ if(TPK.el) TPK.el.classList.remove('on'); }
 document.addEventListener('click',e=>{ const i=e.target.closest&&e.target.closest('input.tin'); if(i){ e.preventDefault(); i.blur(); tpkOpen(i); } },true);
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan) throw new Error('arquivo inválido'); replaceAll(d); toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
+  if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); $('#editform').querySelectorAll('input[name^="f_"],select[name^="f_"]').forEach(i=>{ if(i.value) EDF[i.name.slice(2)]=i.value; else delete EDF[i.name.slice(2)]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
@@ -3163,9 +3224,16 @@ async function startCloud(){
         GUEST_TRIPS=L; if(!L.some(x=>x.id===tripKey())){ localStorage.setItem('voyager_trip',L.sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0].id); location.reload(); return; }
       }
       UI.user=user; UI.err='';
-      unsub=fsM.onSnapshot(tref,{includeMetadataChanges:true},snap=>{
-        if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){ fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
-        const d=snap.data(); S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
+      unsub=fsM.onSnapshot(tref,{includeMetadataChanges:true},async snap=>{
+        if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){
+            /* Viagem conhecida (no índice, a inicial ou com cópia aqui) que sumiu: NÃO recria vazia por cima. */
+            let known=IS_FIRST||!!bakBest(); if(!known){ try{ const ix=await fsM.getDoc(CLOUD.idx); known=!!(ix.exists()&&(ix.data().list||{})[tripKey()]); }catch(e){ known=true; } }
+            if(known){ UI.phase='missing'; UI.missingEmpty=false; render(); return; }
+            fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
+        const d=snap.data();
+        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&!bakCount(d)&&bakBest()){ UI.phase='missing'; UI.missingEmpty=true; render(); return; }
+        S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
+        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites) bakSave();
         CLOUD.ready=true; UI.phase='app'; UI.sync= snap.metadata.hasPendingWrites?'saving':(snap.metadata.fromCache?'offline':'ok'); render(); if(!snap.metadata.fromCache) maybeMigrate();
       },err=>{ UI.err=(err.code==='permission-denied'?'Sem permissão. Confira as regras do Firestore e o e-mail autorizado.':err.message); UI.phase='login'; render(); });
     });
