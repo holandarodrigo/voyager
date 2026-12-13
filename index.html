@@ -502,6 +502,19 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .mtt{flex:1;min-width:0;text-align:left;background:none;color:var(--ink);padding:0}.mtt b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtt small{color:var(--muted);font-size:12px}
 .t2.mini .tr{display:flex;gap:6px}
 .dexp .cota{display:block;font-size:11px;color:var(--muted);font-weight:600}
+/* Viagem concluída (data-fim): o feito volta à cara do tema, só o ✓ fica verde e sem preenchimento */
+:root[data-fim="1"] .card.done{background:var(--paper)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important}
+:root[data-fim="1"] .card.done .cname{text-decoration:none!important;color:inherit!important}
+:root[data-fim="1"] .card.done .chk{background:transparent!important;border-color:var(--okfill)!important;color:var(--okfill)!important}
+:root[data-fim="1"] .card.done .chead{background:color-mix(in srgb,var(--c) 14%,var(--paper))!important;color:inherit!important}
+:root[data-fim="1"] .card.done .ico{background:transparent!important;color:var(--c)!important}
+:root[data-fim="1"] .mst.ok .tx b{text-decoration:none!important;opacity:1!important}
+/* Viagem concluída: nenhum texto riscado no app (risco só vale antes e durante a viagem) */
+:root[data-fim="1"] .card.done .cname,:root[data-fim="1"] .chkrow.is-on span,:root[data-fim="1"] .iss .it,:root[data-fim="1"] .mst.ok .tx b,:root[data-fim="1"] .hdet span{text-decoration:none!important}
+/* Desmarcada depois de concluída: card fica, ✓ cinza; soma na despesa, não conta no roteiro */
+.card.ghost .chk{border-color:var(--muted)!important;color:var(--muted)!important;background:transparent!important}
+/* trecho de voo/trem/ônibus/barco na linha do dia */
+.msg.rtl .ln i{width:6px!important}.rmd{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:6px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));color:var(--ink)}.rmd .ico{color:var(--k);width:18px;height:18px}
 /* seletor de identidade visual */
 .thg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .thc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:inherit;text-align:center}
@@ -1075,7 +1088,7 @@ function themeVars(t){ const [,,a,b,,lt]=t; const mx=(c1,p,c2)=>`color-mix(in sr
 let THEME_ON='';
 function applyTheme(){
   const t=themeOf(trip().themeId), th=t[5]?'light':'dark', r=document.documentElement;
-  if(r.dataset.theme!==th) r.dataset.theme=th;
+  if(r.dataset.theme!==th) r.dataset.theme=th; r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
     const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
   lsSet(LS_THEME+'last',th);
@@ -1223,8 +1236,10 @@ function doneElsewhere(actId,day){ return Object.values(S.plan).some(o=>o.act===
 function hiddenPlacements(day){
   return Object.entries(S.plan).filter(([,p])=>p.day===day && S.acts[p.act] && S.acts[p.act].active!==false && !(p.done||p.keep||S.acts[p.act].repeat||p.role==='fixo'||!doneElsewhere(p.act,day)));
 }
+/* p.nr = não realizada (sai dos dias ao concluir; conta só no Resumo como bolinha vazia e o valor pago continua).
+   p.ghost = desmarcada depois de concluída: o card fica no dia com ✓ cinza, soma na despesa e não conta no roteiro (linha do dia, Resumo). */
 function placements(day){
-  return Object.entries(S.plan).filter(([,p])=>p.day===day && S.acts[p.act] && S.acts[p.act].active!==false && (p.done || p.keep || S.acts[p.act].repeat || p.role==='fixo' || !doneElsewhere(p.act,day))).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+  return Object.entries(S.plan).filter(([,p])=>p.day===day && !p.nr && S.acts[p.act] && S.acts[p.act].active!==false && (p.done || p.keep || S.acts[p.act].repeat || p.role==='fixo' || !doneElsewhere(p.act,day))).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
 }
 function actPlacements(id){ return Object.entries(S.plan).filter(([,p])=>p.act===id).sort((a,b)=>a[1].day.localeCompare(b[1].day)||(a[1].order-b[1].order)); }
 function avail(a,iso){
@@ -1382,7 +1397,7 @@ function moneyChip(){ if(hideMoney()) return ''; const B=budgetInfo(), tot=tripE
   return `<button class="tmon" data-act="extrato" aria-label="Abrir despesas realizadas"><span><b>${fmtBRL(tot)}</b>${B?`<small class="${B.saldo<0?'neg':''}">Saldo ${fmtBRL(B.saldo)}</small>`:''}</span>${svgI('m9 6 6 6-6 6',14)}</button>`; }
 function cdtText(){ if(!DAYS.length) return ''; const t=todayISO(), a=DAYS[0].iso, b=DAYS[DAYS.length-1].iso, st=tripStatus(trip());
   const days=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
-  if(st==='trip') return t<a?`Embarque em <b>${days(t,a)}</b> dias`: t<=b?`Dia <b>${days(a,t)+1}</b> de ${DAYS.length}`:'';
+  if(st==='trip') return t<a?`Embarque em <b>${days(t,a)}</b> dias`: t<=b?`Dia <b>${days(a,t)+1}</b> de ${DAYS.length}`:isOwner()?`<button class="tstart" data-act="tstset" data-v="done">${icn('st_done')} Viagem terminou: concluir</button>`:'';
   if(st==='conf'||st==='plan'){ if(t<a) return `Faltam <b>${days(t,a)}</b> dias`; if(st==='conf'&&t<=b&&isOwner()) return `<button class="tstart" data-act="tstset" data-v="trip">${icn('st_trip')} Começa hoje: iniciar viagem</button>`; }
   return ''; }
 function countdownHTML(){ const c=cdtText(); return `${statusChip()}${c?`<span class="cdt">${c}</span>`:''}`; }
@@ -1741,7 +1756,7 @@ async function geoRun(){ if(geoBusy) return; geoBusy=true;
     commit({[it.path]: r?Object.assign({lat:r.lat,lng:r.lng,src:r.src},r.ap?{ap:true}:{},it.fix?{fix:true}:{},{q:it.q,v:GEOV}):{q:it.q,miss:true,v:GEOV}});
     if(UI.metro&&$('#sheet .metro')) metroSheet(UI.metro,true); }
   geoBusy=false; }
-const MODES=[['pe','A pé'],['carro','Carro'],['onibus','Ônibus'],['metro','Metrô'],['aviao','Avião'],['trem','Trem'],['barco','Barco']];
+const MODES=[['pe','A pé'],['carro','Carro'],['van','Van'],['taxi','Táxi ou app'],['onibus','Ônibus'],['metro','Metrô'],['aviao','Avião'],['trem','Trem'],['barco','Barco']];
 const LEGC={};
 function hav(A,B){ const R=6371, r=x=>x*Math.PI/180; const dl=r(B.lat-A.lat), dn=r(B.lng-A.lng); const h=Math.sin(dl/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 /* Cada trecho é o deslocamento por terra entre dois pontos (o voo, o trem etc. já são o ponto). */
@@ -1751,7 +1766,7 @@ function legGet(A,B,mode){ const k=[A.lat,A.lng,B.lat,B.lng,mode].map(x=>typeof 
   const line=hav(A,B);
   if(['aviao','trem','barco','metro'].includes(mode)){ const v={aviao:650,trem:80,barco:25,metro:32}[mode]; LEGC[k]={km:line,min:line/v*60+(mode==='aviao'?40:0),est:true}; return LEGC[k]; }
   if(line<0.03){ LEGC[k]={km:line,min:1}; return LEGC[k]; }
-  LEGC[k]={km:null}; const prof=mode==='pe'?'routed-foot/route/v1/foot':'routed-car/route/v1/driving';
+  LEGC[k]={km:null}; const prof=mode==='pe'?'routed-foot/route/v1/foot':'routed-car/route/v1/driving'; /* van e táxi seguem a rota de carro */
   fetch(`https://routing.openstreetmap.de/${prof}/${A.lng},${A.lat};${B.lng},${B.lat}?overview=false`).then(r=>r.json()).then(j=>{
     const rt=j&&j.routes&&j.routes[0]; LEGC[k]= rt?{km:rt.distance/1000,min:rt.duration/60}:{km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true};
     if(UI.metro) metroSheet(UI.metro,true); }).catch(()=>{ LEGC[k]={km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(UI.metro) metroSheet(UI.metro,true); });
@@ -1773,24 +1788,37 @@ function dayEnds(iso){ const i=DAYS.findIndex(d=>d.iso===iso); const prev=i>0?DA
     e=h?stayN(h,'Chegada'):tr?{kind:'transito',lab:'Chegada',name:'Noite em trânsito',sub:'O dia termina a bordo'}:{kind:'vazio',lab:'Chegada',name:'Hospedagem desta noite não definida',sub:'Cadastre a hospedagem para fechar o dia'}; }
   return {s,e}; }
 function metroSheet(iso,refresh){
-  UI.metro=iso; const L=placements(iso).filter(([,p])=>p.role==='fixo'); const {s,e}=dayEnds(iso); const ls=legStore(iso);
-  const N=L.map(([pid,p])=>{ const a=S.acts[p.act]; return {kind:'pl',pid,p,a,act:a.id}; });
+  UI.metro=iso; const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost); const {s,e}=dayEnds(iso); const ls=legStore(iso);
+  const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p);
+    /* Voo, trem, ônibus, barco: um ponto na saída e outro na chegada, ligados pelo próprio trecho. */
+    if(ROUTE.includes(a.cat)&&a.cat!=='metro'&&(ev==='start'||ev==='')&&(a.f||{}).to){ N.push({kind:'pl',pid,p,a,act:a.id,part:'dep'}); N.push({kind:'pl',pid,p,a,act:a.id,part:'arr'}); }
+    else N.push({kind:'pl',pid,p,a,act:a.id}); });
   /* Se o dia já começa no check-out (ou termina no check-in) da mesma hospedagem, não repete o ponto. */
   if(!(N[0]&&s.act&&N[0].act===s.act)) N.unshift(Object.assign({edge:'s'},s));
   if(!(N.length&&e.act&&N[N.length-1].act===e.act&&N[N.length-1].kind==='pl')) N.push(Object.assign({edge:'e'},e));
   N.forEach(n=>{ if(n.kind==='pl'){ geocode(n.a,n.p,'in'); geocode(n.a,n.p,'out'); } });
-  const ok=g=>g&&!g.miss&&g.lat!=null?g:null; const gIn=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,'in'):n.g?n.g():null), gOut=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,'out'):n.g?n.g():null);
+  const ok=g=>g&&!g.miss&&g.lat!=null?g:null;
+  const gIn=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='arr'?'out':'in'):n.g?n.g():null), gOut=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='dep'?'in':'out'):n.g?n.g():null);
+  const RMODE={voo:'aviao',trem:'trem',onibus:'onibus',maritimo:'barco'};
+  const routeMin=(a,p)=>{ const f=a.f||{}; const dm=durMin(f.dur||''); if(dm) return dm; const t=x=>{ const m=String(x||'').match(/^(\d{1,2}):(\d{2})/); return m?+m[1]*60+ +m[2]:null; }; const d=t(p.time||f.dep), r=t(f.arr); if(d==null||r==null) return null; let m=r+(arrOff(f,p.day)||0)*1440-d; if(m<0) m+=1440; return m; };
   const missOf=(n,side)=>{ if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
     const a=n.kind==='pl'?n.a:S.acts[n.act]; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; };
   let tot=0, h='', stn=0;
   N.forEach((n,i)=>{
-    if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'?n.p.mode:ls.e; const md=legMode(stored,A,B);
+    if(i&&n.part==='arr'){ const A=gOut(N[i-1]), B=gIn(n); const md=RMODE[n.a.cat]||'carro'; const km=A&&B?hav(A,B):null, mn=routeMin(n.a,n.p); if(km!=null) tot+=km;
+      const lb=(MODES.find(x=>x[0]===md)||[0,''])[1]; const gap=km!=null?Math.round(30+18*Math.log(1+km/10)):40;
+      h+=`<div class="msg rtl" style="height:${gap}px"><span class="tm"></span><span class="ln"><i style="background:${CAT[n.a.cat].color}"></i></span><span class="d"><span class="rmd" style="--k:${CAT[n.a.cat].color}">${ico(n.a.cat)} ${lb}</span><em>${km!=null?fkm(km):''}${km!=null&&mn?' · ':''}${mn?fmn(mn):''}${km==null&&!mn?'localizando aeroportos…':''}</em></span></div>`; }
+    else if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
+      const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
       const lg=(A&&B)?legGet(A,B,md):null; if(lg) tot+=lg.km;
       const gap=lg?Math.round(14+20*Math.log(1+lg.km)):30; const ms=missOf(m,'out')||missOf(n,'in');
       const why=ms|| (!A||!B?'localizando…':'calculando…');
       const sel=`<select class="mmode" ${n.kind==='pl'?`data-pid="${n.pid}"`:`data-leg="e" data-day="${iso}"`} aria-label="Deslocamento">${MODES.map(([k,l])=>`<option value="${k}" ${k===md?'selected':''}>${l}</option>`).join('')}</select>`;
       h+=`<div class="msg" style="height:${Math.max(gap,30)}px"><span class="tm"></span><span class="ln"><i style="background:${n.kind==='pl'?(CAT[n.a.cat]||CAT.outro).color:'var(--muted)'}"></i></span><span class="d">${sel}<em class="${ms?'gmiss':''}">${lg?(lg.est?'≈ ':'')+fkm(lg.km)+' · '+fmn(lg.min):esc(why)}</em></span></div>`; }
-    if(n.kind==='pl'){ stn++; const {a,p,pid}=n; const cat=CAT[a.cat]||CAT.outro; const f=a.f||{}; const gi=geoOf(a,p,'in');
+    if(n.kind==='pl'&&n.part){ stn++; const {a,p,pid}=n; const cat=CAT[a.cat]||CAT.outro; const f=a.f||{}; const dep=n.part==='dep';
+      const off=dep?0:(arrOff(f,p.day)||0); const nm=dep?(a.name):'Chegada · '+(f.to||''); const sb=dep?[f.from?'Saída · '+f.from:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · '):(a.name+(off?' · +'+off+' dia':''));
+      h+=`<button class="mst ${p.done?'ok':''}" style="--k:${cat.color}" data-act="geofix" data-id="${a.id}" data-pid="${pid}" data-side="${dep?'in':'out'}"><span class="tm">${esc(dep?(p.time||f.dep||''):(f.arr||''))}</span><span class="nd"><i></i></span><span class="tx"><b>${esc(nm)}</b><small>${esc(sb)}</small></span></button>`; }
+    else if(n.kind==='pl'){ stn++; const {a,p,pid}=n; const cat=CAT[a.cat]||CAT.outro; const f=a.f||{}; const gi=geoOf(a,p,'in');
       const sub=a.cat==='voo'?[f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · '):a.cat==='hotel'?[p.tag||'',f.roomNo?'qto '+f.roomNo:''].filter(Boolean).join(' · '):(p.tag||f.address||'');
       const flag=missOf(n,'in')?`<span class="gfl bad">${icn('pin')}corrigir local</span>`:gi&&gi.ap?`<span class="gfl">${icn('pin')}local aproximado</span>`:'';
       h+=`<button class="mst ${p.done?'ok':''}" style="--k:${cat.color}" data-act="geofix" data-id="${a.id}" data-pid="${pid}"><span class="tm">${esc(p.time||'')}</span><span class="nd"><i></i></span><span class="tx"><b>${esc(a.name)}</b><small>${esc(sub)}</small>${flag}</span></button>`; }
@@ -2270,7 +2298,7 @@ function cardHTML(pid,p,i,list){
   const sib = p.role!=='fixo' && a.cat==='refeicao' && !p.done && p.slot && list.some(([id,o])=>id!==pid&&o.done&&o.slot===p.slot&&S.acts[o.act].cat==='refeicao'&&o.day===p.day);
   const rainA = UI.rain && !p.done && a.cat==='atracao' && a.cover==='a';
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
-  let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
+  let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead">${ico(a.cat)}<span>${ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span><span class="pill ${p.role}">${ROLE[p.role]||''}</span>${p.time||evT?`<span class="time">${esc(p.time||evT)}</span>`:''}</div>
   <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main"><h3 class="cname">${esc(a.name)}</h3>${durHTML(a)}${subHTML(a,p)}${a.cat==='hotel'?roomInline(a):''}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
   <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">⋮</button>${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}</div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
@@ -2569,22 +2597,26 @@ function infoSections(all){
 const TRL={voo:'Voos',carro:'Carros alugados',onibus:'Ônibus / van',trem:'Trem',maritimo:'Barco',metro:'Metrô'};
 function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S.acts[p.act]&&S.acts[p.act].active!==false).map(([pid,p])=>({pid,p,a:S.acts[p.act]})).sort((x,y)=>(x.p.order||0)-(y.p.order||0)); }
 function resStats(){ const r={atr:[0,0],rest:[0,0],tr:{},hotel:new Set(),nights:0};
-  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||!DAYS.some(d=>d.iso===p.day)) return; const fx=p.role==='fixo'?0:1;
+  const fim=tripStatus(trip())==='done';
+  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fx=fim?(p.done&&!p.nr?0:1):(p.role==='fixo'&&!p.nr?0:1);
     if(a.cat==='atracao') r.atr[fx]++; else if(a.cat==='refeicao') r.rest[fx]++; else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&p.role==='fixo') (r.tr[a.cat]=r.tr[a.cat]||new Set()).add(a.id); });
+  /* Sugestão ou opção tirada do dia antes do fim: não é bolinha de nenhum dia, mas segue como sugestão da viagem. */
+  Object.values(S.acts).forEach(a=>{ if(a.active===false||!['atracao','refeicao'].includes(a.cat)) return; if(actPlacements(a.id).some(([,p])=>DAYS.some(d=>d.iso===p.day))) return; if(a.cat==='atracao') r.atr[1]++; else r.rest[1]++; });
   r.nights=DAYS.filter(d=>stayAt(d.iso).length).length; return r; }
 function resumoHTML(){ const v=UI.resv||'b'; return `<div class="seg rsg"><button class="${v==='b'?'on g':''}" data-act="resv" data-v="b">Mapa detalhado</button><button class="${v==='a'?'on g':''}" data-act="resv" data-v="a">Bilhete resumido</button></div>`+(v==='a'?resumoA():resumoB()); }
 function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=!hideMoney();
-  const k=(cat,lab,n,sub)=>`<button data-act="gocat" data-v="${cat}"><small>${lab}</small><b style="color:${(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`;
-  let h=`<div class="rkp">${k('atracao','Atrações',R.atr[0],'fixas · +'+R.atr[1]+' sugestões')}${k('refeicao','Restaurantes',R.rest[0],'fixos · +'+R.rest[1]+' sugestões')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
+  const k=(cat,lab,n,sub)=>`<button data-act="gocat" data-v="${cat}"><small>${lab}</small><b style="color:${(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`; const fimR=tripStatus(trip())==='done';
+  let h=`<div class="rkp">${k('atracao','Atrações',R.atr[0],(fimR?'feitas · ':'fixas · +')+R.atr[1]+(fimR?' sugestões não feitas':' sugestões'))}${k('refeicao','Restaurantes',R.rest[0],(fimR?'feitos · ':'fixos · +')+R.rest[1]+(fimR?' sugestões não feitas':' sugestões'))}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
   const tr=Object.entries(R.tr); if(tr.length) h+=`<div class="rtr">${tr.map(([c,set])=>`<span style="--c:${CAT[c].color}">${ico(c)}<b>${set.size}</b> ${TRL[c]||CAT[c].label}</span>`).join('')}</div>`;
-  h+=`<div class="rlg"><span><i style="background:var(--c-atracao)"></i>atração</span><span><i style="background:var(--c-refeicao)"></i>restaurante</span><span><i style="border:2px solid var(--muted);box-sizing:border-box"></i>sugestão</span><span>toque no dia para abrir</span></div>`;
+  h+=`<div class="rlg"><span><i style="background:var(--c-atracao)"></i>atração</span><span><i style="background:var(--c-refeicao)"></i>restaurante</span><span><i style="border:2px solid var(--muted);box-sizing:border-box"></i>${tripStatus(trip())==='done'?'sugestão não feita':'sugestão ou opção'}</span><span>toque no dia para abrir</span></div>`;
   UI.resOpen=UI.resOpen||{};
-  DAYS.forEach((d,i)=>{ const L=dayPl(d.iso); const fx=L.filter(x=>x.p.role==='fixo'), sg=L.filter(x=>x.p.role!=='fixo'&&['atracao','refeicao'].includes(x.a.cat));
+  const fim=tripStatus(trip())==='done';
+  DAYS.forEach((d,i)=>{ const L=dayPl(d.iso).filter(x=>!x.p.ghost); const isF=x=>fim?(x.p.done&&!x.p.nr):(x.p.role==='fixo'&&!x.p.nr); const fx=L.filter(isF), sg=L.filter(x=>!isF(x)&&['atracao','refeicao'].includes(x.a.cat));
     const dots=fx.filter(x=>x.a.cat==='atracao').map(()=>`<span style="background:var(--c-atracao)"></span>`).join('')+fx.filter(x=>x.a.cat==='refeicao').map(()=>`<span style="background:var(--c-refeicao)"></span>`).join('')+sg.map(()=>'<span class="s"></span>').join('')+[...new Set(fx.filter(x=>TRANSP.includes(x.a.cat)).map(x=>x.a.cat))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${CAT[c].color}">${ico(c)}</span>`).join('');
     const ex=money?dayExpense(d.iso).total:0, ct=money?cotaFor(d.iso):null, op=!!UI.resOpen[d.iso];
     h+=`<button class="rst ${i===0?'first':''} ${i===DAYS.length-1?'last':''}" data-act="resday" data-day="${d.iso}" aria-expanded="${op}"><span class="dn"><small>${WD[d.wd].toUpperCase()}</small><b>${d.n}</b></span><span class="ln"><i></i></span><span class="tx"><b>${esc(dayTitle(d)||'')}</b><span class="dots">${dots}</span></span><span class="vl">${money?`<b>${fmtBRL(ex)}</b>${ct!=null?`<small>cota ${fmtBRL(ct)}</small>`:''}`:''}</span></button>`;
     if(op){ h+=`<div class="rex">${L.map(x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
-        return `<button class="rsi ${x.p.role==='fixo'?'':'op'}" data-act="goto" data-pid="${x.pid}" style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${ico(x.a.cat)}<span>${esc(x.a.name)}${x.p.role!=='fixo'?`<span class="r">${x.p.role==='sug'?'sugestão':'opção'}</span>`:''}</span><span class="v">${val}</span></button>`; }).join('')||'<div class="help">Nada no roteiro deste dia.</div>'}
+        return `<button class="rsi ${isF(x)?'':'op'}" ${x.p.nr?'':`data-act="goto" data-pid="${x.pid}"`} style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${ico(x.a.cat)}<span>${esc(x.a.name)}${x.p.nr?'<span class="r">não feita</span>':!isF(x)?`<span class="r">${fim?'não feita':x.p.role==='sug'?'sugestão':'opção'}</span>`:''}</span><span class="v">${val}</span></button>`; }).join('')||'<div class="help">Nada no roteiro deste dia.</div>'}
       <div class="rexb">${money?`<button class="btn" data-act="dayexp" data-day="${d.iso}">Extrato do dia · ${fmtBRL(ex)}</button>`:''}<button class="btn" data-act="goday" data-day="${d.iso}">Abrir o dia</button></div></div>`; } });
   return h; }
 function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideMoney(), B=budgetInfo();
@@ -2652,13 +2684,13 @@ const pimg=(url,pos,z)=>`<img class="pimg" src="${esc(url)}" alt="" draggable="f
 const xyOf=(v,def)=>{ v=String(v||''); return /^\d{1,3}% \d{1,3}%$/.test(v)?v:/^\d{1,3}%$/.test(v)?v+' 30%':def; };
 const thumbXY = t => xyOf((t||{}).thumbPos, photoXY(t));
 const photoXY = t => { const v=String((t||{}).photoPos||''); return /^\d{1,3}% \d{1,3}%$/.test(v)?v:/^\d{1,3}%$/.test(v)?v+' 30%':'50% 30%'; };
-/* Status declarado: a data só sugere. Só "Em viagem" vira "Concluída" sozinha, no dia seguinte ao fim. */
-const TST={plan:['Em planejamento','edit','var(--muted)','Orçando e montando o roteiro. Não muda sozinha.'],conf:['Confirmada','st_conf','#38BDF8','Reservas feitas. No dia do início o app pergunta se a viagem começou.'],trip:['Em viagem','st_trip','var(--gold)','Acontecendo agora. No dia seguinte ao fim vira Concluída.'],done:['Concluída','st_done','#22A06B','Viagem feita. Fica no histórico.'],arch:['Arquivada','st_arch','var(--muted)','Planejamento abandonado. Sai das listas principais.']};
+/* Status declarado: a data só sugere. Nada muda sozinho; concluir é manual e só depois da data final. */
+const TST={plan:['Em planejamento','edit','var(--muted)','Orçando e montando o roteiro. Não muda sozinha.'],conf:['Confirmada','st_conf','#38BDF8','Reservas feitas. No dia do início o app pergunta se a viagem começou.'],trip:['Em viagem','st_trip','var(--gold)','Acontecendo agora. Depois da data final o app pede para concluir.'],done:['Concluída','st_done','#22A06B','Só depois da data final. O feito vira fixo; o que não tem ✓ sai dos dias e fica como sugestão não feita no Resumo.'],arch:['Arquivada','st_arch','var(--muted)','Planejamento abandonado. Sai das listas principais.']};
 const TST_ORDER=['trip','conf','plan','done','arch'];
 function tripStatus(x){ x=x||{}; if(TST[x.status]) return x.status; const td=todayISO(); return x.end&&x.end<td?'done':'plan'; }
 function tripStatusAuto(){ if(!isOwner()) return; const t=trip(); const st=tripStatus(t); const td=todayISO();
   if(!TST[t.status]) commit({'meta.trip.status':st},false,true);
-  else if(st==='trip'&&t.end&&t.end<td){ commit({'meta.trip.status':'done'},false,true); toast('Viagem concluída'); } }
+}
 function statusSheet(){ const cur=tripStatus(trip());
   openSheet(`<h3>Status da viagem</h3>${TST_ORDER.map(k=>{ const x=TST[k]; return `<button class="strow ${k===cur?'on':''}" data-act="tstset" data-v="${k}" style="--sc:${x[2]}"><span class="sti">${icn(x[1])}</span><span class="grow"><b>${x[0]}</b><small>${x[3]}</small></span></button>`; }).join('')}
   <div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
@@ -2761,6 +2793,8 @@ const fmtBRL = n => 'R$\u00a0'+fmtNum(n||0); /* espaço que não quebra: R$ e va
 const dayKey = iso => 'd'+String(iso).replace(/-/g,'');
 const EXCAT=new Proxy({},{get:(_,c)=>exK(CARDX[c]||'outros')[2]});
 function firstDay(id){ const pl=actPlacements(id); return pl.length? pl[0][1].day : ''; }
+function actGhost(id){ const pl=actPlacements(id); return pl.length>0&&pl.every(([,p])=>p.ghost); }
+function actNR(id){ const pl=actPlacements(id); return pl.length>0&&pl.every(([,p])=>p.nr||p.ghost)&&!pl.every(([,p])=>p.ghost); }
 function expActs(){ if(hideMoney()) return [];
   return Object.values(S.acts).filter(a=>!(a.priv&&restrictMoney())).map(a=>({a,v:parseBRL(a.paid)})).filter(x=>x.v>0).map(x=>Object.assign(x,{day:firstDay(x.a.id)}));
 }
@@ -3259,14 +3293,25 @@ document.addEventListener('click',e=>{
     case 'tstatus': statusSheet(); break;
     case 'tstset': { const cur=tripStatus(trip()); if(v===cur){ closeSheet(); break; }
       if((v==='plan'||v==='conf')&&(cur==='done'||cur==='trip')&&!confirm('Voltar a viagem para “'+TST[v][0]+'”? Ela deixa de contar como '+(cur==='done'?'feita':'em andamento')+'.')) break;
-      closeSheet(); commit({'meta.trip.status':v}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Status: '+TST[v][0]); break; }
+      const T=trip(), u={'meta.trip.status':v};
+      if(v==='done'){ if(T.end&&todayISO()<=T.end){ toast('Só dá para concluir depois de '+fmtDM(T.end)); break; }
+        const pend=Object.entries(S.plan).filter(([,p])=>!p.done&&!p.nr&&!p.ghost&&DAYS.some(d=>d.iso===p.day)&&S.acts[p.act]&&S.acts[p.act].active!==false);
+        if(pend.length&&!confirm(pend.length+' atividade(s) sem ✓ vão sair dos dias e ficar como não feitas no Resumo (o que já foi pago continua contando). O que tem ✓ vira fixo. Concluir a viagem?')) break;
+        pend.forEach(([pid])=>{ u['plan.'+pid+'.nr']=true; });
+        Object.entries(S.plan).forEach(([pid,p])=>{ if(p.done&&p.role!=='fixo') u['plan.'+pid+'.role']='fixo'; }); }
+      if(cur==='done'&&v!=='done') Object.entries(S.plan).forEach(([pid,p])=>{ if(p.nr) u['plan.'+pid+'.nr']=DEL; if(p.ghost) u['plan.'+pid+'.ghost']=DEL; });
+      closeSheet(); commit(u); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Status: '+TST[v][0]); break; }
     case 'cropopen': cropSheet(v); break;
     case 'avatardel': commit(Object.assign({'meta.trip.avatar':DEL,'meta.trip.avatarPath':DEL,'meta.trip.avatarPos':DEL,'meta.trip.avatarZoom':DEL},trashUpd(trip().avatarPath))); toast('O círculo volta a usar a capa · ↶ desfaz'); break;
     case 'cropsave': { const c=UI.crop; if(c){ const xy=Math.round(c.x)+'% '+Math.round(c.y)+'%', z=Math.round(c.z*100)/100; commit(c.t==='avatar'?{'meta.trip.avatarPos':xy,'meta.trip.avatarZoom':z}:c.t==='icone'?{'meta.trip.thumbPos':xy,'meta.trip.thumbZoom':z}:{'meta.trip.photoPos':xy,'meta.trip.photoZoom':z}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Enquadramento salvo'); } closeSheet(); break; }
     case 'photopos': commit({'meta.trip.photoPos':v}); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Enquadramento salvo'); break;
     case 'photodel': commit(Object.assign({'meta.trip.photo':DEL,'meta.trip.photoPath':DEL,'meta.trip.photoPos':DEL,'meta.trip.photoZoom':DEL,'meta.trip.thumbPos':DEL,'meta.trip.thumbZoom':DEL},trashUpd(trip().photoPath))); IDX_LAST=''; setTimeout(tripIndexSync,300); toast('Foto removida · use ↶ para desfazer'); break;
     case 'toggle': UI.open.has(pid)?UI.open.delete(pid):UI.open.add(pid); render(); break;
-    case 'done': { const p=S.plan[pid]; commit({['plan.'+pid+'.done']:!p.done}); break; }
+    case 'done': { const p=S.plan[pid]; const fim=tripStatus(trip())==='done';
+      if(p.ghost){ commit({['plan.'+pid+'.ghost']:DEL,['plan.'+pid+'.done']:true,['plan.'+pid+'.role']:'fixo'}); toast('Marcada como feita'); break; }
+      if(!p.done){ const u={['plan.'+pid+'.done']:true}; if(p.role!=='fixo'){ u['plan.'+pid+'.role']='fixo'; toast((p.role==='sug'?'Sugestão':'Opção')+' feita: virou fixa'); } commit(u); break; }
+      if(fim){ commit({['plan.'+pid+'.done']:false,['plan.'+pid+'.ghost']:true}); toast('Não feita: fica no dia com ✓ cinza, soma na despesa e sai do roteiro. Para tirar do dia, exclua do dia.'); break; }
+      commit({['plan.'+pid+'.done']:false}); break; }
     case 'menu': menuSheet(pid); break;
     case 'edit': editSheet(pid); break;
     case 'saveedit': saveEdit(); break;
