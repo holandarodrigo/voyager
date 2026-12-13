@@ -1812,14 +1812,30 @@ const LEGC={};
 function hav(A,B){ const R=6371, r=x=>x*Math.PI/180; const dl=r(B.lat-A.lat), dn=r(B.lng-A.lng); const h=Math.sin(dl/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 /* Cada trecho é o deslocamento por terra entre dois pontos (o voo, o trem etc. já são o ponto). */
 function legMode(stored,A,B){ if(stored) return stored; if(A&&B&&hav(A,B)<1.2) return 'pe'; return 'carro'; }
-function legGet(A,B,mode){ const k=[A.lat,A.lng,B.lat,B.lng,mode].map(x=>typeof x==='number'?x.toFixed(4):x).join('|');
+/* Rotas calculadas ficam salvas na viagem (meta.routes), valendo para todos os aparelhos.
+   A chave é feita das coordenadas (4 casas, ~11 m) e do modal: mudou o endereço, a ordem dos pontos ou o modal,
+   a chave muda e a rota é recalculada sozinha. Estimativas (falha de rede) não são salvas, para tentar de novo depois. */
+const legKey=(A,B,mode)=>[A.lat,A.lng,B.lat,B.lng,mode].map(x=>typeof x==='number'?x.toFixed(4):x).join('|');
+const routeId=k=>{ let h=5381; for(let i=0;i<k.length;i++) h=((h<<5)+h+k.charCodeAt(i))|0; return 'r'+(h>>>0).toString(36); };
+const LSR='voyager_routes';
+function routeSaved(k){ const id=routeId(k); let v=((S.meta||{}).routes||{})[id]; if(!(v&&v.k===k)){ try{ v=(JSON.parse(localStorage.getItem(LSR)||'{}'))[id]; }catch(e){ v=null; } } return v&&v.k===k&&v.km!=null?v:null; }
+let ROUTEQ={}, ROUTET=0;
+function routeSave(k,km,min){ const v={k,km:+km.toFixed(3),min:+min.toFixed(1),t:Date.now()}; const id=routeId(k);
+  try{ const m=JSON.parse(localStorage.getItem(LSR)||'{}'); m[id]=v; const ks=Object.keys(m); if(ks.length>600) ks.sort((a,b)=>(m[a].t||0)-(m[b].t||0)).slice(0,ks.length-600).forEach(x=>delete m[x]); localStorage.setItem(LSR,JSON.stringify(m)); }catch(e){}
+  if(!canEdit()) return; ROUTEQ[id]=v; clearTimeout(ROUTET); ROUTET=setTimeout(()=>{ const q=ROUTEQ; ROUTEQ={}; const u={}; Object.entries(q).forEach(([i,x])=>u['meta.routes.'+i]=x);
+    const cur=Object.entries(((S.meta||{}).routes)||{}); if(cur.length+Object.keys(q).length>500) cur.sort((a,b)=>(a[1].t||0)-(b[1].t||0)).slice(0,cur.length+Object.keys(q).length-500).forEach(([i])=>{ if(!q[i]) u['meta.routes.'+i]=DEL; });
+    if(Object.keys(u).length) commit(u,false,true); },1500); }
+/* Só lê: memória, rota salva ou nada (sem buscar na rede). */
+function legCached(A,B,mode){ const k=legKey(A,B,mode); if(LEGC[k]&&LEGC[k].km!=null) return LEGC[k]; const v=routeSaved(k); return v?{km:v.km,min:v.min}:null; }
+function legGet(A,B,mode){ const k=legKey(A,B,mode);
   if(LEGC[k]) return LEGC[k].km!=null?LEGC[k]:null;
+  { const v=routeSaved(k); if(v){ LEGC[k]={km:v.km,min:v.min}; return LEGC[k]; } }
   const line=hav(A,B);
   if(['aviao','trem','barco','metro','bonde','telef'].includes(mode)){ const v={aviao:650,trem:80,barco:25,metro:32,bonde:15,telef:12}[mode]; LEGC[k]={km:line,min:line/v*60+(mode==='aviao'?40:0),est:true}; return LEGC[k]; }
   if(line<0.03){ LEGC[k]={km:line,min:1}; return LEGC[k]; }
   LEGC[k]={km:null}; const prof=mode==='pe'?'routed-foot/route/v1/foot':'routed-car/route/v1/driving'; /* van e táxi seguem a rota de carro */
   fetch(`https://routing.openstreetmap.de/${prof}/${A.lng},${A.lat};${B.lng},${B.lat}?overview=false`).then(r=>r.json()).then(j=>{
-    const rt=j&&j.routes&&j.routes[0]; LEGC[k]= rt?{km:rt.distance/1000,min:rt.duration/60}:{km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true};
+    const rt=j&&j.routes&&j.routes[0]; LEGC[k]= rt?{km:rt.distance/1000,min:rt.duration/60}:{km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(rt) routeSave(k,rt.distance/1000,rt.duration/60);
     if(UI.metro) metroSheet(UI.metro,true); }).catch(()=>{ LEGC[k]={km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(UI.metro) metroSheet(UI.metro,true); });
   return null; }
 const fkm=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+(k<1?'':' km');
@@ -1859,7 +1875,7 @@ function tripModes(){ const C={}, KM={}, D={}; let cur=''; const add=(m,km)=>{ C
       if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; }
       const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
       const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
-      const md=van?'van':legMode(stored,A,B); let km=null; if(A&&B){ const k=[A.lat,A.lng,B.lat,B.lng,md].map(x=>typeof x==='number'?x.toFixed(4):x).join('|'); km=LEGC[k]&&LEGC[k].km!=null?LEGC[k].km:hav(A,B)*1.25; }
+      const md=van?'van':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
       add(md,km); });
     N.forEach(n=>{ if(n.kind==='pl'&&!n.part&&n.a.cat==='metro') add(metroKind(n.a)); }); });
   return {C,KM,D}; }
