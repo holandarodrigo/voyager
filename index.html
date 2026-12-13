@@ -571,6 +571,8 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .dchip.dmulti{border-style:dashed}
 .dchip.dmulti.on{border-style:solid}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.unu{font-style:normal;font-weight:800;color:var(--warn)}
+.unul{font-size:12.5px;color:var(--muted);margin:-4px 0 10px;padding:8px 10px;border-radius:10px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}.unul b{color:var(--warn)}
 .qtools{display:flex;gap:8px;padding:2px 12px 10px}
 .qb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
   box-shadow:0 2px 0 color-mix(in srgb,var(--snow) 55%,#000),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .08s,box-shadow .08s}
@@ -1485,7 +1487,7 @@ function daysBar(){
   let h='<div class="dwrap"><div class="dhd"><div><small>'+lb+'</small><b>'+(UI.multi?UI.sel.length+' dias selecionados':esc(ln))+'</b>'+(()=>{ if(UI.multi) return ''; const c=dayCities(dd.iso); return c.travel?'<span class="dcity">'+esc(c.from)+' → '+esc(c.to)+'</span>':c.to?'<span class="dcity">'+esc(c.to)+'</span>':''; })()+'</div><div class="dpg"><span>dia '+di+' de '+DAYS.length+'</span><div class="dprog"><i style="width:'+Math.round(di/DAYS.length*100)+'%"></i></div></div></div><div class="days">'+`<button class="dchip dall ${all?'on':''}" data-act="dayall" aria-pressed="${all}"><small>Todos</small><b>${DAYS.length}d</b></button>`+DAYS.map(d=>{
     const ls=placements(d.iso);
     const pend=ls.some(([,p])=>p.role!=='opc'&&!p.done&&pendInfo(S.acts[p.act]).any);
-    const fx=ls.filter(([,p])=>p.role==='fixo'); const alld=fx.length&&fx.every(([,p])=>p.done);
+    const fx=ls.filter(([,p])=>p.role==='fixo'&&p.ev!=='mid'); const alld=fx.length&&fx.every(([,p])=>p.done);
     const on=UI.multi? UI.sel.includes(d.iso) : UI.day===d.iso;
     return `<button class="dchip ${on?'on':''} ${t===d.iso?'today':''} ${d.iso<t?'past':''}" data-act="day" data-v="${d.iso}" aria-pressed="${on}"><small>${WD[d.wd]}</small><b>${d.n}</b>${(()=>{const x=wxDay(d.iso);return x&&x.w&&x.w.pp>=60?'<i class="wd">💧</i>':'';})()}${alld?'<i class="dot g"></i>':pend?'<i class="dot"></i>':''}</button>`;
   }).join('')+`<button class="dchip dmulti ${UI.multi?'on':''}" data-act="daymulti" aria-pressed="${!!UI.multi}"><small>Vários</small><b>☑</b></button></div>`;
@@ -1501,7 +1503,7 @@ function diasView(){
   if(UI.multi) return multiView();
   const d=DAYS.find(x=>x.iso===UI.day)||DAYS[0];
   const list=placements(d.iso);
-  const fx=list.filter(([,p])=>p.role==='fixo'); const fd=fx.filter(([,p])=>p.done).length;
+  const fx=list.filter(([,p])=>p.role==='fixo'&&p.ev!=='mid'); const fd=fx.filter(([,p])=>p.done).length;
   const opcDone=list.filter(([,p])=>p.role!=='fixo'&&p.done).length;
   const pendN=list.filter(([,p])=>p.role!=='opc'&&!p.done&&pendInfo(S.acts[p.act]).any).length;
   const pct=fx.length? Math.round(fd/fx.length*100):0;
@@ -2284,6 +2286,10 @@ function aiApply(){
   const ed=R.doc&&String(R.doc.endDate||'').slice(0,10);
   if(EVL[a.cat]&&ed&&DAYS.some(d=>d.iso===ed)&&!actPlacements(a.id).some(([,x])=>x.day===ed)&&!Object.keys(upd).some(k=>k==='plan.p_'+a.id+'_'+ed.slice(8))){
     const ep={act:a.id,day:ed,role:'fixo',slot:'',time:evTime(a,'end'),tag:'',done:false,order:0,ev:'end'}; ep.order=computeOrder(ed,ep); upd['plan.p_'+a.id+'_'+ed.slice(8)+'e']=ep; }
+  /* Hospedagem: a IA cobre a estadia inteira, com o card "Hospedado" em cada dia entre o check-in e o check-out. */
+  if(a.cat==='hotel'&&ed){ const has=iso=>actPlacements(a.id).some(([,x])=>x.day===iso)||Object.entries(upd).some(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id&&v.day===iso);
+    const sd=(date&&DAYS.some(d=>d.iso===date))?date:((Object.entries(upd).find(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id)||[])[1]||{}).day||((actPlacements(a.id)[0]||[])[1]||{}).day;
+    if(sd) DAYS.filter(d=>d.iso>sd&&d.iso<ed).forEach(d=>{ if(has(d.iso)) return; const mp={act:a.id,day:d.iso,role:'fixo',slot:'',time:'',tag:'',done:false,order:0,ev:'mid'}; mp.order=computeOrder(d.iso,mp); upd['plan.p_'+a.id+'_'+d.iso.slice(8)+'m']=mp; }); }
   const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(isNew?'Card criado com a IA':'Card atualizado com a IA');
   if(keep&&canUpload()){ const fid='f'+uid(); const path=`trips/${tripKey()}/acts/${a.id}/${fid}-${safeName(keep.name)}`;
     stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ commit({['acts.'+a.id+'.files.'+fid]:Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{})}); toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
@@ -2922,6 +2928,44 @@ function tripNewSheet(){
   <p class="help">Você e a Cynthia entram como viajantes e administradores. Os demais (Samuel, convidados) você adiciona em Info › Viajantes, a partir do cadastro.</p>
   <div class="btns"><button class="btn pri" data-act="tripcreate">Criar e abrir</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
 }
+const isoDiff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
+function tripDupSheet(){ const T=trip(); const len=Math.max(0,isoDiff(T.end||T.start,T.start)); const st0=isoAdd(T.start,364);
+  openSheet(`<h3>Duplicar esta viagem</h3><div id="dupform" data-len="${len}">
+  <div class="field"><label for="dut">Nome da nova viagem</label><input id="dut" type="text" value="${esc((T.title||'Viagem')+' (cópia)')}" autocomplete="off"></div>
+  <div class="two"><div class="field"><label for="dus">Início</label><input id="dus" type="date" value="${st0}"></div><div class="field"><label>Fim</label><input id="due" type="date" value="${isoAdd(st0,len)}" disabled></div></div>
+  <div class="help" style="margin:-4px 0 10px">Mesma duração (${len+1} dias). O roteiro de cada dia vai para o dia correspondente.</div>
+  <label class="chkrow"><input type="checkbox" id="dutr" checked><span>Todos os viajantes (sem os documentos)</span></label>
+  <label class="chkrow"><input type="checkbox" id="duth" checked><span>Identidade visual e capa</span></label>
+  <label class="chkrow"><input type="checkbox" id="duin" checked><span>Textos da aba Info e anotações dos dias</span></label>
+  <p class="help">Vão: cards, roteiro, endereços, horários, regras e observações. Ficam de fora: gastos, comprovantes, arquivos, códigos e localizadores, assentos, valores pagos, compras feitas, marcações de feito e pendências. Tudo volta para "Em planejamento".</p>
+  <div class="btns"><button class="btn pri" data-act="tripdupok">Duplicar e abrir</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`); }
+function tripDupData(t,st,o){ const T=trip(); const off=isoDiff(st,T.start); const sh=iso=>iso&&/^\d{4}-\d{2}-\d{2}$/.test(iso)?isoAdd(iso,off):iso;
+  const shK=m=>{ const r={}; Object.entries(m||{}).forEach(([k,v])=>{ const mm=/^d(\d{4})(\d{2})(\d{2})$/.exec(k); r[mm?dayKey(sh(mm[1]+'-'+mm[2]+'-'+mm[3])):k]=v; }); return r; };
+  const src=clean(S); const D=window.buildSeed(); const tr=Object.assign({},src.meta.trip||{});
+  ['status','doneAt','photoPath','avatarPath','budget'].forEach(k=>delete tr[k]); tr.title=t; tr.start=st; tr.end=sh(T.end||T.start); tr.status='plan'; delete tr.code;
+  if(!o.theme){ ['themeId','photo','photoPos','photoZoom','thumbPos','thumbZoom','avatar','avatarPos','avatarZoom'].forEach(k=>delete tr[k]); }
+  if(tr.places) Object.values(tr.places).forEach(pl=>{ pl.start=sh(pl.start); pl.end=sh(pl.end); });
+  D.meta.trip=tr;
+  Object.values(src.acts||{}).forEach(a=>{ const x=Object.assign({},a); ['files','codes','code','codeTrav','seat','paid','src','aiPend','schedDone','priv'].forEach(k=>delete x[k]);
+    if(x.f){ x.f=Object.assign({},x.f); ['pnr','seats','roomNo','lockCode'].forEach(k=>delete x.f[k]); }
+    if(x.buy==='done') x.buy='todo'; if(x.schedDate) x.schedDate=sh(x.schedDate); D.acts[x.id]=x; });
+  Object.entries(src.plan||{}).forEach(([pid,p])=>{ const q=Object.assign({},p); ['done','nr','ghost'].forEach(k=>delete q[k]); q.day=sh(q.day); D.plan[pid]=q; });
+  const M=src.meta||{};
+  if(o.trav) D.meta.travelers=Object.fromEntries(Object.entries(M.travelers||{}).map(([k,x])=>{ const y=Object.assign({},x); delete y.docs; return [k,y]; }));
+  else D.meta.travelers=Object.fromEntries(Object.entries(M.travelers||{}).filter(([,x])=>OWNERS.includes(String(x.email||'').toLowerCase())).map(([k,x])=>{ const y=Object.assign({},x); delete y.docs; return [k,y]; }));
+  if(o.info){ if(M.info) D.meta.info=M.info; if(M.days) D.meta.days=shK(M.days); }
+  if(M.legs) D.meta.legs=shK(M.legs); if(M.routes) D.meta.routes=M.routes; if(M.prefs) D.meta.prefs=M.prefs; if(M.checks) D.meta.checks=Object.fromEntries(Object.keys(M.checks).map(k=>[k,false]));
+  DATA_PATCHES.forEach(pt=>D.meta.patches[pt.id]=true); D.meta.patches['arquivo-viagem']=true;
+  return D; }
+async function tripDup(){ const t=(($('#dut')||{}).value||'').trim(), st=($('#dus')||{}).value; if(!t){ toast('Dê um nome à viagem'); return; } if(!st){ toast('Escolha o início'); return; }
+  const o={trav:!!($('#dutr')||{}).checked,theme:!!($('#duth')||{}).checked,info:!!($('#duin')||{}).checked};
+  const data=tripDupData(t,st,o); const id=tripSlug(t)+'-'+uid().slice(-4); const tr=data.meta.trip;
+  const sm={title:t,start:tr.start,end:tr.end,city:tr.city||'',photo:/^(https?:|img\/)/.test(tr.photo||'')?tr.photo:''};
+  try{ toast('Duplicando…');
+    if(CLOUD.ready){ await CLOUD.setDoc(CLOUD.doc(CLOUD.db,'trips',id),clean(data)); await CLOUD.setDoc(CLOUD.idx,{list:{[id]:sm}},{merge:true}); }
+    else { localStorage.setItem('voyager_'+id+'_state',JSON.stringify(data)); const m=localTrips(); m[tripKey()]=tripSummary(); m[id]=sm; localStorage.setItem(LS_TRIPS,JSON.stringify(m)); }
+    localStorage.setItem('voyager_'+id+'_ui',JSON.stringify({tab:'dias',day:tr.start})); localStorage.setItem('voyager_trip',id); location.reload();
+  }catch(e){ toast('Não foi possível duplicar: '+(e.message||e)); } }
 async function tripCreate(){
   const t=($('#tnt')||{}).value.trim(), c=($('#tnc')||{}).value.trim(), st=($('#tns')||{}).value, en=($('#tne')||{}).value;
   if(!t){ toast('Dê um nome à viagem'); return; } if(!st||!en||en<st){ toast('Confira as datas'); return; }
@@ -2964,7 +3008,7 @@ setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offline
 function maisView(){
   const off=Object.values(S.acts).filter(a=>a.active===false).sort((a,b)=>a.name.localeCompare(b.name));
   let h='<h2 class="sec">Mais</h2>';
-  h+=`<h2 class="sec">Viagens</h2><div class="acc"><div class="ab" style="padding-top:12px"><div class="btns"><button class="btn pri" data-act="trips">Trocar de viagem</button>${isOwner()?'<button class="btn" data-act="tripnew">＋ Nova viagem</button>':''}</div></div></div>`;
+  h+=`<h2 class="sec">Viagens</h2><div class="acc"><div class="ab" style="padding-top:12px"><div class="btns"><button class="btn pri" data-act="trips">Trocar de viagem</button>${isOwner()?'<button class="btn" data-act="tripnew">＋ Nova viagem</button><button class="btn" data-act="tripdup">Duplicar esta viagem</button>':''}</div></div></div>`;
   h+=`<h2 class="sec">Sem internet</h2><div class="acc"><div class="ab" style="padding-top:12px"><p class="help" style="margin:0 0 8px">Ingressos, vouchers e bilhetes ficam guardados neste aparelho e abrem sem sinal.${UI.offline?` Guardados: <b>${UI.offline.ok} de ${UI.offline.total}</b>.`:''}</p><div class="btns"><button class="btn" data-act="offsave">Guardar arquivos da viagem</button></div></div></div>`;
   if(isOwner()) h+=`<h2 class="sec">Esta viagem</h2><div class="acc"><div class="ab" style="padding-top:12px"><p><b>${esc(trip().title)}</b> · ${fmtDM(trip().start)} a ${fmtDM(trip().end)}</p><div class="btns"><button class="btn" data-act="tripedit">Título e datas</button><button class="btn" data-act="theme">Identidade visual: ${esc(themeOf(trip().themeId)[1])}</button><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${trip().photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${trip().avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 1800×1000 px (9:5), com os rostos no centro; a capa mostra quase a foto inteira no celular. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>
   <div class="lblg" style="margin-top:12px">Cidades por período</div>${places().map(x=>`<div class="trv"><div class="grow"><b>${esc(x.city)}</b><small>${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small></div><button class="btn" data-act="placeedit" data-id="${x.id}">✏️</button></div>`).join('')||`<div class="help">Nenhuma cidade cadastrada. Cadastre ao menos uma: ela define a previsão do tempo, a moeda e a busca no Maps.</div>`}
@@ -3097,7 +3141,7 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.c
 function dayExpSheet(iso){
   const {acts,ex,total}=dayExpense(iso);
   let h=`<h3>Gastos de ${dayShort(iso)}</h3><div class="extop"><span>Total do dia</span><b>${fmtBRL(total)}</b></div>`;
-  h+=acts.map(x=>`<button class="exr" data-act="spend" data-id="${x.a.id}"><span class="grow">${esc(x.a.name)}<small>${EXCAT[x.a.cat]||'Outros'}</small></span><b>${fmtBRL(x.v)}</b></button>`).join('');
+  h+=acts.map(x=>`<button class="exr" data-act="spend" data-id="${x.a.id}"><span class="grow">${esc(x.a.name)}<small>${actUnused(x.a.id)?'<em class="unu">não utilizado</em> · ':''}${EXCAT[x.a.cat]||'Outros'}</small></span><b>${fmtBRL(x.v)}</b></button>`).join('');
   h+=ex.map(e=>`<button class="exr" data-act="extraedit" data-day="${iso}" data-id="${e.id}"><span class="grow">${esc(e.d)}<small>${exK(e.k)[2]}${e.a&&S.acts[e.a]?' · '+esc(S.acts[e.a].name):''} · toque para editar</small></span><b>${fmtBRL(e.v)}</b></button>`).join('');
   if(!acts.length&&!ex.length) h+='<div class="empty">Nada lançado neste dia.</div>';
   h+=`<div class="btns"><button class="btn mny" data-act="extra" data-day="${iso}">💸 Outra despesa</button><button class="btn mnyo" data-act="extrato">🧾 Extrato da viagem</button></div>`;
@@ -3105,14 +3149,16 @@ function dayExpSheet(iso){
 }
 /* Extrato: três leituras (categoria, atividade, dia) e três ordens (data, maior valor, menor valor). */
 function expItems(){ const L=[];
-  expActs().forEach(x=>L.push({t:'card',id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:(x.a.cat==='metro'&&['bonde','telef'].includes(metroKind(x.a))?metroKind(x.a):CARDX[x.a.cat])||'outros',d:x.a.name,ts:0}));
+  expActs().forEach(x=>L.push({t:'card',un:actUnused(x.a.id),id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:(x.a.cat==='metro'&&['bonde','telef'].includes(metroKind(x.a))?metroKind(x.a):CARDX[x.a.cat])||'outros',d:x.a.name,ts:0}));
   DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv,rc:!!e.rc})));
   return L; }
 const isCarCost = x => x.k==='carro' || (CARK.includes(x.k)&&x.a&&S.acts[x.a]&&S.acts[x.a].cat==='carro');
 function exSorter(){ const s=UI.exS||'data'; return s==='desc'?(a,b)=>b.v-a.v : s==='asc'?(a,b)=>a.v-b.v : (a,b)=>(a.day||'9').localeCompare(b.day||'9')||a.ts-b.ts; }
+/* Pago e não usado: todas as vezes que o card estava no roteiro ficaram como não feitas (nr) ou desmarcadas depois de concluir (ghost). */
+function actUnused(id){ const L=Object.values(S.plan).filter(p=>p.act===id); return L.length>0&&L.every(p=>p.nr||p.ghost); }
 function exRow(x,ctx){ const sub=exK(x.k)[2]; const la=x.t==='ex'&&x.a&&S.acts[x.a]&&ctx!=='act'?' · '+esc(S.acts[x.a].name):''; const dd=ctx!=='dia'&&x.day?' · '+dayShort(x.day):'';
   return x.t==='card'
-    ? `<button class="exr" data-act="spend" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${ctx==='cat'?'reserva':sub} · roteiro${dd}</small></span><b>${fmtBRL(x.v)}</b></button>`
+    ? `<button class="exr" data-act="spend" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.un?'<em class="unu">não utilizado</em> · ':''}${ctx==='cat'?'reserva':sub} · roteiro${dd}</small></span><b>${fmtBRL(x.v)}</b></button>`
     : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.priv?'restrita · ':''}${x.rc?'comprovante · ':''}${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
 const sumV = L => L.reduce((s,x)=>s+x.v,0);
 /* ===== Moedas e câmbio =====
@@ -3158,7 +3204,7 @@ function despesasHTML(){
   const L=expItems(); const T=sumV(L); const so=exSorter(); const V=UI.exV||'cat'; const byV=(UI.exS==='asc')?(a,b)=>a[1]-b[1]:(a,b)=>b[1]-a[1];
   const catOf=x=>exK(x.k)[1];
   const C=XCAT.map(c=>[c,sumV(L.filter(x=>catOf(x)===c[0]))]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-  let h=`<div class="extop"><span>Total realizado na viagem</span><b>${fmtBRL(T)}</b></div>`;
+  let h=`<div class="extop"><span>Total realizado na viagem</span><b>${fmtBRL(T)}</b></div>`; { const U=L.filter(x=>x.un); if(U.length) h+=`<div class="unul">Inclui <b>${fmtBRL(sumV(U))}</b> pago${U.length>1?'s':''} e não utilizado${U.length>1?'s':''}: ${U.map(x=>esc(x.d)).join(', ')}</div>`; }
   if(C.length) h+=`<div class="xbars">${C.map(([c,v])=>`<i style="flex:${v};background:${c[3]}"></i>`).join('')}</div><div class="xleg">${C.map(([c,v])=>`<button type="button" data-act="exopen" data-v="${c[0]}"><i style="background:${c[3]}"></i>${c[1]} ${Math.round(v/T*100)}%</button>`).join('')}</div>`;
   h+=`<div class="xctl"><div class="seg">${[['cat','Categoria'],['act','Atividade'],['dia','Dia']].map(([k,l])=>`<button class="${V===k?'on':''}" data-act="exview" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="seg">${[['data','Data'],['desc','Maior'],['asc','Menor']].map(([k,l])=>`<button class="${(UI.exS||'data')===k?'on':''}" data-act="exsort" data-v="${k}">${l}</button>`).join('')}</div></div>`;
@@ -3475,6 +3521,8 @@ document.addEventListener('click',e=>{
     case 'trips': tripsSheet(); break;
     case 'tripnew': tripNewSheet(); break;
     case 'tripcreate': tripCreate(); break;
+    case 'tripdup': tripDupSheet(); break;
+    case 'tripdupok': tripDup(); break;
     case 'paxup': uploadSheet('act',id,{tipo:t.dataset.k,viajante:t.dataset.t}); break;
     case 'dadd': uploadSheet('trav',id); break;
     case 'fsend': sendFiles(); break;
@@ -3509,7 +3557,7 @@ document.addEventListener('click',e=>{
       if((v==='plan'||v==='conf')&&(cur==='done'||cur==='trip')&&!confirm('Voltar a viagem para “'+TST[v][0]+'”? Ela deixa de contar como '+(cur==='done'?'feita':'em andamento')+'.')) break;
       const T=trip(), u={'meta.trip.status':v};
       if(v==='done'){ if(T.end&&todayISO()<=T.end){ toast('Só dá para concluir depois de '+fmtDM(T.end)); break; }
-        const pend=Object.entries(S.plan).filter(([,p])=>!p.done&&!p.nr&&!p.ghost&&DAYS.some(d=>d.iso===p.day)&&S.acts[p.act]&&S.acts[p.act].active!==false);
+        const pend=Object.entries(S.plan).filter(([,p])=>!p.done&&!p.nr&&!p.ghost&&p.ev!=='mid'&&DAYS.some(d=>d.iso===p.day)&&S.acts[p.act]&&S.acts[p.act].active!==false);
         if(pend.length&&!confirm(pend.length+' atividade(s) sem ✓ vão sair dos dias e ficar como não feitas no Resumo (o que já foi pago continua contando). O que tem ✓ vira fixo. Concluir a viagem?')) break;
         pend.forEach(([pid])=>{ u['plan.'+pid+'.nr']=true; });
         Object.entries(S.plan).forEach(([pid,p])=>{ if(p.done&&p.role!=='fixo') u['plan.'+pid+'.role']='fixo'; }); }
@@ -3659,6 +3707,7 @@ function tpkClose(){ if(TPK.el) TPK.el.classList.remove('on'); }
 document.addEventListener('click',e=>{ const i=e.target.closest&&e.target.closest('input.tin'); if(i){ e.preventDefault(); i.blur(); tpkOpen(i); } },true);
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='dus'){ const f=$('#dupform'), e=$('#due'); if(f&&e&&el.value) e.value=isoAdd(el.value,+f.dataset.len||0); return; }
   if(el.id==='exfile'){ const f=(el.files||[])[0]; if(f) exAiRead({file:f}); el.value=''; return; }
   if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
