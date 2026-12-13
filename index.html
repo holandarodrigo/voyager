@@ -3421,8 +3421,8 @@ document.addEventListener('click',e=>{
     case 'fren': { const k=t.dataset.k, x=fileRec(k,id,v); if(!x) break; const cur=friendlyBody(x,k,id);
       const nv=prompt('Nome do arquivo, sem a sigla '+tripCode()+' e sem extensão. Deixe vazio para voltar ao nome automático:',cur); if(nv===null) break;
       const nt=fnSafe(nv).slice(0,110); commit({[filePath(k,id,v)+'.rotulo']: nt&&nt!==cur?nt:DEL}); toast(nt?'Nome alterado':'Nome automático'); break; }
-    case 'fdel': { const x=((S.acts[id]||{}).files||{})[v]; if(x){ if(x.leit&&CLOUD.ready) CLOUD.delDoc(leitRef(v)).catch(e=>console.warn('leitura',e)); commit(Object.assign({['acts.'+id+'.files.'+v]:DEL},trashUpd(x.path))); toast('Arquivo excluído'); } break; }
-    case 'ddel': { const x=(((S.meta.travelers||{})[id]||{}).docs||{})[v]; if(x){ commit(Object.assign({['meta.travelers.'+id+'.docs.'+v]:DEL},trashUpd(x.path))); closeSheet(); toast('Documento excluído'); } break; }
+    case 'fdel': { const x=((S.acts[id]||{}).files||{})[v]; if(x&&confirm('Excluir o arquivo "'+friendlyName(Object.assign({id:v},x),'act',id)+'"?\n\nDá para voltar atrás pelo ↶ desfazer.')){ commit(Object.assign({['acts.'+id+'.files.'+v]:DEL},trashUpd(x.path))); toast('Arquivo excluído'); } break; }
+    case 'ddel': { const x=(((S.meta.travelers||{})[id]||{}).docs||{})[v]; if(x&&confirm('Excluir o documento "'+friendlyName(Object.assign({id:v},x),'doc',id)+'"?\n\nDá para voltar atrás pelo ↶ desfazer.')){ commit(Object.assign({['meta.travelers.'+id+'.docs.'+v]:DEL},trashUpd(x.path))); closeSheet(); toast('Documento excluído'); } break; }
     case 'daytext': dayTextSheet(day); break;
     case 'aiopen': aiSheet(id); break;
     case 'ainew': aiSheet(null,day); break;
@@ -3516,7 +3516,7 @@ document.addEventListener('click',e=>{
     case 'expaste': { const b=$('#expbox'); if(b){ b.hidden=!b.hidden; if(!b.hidden) setTimeout(()=>{ const x=$('#extxt'); if(x) x.focus(); },50); } break; }
     case 'exread': { const x=(($('#extxt')||{}).value||'').trim(); if(!x){ toast('Cole o texto primeiro'); break; } exAiRead({text:x}); break; }
     case 'rcleit': { const e=(((S.meta.exp||{})[dayKey(day)])||{})[id]; if(e&&e.rc) leitShowId('rc_'+id,'Comprovante · '+(e.d||''),e.rc.url,true); break; }
-    case 'rcdel': { const k='meta.exp.'+dayKey(day)+'.'+id; const e=(((S.meta.exp||{})[dayKey(day)])||{})[id]; if(!e||!e.rc) break; rcGone(e); commit({[k+'.rc']:DEL}); toast('Comprovante removido'); extraSheet(day,id); break; }
+    case 'rcdel': { const k='meta.exp.'+dayKey(day)+'.'+id; const e=(((S.meta.exp||{})[dayKey(day)])||{})[id]; if(!e||!e.rc||!confirm('Remover o comprovante desta despesa? O arquivo é apagado da nuvem.')) break; rcGone(e); commit({[k+'.rc']:DEL}); toast('Comprovante removido'); extraSheet(day,id); break; }
     case 'xcat': { const r=$('#exform'); if(!r) break; r.querySelectorAll('.xcats button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); r.querySelectorAll('.xsubs label').forEach(l=>{ l.hidden=l.dataset.xc!==v; }); const cur=r.querySelector('[name="exk"]:checked'); if(!cur||cur.closest('label').hidden){ const f=r.querySelector(`.xsubs label[data-xc="${v}"] input`); if(f) f.checked=true; } exLinkSync(); break; }
     case 'pendtab': UI.pendTab=v; saveUI(); render(); break;
     case 'pendf': UI.pendF=UI.pendF===v?'':v; saveUI(); render(); break;
