@@ -1014,6 +1014,18 @@ function applyPath(obj,path,val){
   if(val===DEL) delete o[k[k.length-1]]; else o[k[k.length-1]]=val;
 }
 function saveLocal(){ try{localStorage.setItem(LS_STATE,JSON.stringify(S))}catch(e){} }
+/* ===== Proteção contra perda: cópia automática neste aparelho =====
+   Guarda a última versão boa vinda da nuvem (no máx. a cada 10 min) e a do dia anterior.
+   Nunca grava cópia vazia. Serve para restaurar se a nuvem chegar vazia ou a viagem sumir. */
+const LS_BAK='voyager_'+CUR_TRIP+'_bak', LS_BAK2='voyager_'+CUR_TRIP+'_bak_prev';
+const bakCount=d=>Object.keys((d&&d.acts)||{}).length+Object.keys((d&&d.plan)||{}).length;
+function bakGet(k){ try{ const b=JSON.parse(localStorage.getItem(k)||'null'); return b&&b.data&&bakCount(b.data)?b:null; }catch(e){ return null; } }
+function bakBest(){ const a=bakGet(LS_BAK), b=bakGet(LS_BAK2); return a||b; }
+function bakSave(force){ try{ if(!S||!bakCount(S)) return; const cur=bakGet(LS_BAK); const now=Date.now();
+  if(!force&&cur&&now-cur.ts<6e5) return;
+  if(cur&&now-cur.ts>864e5) localStorage.setItem(LS_BAK2,JSON.stringify(cur));
+  localStorage.setItem(LS_BAK,JSON.stringify({ts:now,n:Object.keys(S.acts||{}).length,data:S})); }catch(e){ console.warn('cópia automática',e); } }
+const bakLabel=b=>{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+b.n+' atividades'; };
 let rt;
 /* ===== Acessos =====
    Administradores (GUIA_CONFIG.allowedEmails = Rodrigo e Cynthia) veem e editam tudo, em todas as viagens.
@@ -1050,9 +1062,10 @@ function commit(upd,defer){
   if(defer){ clearTimeout(rt); rt=setTimeout(render,500); } else render();
 }
 function replaceAll(ns){
+  bakSave(true);
   const keepPrefs=S&&S.meta&&S.meta.prefs;
   S=clean(ns); if(!S.meta) S.meta={}; if(keepPrefs&&!S.meta.prefs) S.meta.prefs=clean(keepPrefs); if(!S.meta.checks) S.meta.checks={};
-  if(CLOUD.ready) CLOUD.setDoc(CLOUD.ref,clean(S)).catch(e=>toast('Não salvou: '+(e.message||e))); else saveLocal();
+  if(CLOUD.ready||UI.phase==='missing') CLOUD.setDoc(CLOUD.ref,clean(S)).then(()=>{ if(UI.phase==='missing'){ UI.phase='boot'; UI.missingEmpty=false; render(); } }).catch(e=>toast('Não salvou: '+(e.message||e))); else saveLocal();
   render();
 }
 
@@ -1168,6 +1181,7 @@ function render(){
   applyTheme();
   const app=$('#app'); const y=window.scrollY;
   if(UI.phase==='login'){ app.innerHTML=loginHTML(); return; }
+  if(UI.phase==='missing'){ app.innerHTML=missingHTML(); return; }
   if(UI.phase==='boot'){ app.innerHTML='<div class="login"><div><h2>Carregando o guia…</h2><p>Sincronizando com o Firebase.</p></div></div>'; return; }
   buildDays();
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
@@ -1183,6 +1197,14 @@ function render(){
 }
 document.addEventListener('focusout',()=>{ if(pendingRender) setTimeout(()=>{ if(pendingRender) render(); },500); });
 
+function missingHTML(){ const b=bakBest();
+  return `<div class="login"><div><h2>Viagem não encontrada na nuvem</h2>
+  <p>${UI.missingEmpty?'A nuvem devolveu esta viagem <b>vazia</b>, mas este aparelho tem uma cópia com dados.':'O documento desta viagem não existe mais no Firebase. Nada foi criado por cima: escolha como continuar.'}</p>
+  ${b?`<button class="btn pri" data-act="bakrestore">Restaurar a cópia deste aparelho<br><small>${esc(bakLabel(b))}</small></button>`:''}
+  <label class="btn" style="margin-top:8px">Importar backup (JSON)<input type="file" accept="application/json" id="importfile" style="display:none"></label>
+  ${UI.missingEmpty?`<button class="btn" style="margin-top:8px" data-act="missingkeep">Continuar com a viagem vazia</button>`:`<button class="btn" style="margin-top:8px" data-act="missingnew">Começar esta viagem vazia</button>`}
+  <p class="help" style="margin-top:12px">Se não tiver cópia, dá para voltar o banco no Console do Firebase (recuperação pontual, veja firebase/LEIA-ME.md, seção 9).</p>
+  ${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`; }
 function loginHTML(){
   return `<div class="login"><div><h2>${esc(CFG.title||'Voyager')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
   <button class="btn pri" data-act="signin">Entrar com Google</button>${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`;
@@ -2445,7 +2467,7 @@ function maisView(){
   h+='<h2 class="sec">Conta e dados</h2><div class="acc"><div class="ab" style="padding-top:12px">';
   h+= UI.user? `<p>Conectado como <b>${esc(UI.user.email||'')}</b>. Alterações aparecem na hora para quem estiver logado.</p><div class="btns"><button class="btn" data-act="signout">Sair</button></div>`
     : `<p>${CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho. Para sincronizar entre aparelhos, configure o Firebase (veja o passo a passo).'}</p>`;
-  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div></div></div>`;
+  h+=`<div class="btns"><button class="btn" data-act="export">Exportar backup (JSON)</button><label class="btn">Importar backup<input type="file" accept="application/json" id="importfile" style="display:none"></label></div>${(()=>{ const b=bakBest(); return b&&CFG.firebase?`<p class="help" style="margin:10px 0 6px">Cópia automática neste aparelho: ${esc(bakLabel(b))}.</p><div class="btns"><button class="btn" data-act="bakrestore">Restaurar esta cópia</button></div>`:''; })()}</div></div>`;
   return h;
 }
 
@@ -3018,6 +3040,11 @@ document.addEventListener('click',e=>{
     case 'addfilter': addSheet(day,v,($('#addq')||{}).value); break;
     case 'addplace': { closeSheet(); UI.day=day; saveUI(); if(UI.tab!=='dias'){UI.tab='dias';} addPlace(id,day); toast('Adicionado a '+dayShort(day)); break; }
     case 'create': editSheet(null,day); break;
+    case 'bakrestore': { const b=bakBest(); if(!b){ toast('Não há cópia neste aparelho'); break; }
+      if(!confirm('Restaurar a cópia de '+bakLabel(b)+'? Ela substitui o que está na nuvem para esta viagem.')) break;
+      replaceAll(b.data); toast('Cópia restaurada'); break; }
+    case 'missingnew': if(confirm('Começar esta viagem vazia? Use só se tiver certeza de que não precisa dos dados antigos.')){ CLOUD.setDoc(CLOUD.ref,clean(window.buildSeed())).then(()=>{UI.phase='boot';render();}).catch(e=>toast('Não salvou: '+(e.message||e))); } break;
+    case 'missingkeep': if(confirm('Continuar com a viagem vazia? A cópia deste aparelho fica guardada à parte (voyager_…_bak_old) e deixa de ser oferecida.')){ try{ [LS_BAK,LS_BAK2].forEach(k=>{ const v=localStorage.getItem(k); if(v){ localStorage.setItem(k+'_old',v); localStorage.removeItem(k); } }); }catch(e){} location.reload(); } break;
     case 'signin': if(CLOUD.signIn) CLOUD.signIn().catch(err=>{UI.err=err.message||String(err);render();}); break;
     case 'signout': if(CLOUD.signOut) CLOUD.signOut(); break;
     case 'export': { const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='guia-'+(trip().title||'viagem').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-backup.json'; a.click(); break; }
@@ -3047,7 +3074,7 @@ function tpkClose(){ if(TPK.el) TPK.el.classList.remove('on'); }
 document.addEventListener('click',e=>{ const i=e.target.closest&&e.target.closest('input.tin'); if(i){ e.preventDefault(); i.blur(); tpkOpen(i); } },true);
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan) throw new Error('arquivo inválido'); replaceAll(d); toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
+  if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); $('#editform').querySelectorAll('input[name^="f_"],select[name^="f_"]').forEach(i=>{ if(i.value) EDF[i.name.slice(2)]=i.value; else delete EDF[i.name.slice(2)]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
@@ -3163,9 +3190,16 @@ async function startCloud(){
         GUEST_TRIPS=L; if(!L.some(x=>x.id===tripKey())){ localStorage.setItem('voyager_trip',L.sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0].id); location.reload(); return; }
       }
       UI.user=user; UI.err='';
-      unsub=fsM.onSnapshot(tref,{includeMetadataChanges:true},snap=>{
-        if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){ fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
-        const d=snap.data(); S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
+      unsub=fsM.onSnapshot(tref,{includeMetadataChanges:true},async snap=>{
+        if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){
+            /* Viagem conhecida (no índice, a inicial ou com cópia aqui) que sumiu: NÃO recria vazia por cima. */
+            let known=IS_FIRST||!!bakBest(); if(!known){ try{ const ix=await fsM.getDoc(CLOUD.idx); known=!!(ix.exists()&&(ix.data().list||{})[tripKey()]); }catch(e){ known=true; } }
+            if(known){ UI.phase='missing'; UI.missingEmpty=false; render(); return; }
+            fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
+        const d=snap.data();
+        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&!bakCount(d)&&bakBest()){ UI.phase='missing'; UI.missingEmpty=true; render(); return; }
+        S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
+        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites) bakSave();
         CLOUD.ready=true; UI.phase='app'; UI.sync= snap.metadata.hasPendingWrites?'saving':(snap.metadata.fromCache?'offline':'ok'); render(); if(!snap.metadata.fromCache) maybeMigrate();
       },err=>{ UI.err=(err.code==='permission-denied'?'Sem permissão. Confira as regras do Firestore e o e-mail autorizado.':err.message); UI.phase='login'; render(); });
     });
