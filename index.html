@@ -644,6 +644,13 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .opts input{position:absolute;opacity:0;pointer-events:none}
 .opts label:has(input:checked){background:var(--c);border-color:var(--c);color:var(--onc)}
 .opts label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.exin{display:flex;gap:8px;margin:0 0 10px}
+.exin .btn{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.exin .btn svg{width:18px;height:18px}
+#expbox textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:inherit;font:inherit;padding:10px}
+#exai{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--field)}
+.exrc{display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--field)}
+.exrc>svg{width:18px;height:18px}
 .ied.lt{width:auto;min-height:34px;padding:0 9px;font-size:11.5px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-family:inherit}
 .ied.lt.off{opacity:.6;border-style:dashed}
 .lres{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);margin-bottom:10px}
@@ -1975,20 +1982,64 @@ async function leitSheet(actId,fid){ const x=((S.acts[actId]||{}).files||{})[fid
   openSheet(`<h3>Leitura do documento</h3><div class="help">Carregando…</div>`);
   let L=null; try{ L=await leitGet(fid); }catch(e){ openSheet(`<h3>Leitura do documento</h3><div class="help">Não foi possível abrir: ${esc((e&&e.message)||e)}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
   if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Este arquivo ainda não tem leitura guardada.</div><div class="btns"><button class="btn pri" data-act="leitread" data-id="${actId}" data-v="${fid}">Ler com IA</button><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
-  UI.leitTxt=L.texto||''; const showRes=L.resumo&&(x.tipo==='outro'||!x.tipo);
+  leitRender(L,nm,x.url,x.tipo==='outro'||!x.tipo,`<button class="btn" data-act="leitread" data-id="${actId}" data-v="${fid}" data-re="1">Ler de novo</button>`); }
+async function leitShowId(lid,nm,url,showRes){ openSheet(`<h3>Leitura do documento</h3><div class="help">Carregando…</div>`); let L=null;
+  try{ L=await leitGet(lid); }catch(e){} if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Leitura não encontrada.</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
+  leitRender(L,nm,url,showRes,''); }
+function leitRender(L,nm,url,showRes,extra){ UI.leitTxt=L.texto||''; showRes=showRes&&L.resumo;
   openSheet(`<h3>Leitura do documento</h3><div class="help" style="margin:-4px 0 8px">${esc(nm)}</div>
    ${showRes?`<div class="lres">${esc(L.resumo)}</div>`:''}
    <input type="search" id="leitq" class="lq" placeholder="Buscar no texto" autocomplete="off">
    <div id="leittx" class="ltx">${esc(UI.leitTxt)||'<span class="help">A leitura não trouxe texto.</span>'}</div>
    <div class="help" style="margin-top:8px">Lida em ${esc(String(L.em||'').slice(0,10).split('-').reverse().join('/'))}</div>
-   <div class="btns"><button class="btn pri" data-act="copytxt" data-v="${esc(UI.leitTxt)}">Copiar texto</button><button class="btn" data-act="leitread" data-id="${actId}" data-v="${fid}" data-re="1">Ler de novo</button><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir arquivo</a></div>`); }
+   <div class="btns"><button class="btn pri" data-act="copytxt" data-v="${esc(UI.leitTxt)}">Copiar texto</button>${extra}${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir arquivo</a>`:''}</div>`); }
+/* ----- Despesa lida pela IA (foto, PDF ou texto colado) ----- */
+function imgShrink(file,max=1600,q=0.72){ return new Promise((ok,ko)=>{ const u=URL.createObjectURL(file); const im=new Image();
+  im.onload=()=>{ const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):ko(new Error('imagem ilegível')),'image/jpeg',q); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); ko(new Error('não foi possível abrir a imagem')); }; im.src=u; }); }
+function exAiPrompt(iso){ const acts=[...new Set(placements(iso).map(([,p])=>p.act))].filter(x=>S.acts[x]).map(x=>S.acts[x].name);
+  return `Você lê um comprovante de gasto de viagem (recibo, nota fiscal, cupom, fatura, e-mail de confirmação de Uber, iFood, ingresso, estacionamento etc.).
+Responda SÓ com JSON: {"valor":"total efetivamente pago, formato 1234,56 (se houver gorjeta ou taxa, inclua no total)","moeda":"código ISO, ex.: BRL, USD, EUR","data":"AAAA-MM-DD da compra","descricao":"curta: estabelecimento ou serviço e, se ajudar, o principal item (máx. 60 caracteres)","k":"uma destas chaves: ${EXK.map(x=>x[0]+'='+x[2]).join('; ')}","card":"nome exato de uma destas atividades do dia, só se o gasto for claramente dela; senão vazio: ${acts.join(' | ')||'nenhuma'}","resumo":"uma frase","texto":"transcrição fiel de todo o texto legível, com quebras de linha (\\n)"}
+Não invente: omita o que não estiver no documento. Se houver vários itens, é UMA despesa pelo total; cite os itens principais na descrição só se couber.`; }
+async function exAiRead(src){ const box=$('#exai'); const say=t=>{ const b=$('#exai'); if(b){ b.hidden=false; b.textContent=t; } };
+  const iso=(($('#exday')||{}).value)||(($('#exform')||{}).dataset||{}).day||UI.day; let part, rc=null;
+  try{ say('Preparando…'); await aiInit();
+    if(src.file){ const f=src.file; const img=/^image\//.test(f.type), pdf=f.type==='application/pdf';
+      if(!img&&!pdf){ toast('Só foto ou PDF'); say(''); return; }
+      let blob=f; if(img){ say('Reduzindo a foto…'); blob=await imgShrink(f); } if(blob.size>15*1024*1024){ toast('Arquivo grande demais (máx. 15 MB)'); say(''); return; }
+      part={inlineData:{mimeType:blob.type||f.type,data:await fileB64(blob)}}; rc={blob,mime:blob.type||f.type,ext:img?'jpg':'pdf'}; }
+    else part={text:'TEXTO COLADO:\n'+String(src.text).slice(0,30000)};
+    say('Lendo com a IA…'); const d=jsonFrom(await AIX.read([{text:exAiPrompt(iso)},part]));
+    if(!$('#exform')) return;
+    exAiFill(d); if(rc){ rc.doc=d; UI.exRc=rc; }
+    const kb=rc?' · comprovante reduzido para '+Math.max(1,Math.round(rc.blob.size/1024))+' KB, guardado ao salvar':'';
+    say('Preenchido pela IA. Confira antes de salvar'+kb+'.');
+  }catch(e){ console.error(e); say('Não deu certo: '+aiErr(e)+'. Você pode preencher à mão.'); } }
+function exAiFill(d){ const r=$('#exform'); if(!r||!d) return;
+  if(d.descricao){ const x=$('#exd'); if(x) x.value=String(d.descricao).slice(0,80); }
+  const cs=$('#exc'); const cur=String(d.moeda||'').toUpperCase(); if(cs&&cur&&[...cs.options].some(o=>o.value===cur)) cs.value=cur;
+  const vv=parseFloat(String(d.valor||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')); const vi=$('#exv'); if(vi&&isFinite(vv)&&vv>0) vi.value=fmtNum(vv);
+  const ds=$('#exday'); const dt=String(d.data||'').slice(0,10); if(ds&&DAYS.some(x=>x.iso===dt)) ds.value=dt;
+  if(d.k&&EXK.some(x=>x[0]===d.k)){ const c=exK(d.k)[1]; r.querySelectorAll('.xcats button').forEach(b=>b.classList.toggle('on',b.dataset.v===c)); r.querySelectorAll('.xsubs label').forEach(l=>{ l.hidden=l.dataset.xc!==c; }); const i=r.querySelector(`[name="exk"][value="${d.k}"]`); if(i) i.checked=true; }
+  exLinkSync(); const sa=$('#exa'); if(sa&&d.card){ const n=nrm(d.card); const o=[...sa.options].find(o=>o.value&&(nrm(o.textContent)===n||nrm(o.textContent).includes(n)||n.includes(nrm(o.textContent)))); if(o) sa.value=o.value; }
+  fxSync('ex',(ds||{}).value||UI.day,false); }
+function rcUpload(day,id,desc,rc,old){ if(!canUpload()){ toast('Sem conexão: o comprovante não foi guardado'); return; }
+  const path=`trips/${tripKey()}/exp/${id}-${uid()}.${rc.ext}`; const k='meta.exp.'+dayKey(day)+'.'+id;
+  stPut(path,rc.blob,pct=>toast('Guardando o comprovante · '+pct+'%')).then(async url=>{ if(old&&old.path) stDel(old.path);
+    const em=new Date().toISOString(); let leit=null;
+    if(rc.doc&&CLOUD.ready&&(rc.doc.texto||rc.doc.resumo)){ try{ const dados=Object.assign({},rc.doc); delete dados.texto; delete dados.resumo;
+      await CLOUD.setDoc(leitRef('rc_'+id),{act:'',exp:id,desc:desc||'',fid:'rc_'+id,em,resumo:String(rc.doc.resumo||'').slice(0,300),texto:String(rc.doc.texto||'').slice(0,200000),dados:JSON.parse(JSON.stringify(dados)),por:(UI.user&&UI.user.email)||''}); leit=em.slice(0,10); }catch(e){ console.warn('leitura',e); } }
+    if(!((((S.meta.exp||{})[dayKey(day)])||{})[id])) return;
+    commit({[k+'.rc']:Object.assign({path,url,mime:rc.mime,size:rc.blob.size,em:em.slice(0,10)},leit?{leit}:{})},false,true); toast('Comprovante guardado'); }).catch(e=>toast(stErr(e))); }
+function rcGone(e){ if(!e||!e.rc) return; if(e.rc.path) stDel(e.rc.path); const id=(e.rc.path||'').split('/').pop().split('-')[0]; if(CLOUD.ready&&id) CLOUD.delDoc(leitRef('rc_'+id)).catch(()=>{}); }
 function leitFind(q){ const el=$('#leittx'); if(!el) return; const T=UI.leitTxt||''; q=String(q||'').trim();
   if(!q){ el.innerHTML=esc(T); return; } const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'); let out='',i=0,m,n=0;
   while((m=re.exec(T))){ out+=esc(T.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>'; i=m.index+m[0].length; n++; if(!m[0].length) re.lastIndex++; }
   el.innerHTML=out+esc(T.slice(i)); const f=el.querySelector('mark'); if(f) f.scrollIntoView({block:'center'}); }
 async function leitExport(){ if(!CLOUD.ready){ toast('Precisa estar conectado à nuvem'); return; } toast('Juntando as transcrições…');
   try{ const qs=await CLOUD.getDocs(CLOUD.coll(CLOUD.db,'trips',tripKey(),'leituras')); const L=[]; qs.forEach(d=>{ const r=d.data(); const a=S.acts[r.act]||{}; const x=(a.files||{})[d.id]||{};
-      L.push({arquivo:x.url?friendlyName(Object.assign({id:d.id},x),'act',r.act):d.id,card:a.name||'',tipo:x.tipo||'',lidaEm:r.em||'',resumo:r.resumo||'',dados:r.dados||{},texto:r.texto||''}); });
+      L.push({arquivo:r.exp?'Comprovante · '+(r.desc||''):x.url?friendlyName(Object.assign({id:d.id},x),'act',r.act):d.id,card:a.name||'',tipo:x.tipo||'',lidaEm:r.em||'',resumo:r.resumo||'',dados:r.dados||{},texto:r.texto||''}); });
     if(!L.length){ toast('Nenhuma leitura guardada nesta viagem'); return; }
     const b=new Blob([JSON.stringify({viagem:trip().title||'',exportado:new Date().toISOString(),leituras:L},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=fnSafe(tripCode()+' - Transcricoes')+'.json'; a.click(); toast(L.length+' leituras exportadas');
   }catch(e){ toast('Não foi possível exportar: '+((e&&e.message)||e)); } }
@@ -2878,7 +2929,7 @@ function expActs(){ if(hideMoney()) return [];
 }
 function expExtras(iso){ if(hideMoney()) return [];
   const m=((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{};
-  return Object.entries(m).map(([id,e])=>({id,priv:!!(e&&e.priv),d:(e&&e.d)||'Outras despesas',v:+(e&&e.v)||0,ts:(e&&e.ts)||0,k:exKind(e||{}),a:(e&&e.a&&S.acts[e.a])?e.a:'',cur:(e&&e.cur)||'BRL',vo:e&&e.vo})).filter(e=>e.v>0&&!(e.priv&&restrictMoney())).sort((a,b)=>a.ts-b.ts);
+  return Object.entries(m).map(([id,e])=>({id,priv:!!(e&&e.priv),d:(e&&e.d)||'Outras despesas',v:+(e&&e.v)||0,ts:(e&&e.ts)||0,k:exKind(e||{}),a:(e&&e.a&&S.acts[e.a])?e.a:'',cur:(e&&e.cur)||'BRL',vo:e&&e.vo,rc:!!(e&&e.rc)})).filter(e=>e.v>0&&!(e.priv&&restrictMoney())).sort((a,b)=>a.ts-b.ts);
 }
 function dayExpense(iso){
   const acts=expActs().filter(x=>x.day===iso), ex=expExtras(iso);
@@ -2947,7 +2998,12 @@ function extraSheet(iso,id,link){
   const e=id? ((((S.meta.exp||{})[dayKey(iso)])||{})[id]||{}) : {};
   const k=id? exKind(e) : (link&&S.acts[link]?({refeicao:'lanche',atracao:'extra'})[S.acts[link].cat]||'lanche':'lanche'); const c=exK(k)[1];
   const car=carOn(iso); const lk=id?(e.a||''):(link||''); const opts=[...new Set(placements(iso).map(([,p])=>p.act).concat(lk?[lk]:[]).concat(car?[car]:[]))].filter(x=>S.acts[x]);
+  UI.exRc=null; const aiOn=!!(CFG.firebase&&(CFG.ai||{}).recaptchaSiteKey);
   openSheet(`<h3>${id?'Editar despesa':'Despesa'} · ${dayShort(iso)}</h3><div id="exform" data-day="${iso}" data-id="${id||''}">
+  ${aiOn?`<div class="exin"><label class="btn">${icn('receipt')}Foto ou arquivo<input type="file" id="exfile" accept="image/*,application/pdf" hidden></label><button type="button" class="btn" data-act="expaste">${icn('doc')}Colar texto</button></div>
+  <div id="expbox" hidden><textarea id="extxt" rows="5" placeholder="Cole o e-mail de confirmação (Uber, iFood, ingresso, estacionamento…)"></textarea><div class="btns" style="margin-top:6px"><button type="button" class="btn pri" data-act="exread">Ler texto</button></div></div>
+  <div id="exai" class="help" hidden></div>`:''}
+  ${e.rc&&e.rc.url?`<div class="exrc">${icn('receipt')}<span class="grow">Comprovante${e.rc.leit?' · lido':''}</span><a class="btn" href="${esc(e.rc.url)}" target="_blank" rel="noopener">Abrir</a>${e.rc.leit?`<button type="button" class="btn" data-act="rcleit" data-day="${iso}" data-id="${id}">Texto</button>`:''}<button type="button" class="btn" data-act="rcdel" data-day="${iso}" data-id="${id}" aria-label="Remover comprovante">✕</button></div>`:''}
   <div class="xcats">${XCAT.map(([x,l])=>`<button type="button" class="${x===c?'on':''}" data-act="xcat" data-v="${x}">${xIco(x)}<span>${l}</span></button>`).join('')}</div>
   <div class="opts xsubs">${EXK.map(([s2,x,l])=>`<label data-xc="${x}" style="--xk:var(--x-${s2});--xok:var(--xo-${s2})" ${x===c?'':'hidden'}><input type="radio" name="exk" value="${s2}" ${s2===k?'checked':''}>${l}</label>`).join('')}</div>
   <div class="field"><label for="exd">Descrição (opcional)</label><input id="exd" type="text" autocomplete="off" value="${esc(e.d||'')}" placeholder="Ex.: Uber até o Serra Park"></div>
@@ -2979,14 +3035,14 @@ function dayExpSheet(iso){
 /* Extrato: três leituras (categoria, atividade, dia) e três ordens (data, maior valor, menor valor). */
 function expItems(){ const L=[];
   expActs().forEach(x=>L.push({t:'card',id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:x.a.name,ts:0}));
-  DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv})));
+  DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv,rc:!!e.rc})));
   return L; }
 const isCarCost = x => x.k==='carro' || (CARK.includes(x.k)&&x.a&&S.acts[x.a]&&S.acts[x.a].cat==='carro');
 function exSorter(){ const s=UI.exS||'data'; return s==='desc'?(a,b)=>b.v-a.v : s==='asc'?(a,b)=>a.v-b.v : (a,b)=>(a.day||'9').localeCompare(b.day||'9')||a.ts-b.ts; }
 function exRow(x,ctx){ const sub=exK(x.k)[2]; const la=x.t==='ex'&&x.a&&S.acts[x.a]&&ctx!=='act'?' · '+esc(S.acts[x.a].name):''; const dd=ctx!=='dia'&&x.day?' · '+dayShort(x.day):'';
   return x.t==='card'
     ? `<button class="exr" data-act="spend" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${ctx==='cat'?'reserva':sub} · roteiro${dd}</small></span><b>${fmtBRL(x.v)}</b></button>`
-    : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.priv?'restrita · ':''}${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
+    : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.priv?'restrita · ':''}${x.rc?'comprovante · ':''}${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
 const sumV = L => L.reduce((s,x)=>s+x.v,0);
 /* ===== Moedas e câmbio =====
    Cada despesa pode ser em qualquer moeda. Padrão: moeda da cidade do dia > moeda da viagem > real.
@@ -3442,8 +3498,12 @@ document.addEventListener('click',e=>{
       const kk=(r.querySelector('[name="exk"]:checked')||{}).value||'outros'; const d=(($('#exd')||{}).value||'').trim()||exK(kk)[2]; let la=($('#exa')||{}).value||''; if(NOLINK.includes(kk)) la=''; if(CARK.includes(kk)&&carOn(($('#exday')||{}).value||r.dataset.day)) la=carOn(($('#exday')||{}).value||r.dataset.day);
       const oday=r.dataset.day, oid=r.dataset.id, nday=($('#exday')||{}).value||oday; const old=oid? ((((S.meta.exp||{})[dayKey(oday)])||{})[oid]||{}) : {};
       const upd={}; const nid=oid||uid(); if(oid&&nday!==oday) upd['meta.exp.'+dayKey(oday)+'.'+oid]=DEL;
-      upd['meta.exp.'+dayKey(nday)+'.'+nid]=Object.assign({d,v:n,k:kk,ts:old.ts||Date.now()},la?{a:la}:{},X.cur!=='BRL'?{cur:X.cur,vo:X.vo,fx:X.fx,sp:X.sp}:{},(($('#expriv')||{}).checked)?{priv:true}:{}); if(!(S.meta||{}).expV) upd['meta.expV']=2; closeSheet(); commit(upd); toast((oid?'Despesa atualizada: ':'Despesa lançada: ')+(X.cur!=='BRL'?fmtCur(X.vo,X.cur)+' = ':'')+fmtBRL(n)); break; }
+      upd['meta.exp.'+dayKey(nday)+'.'+nid]=Object.assign({d,v:n,k:kk,ts:old.ts||Date.now()},la?{a:la}:{},old.rc?{rc:old.rc}:{},X.cur!=='BRL'?{cur:X.cur,vo:X.vo,fx:X.fx,sp:X.sp}:{},(($('#expriv')||{}).checked)?{priv:true}:{}); if(!(S.meta||{}).expV) upd['meta.expV']=2; const rcP=UI.exRc; UI.exRc=null; closeSheet(); commit(upd); if(rcP) rcUpload(nday,nid,d,rcP,old.rc); toast((oid?'Despesa atualizada: ':'Despesa lançada: ')+(X.cur!=='BRL'?fmtCur(X.vo,X.cur)+' = ':'')+fmtBRL(n)); break; }
     case 'extraedit': extraSheet(day,id); break;
+    case 'expaste': { const b=$('#expbox'); if(b){ b.hidden=!b.hidden; if(!b.hidden) setTimeout(()=>{ const x=$('#extxt'); if(x) x.focus(); },50); } break; }
+    case 'exread': { const x=(($('#extxt')||{}).value||'').trim(); if(!x){ toast('Cole o texto primeiro'); break; } exAiRead({text:x}); break; }
+    case 'rcleit': { const e=(((S.meta.exp||{})[dayKey(day)])||{})[id]; if(e&&e.rc) leitShowId('rc_'+id,'Comprovante · '+(e.d||''),e.rc.url,true); break; }
+    case 'rcdel': { const k='meta.exp.'+dayKey(day)+'.'+id; const e=(((S.meta.exp||{})[dayKey(day)])||{})[id]; if(!e||!e.rc) break; rcGone(e); commit({[k+'.rc']:DEL}); toast('Comprovante removido'); extraSheet(day,id); break; }
     case 'xcat': { const r=$('#exform'); if(!r) break; r.querySelectorAll('.xcats button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); r.querySelectorAll('.xsubs label').forEach(l=>{ l.hidden=l.dataset.xc!==v; }); const cur=r.querySelector('[name="exk"]:checked'); if(!cur||cur.closest('label').hidden){ const f=r.querySelector(`.xsubs label[data-xc="${v}"] input`); if(f) f.checked=true; } exLinkSync(); break; }
     case 'pendtab': UI.pendTab=v; saveUI(); render(); break;
     case 'pendf': UI.pendF=UI.pendF===v?'':v; saveUI(); render(); break;
@@ -3456,7 +3516,7 @@ document.addEventListener('click',e=>{
     case 'exview': UI.exV=v; render(); setTimeout(()=>{ const el=$('#despesas'); if(el) el.scrollIntoView({block:'start'}); },30); break;
     case 'exsort': UI.exS=v; render(); setTimeout(()=>{ const el=$('#despesas'); if(el) el.scrollIntoView({block:'start'}); },30); break;
     case 'extraon': { const a=S.acts[id]; if(!a) break; const d=actPlacements(id).some(([,p])=>p.day===UI.day)?UI.day:(firstDay(id)||UI.day); extraSheet(d,null,id); break; }
-    case 'extradel': if(confirm('Excluir esta despesa?')){ commit({['meta.exp.'+dayKey(day)+'.'+id]:DEL}); dayExpSheet(day); toast('Despesa excluída'); } break;
+    case 'extradel': if(confirm('Excluir esta despesa?')){ rcGone((((S.meta.exp||{})[dayKey(day)])||{})[id]); commit({['meta.exp.'+dayKey(day)+'.'+id]:DEL}); dayExpSheet(day); toast('Despesa excluída'); } break;
     case 'dayexp': dayExpSheet(day); break;
     case 'extrato': goExtrato(); break;
     case 'theme': themeSheet(); break;
@@ -3522,6 +3582,7 @@ function tpkClose(){ if(TPK.el) TPK.el.classList.remove('on'); }
 document.addEventListener('click',e=>{ const i=e.target.closest&&e.target.closest('input.tin'); if(i){ e.preventDefault(); i.blur(); tpkOpen(i); } },true);
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='exfile'){ const f=(el.files||[])[0]; if(f) exAiRead({file:f}); el.value=''; return; }
   if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
   if(el.id==='avatarfile'){ const fl=el.files[0]; if(fl) avatarUpload(fl); el.value=''; return; }
