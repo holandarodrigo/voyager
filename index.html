@@ -509,6 +509,8 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 :root[data-fim="1"] .card.done .chead{background:color-mix(in srgb,var(--c) 14%,var(--paper))!important;color:inherit!important}
 :root[data-fim="1"] .card.done .ico{background:transparent!important;color:var(--c)!important}
 :root[data-fim="1"] .mst.ok .tx b{text-decoration:none!important;opacity:1!important}
+/* Viagem concluída: nenhum texto riscado no app (risco só vale antes e durante a viagem) */
+:root[data-fim="1"] .card.done .cname,:root[data-fim="1"] .chkrow.is-on span,:root[data-fim="1"] .iss .it,:root[data-fim="1"] .mst.ok .tx b,:root[data-fim="1"] .hdet span{text-decoration:none!important}
 /* Desmarcada depois de concluída: card fica, ✓ cinza; soma na despesa, não conta no roteiro */
 .card.ghost .chk{border-color:var(--muted)!important;color:var(--muted)!important;background:transparent!important}
 /* trecho de voo/trem/ônibus/barco na linha do dia */
