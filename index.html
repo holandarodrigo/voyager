@@ -515,6 +515,20 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .card.ghost .chk{border-color:var(--muted)!important;color:var(--muted)!important;background:transparent!important}
 /* trecho de voo/trem/ônibus/barco na linha do dia */
 .msg.rtl .ln i{width:6px!important}.rmd{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:6px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));color:var(--ink)}.rmd .ico{color:var(--k);width:18px;height:18px}
+/* Pendências unificadas */
+.ptl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ptl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--line));background:var(--paper);color:var(--ink);text-align:left}
+.ptl button svg{color:var(--k)}.ptl button b{font-size:22px;color:var(--k);line-height:1.1}.ptl button span{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.2}
+.ptl button.on{background:color-mix(in srgb,var(--k) 14%,var(--paper));box-shadow:0 0 0 2px var(--k) inset}
+.psec{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px}.psec b{font-size:15px}.psec span{font-size:12px;color:var(--muted)}
+.pit{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--k);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.pit.cl{opacity:.7}.pih{display:flex;align-items:center;gap:6px}.pty{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--k);text-transform:uppercase;letter-spacing:.05em}
+.por{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--o) 50%,transparent);color:var(--o)}
+.pitt{display:block;width:100%;text-align:left;background:none;color:var(--ink);padding:4px 0 0;font-size:14.5px;line-height:1.3}.pitt b{font-weight:800}.pitt span{color:var(--ink);opacity:.85}.pitt i{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.pwh{font-size:12px;color:var(--muted);margin-top:2px}.pst{font-size:11px;font-weight:800;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}.pst.ok{color:var(--okfill)}
+.pac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pac:empty{display:none}
+.pb{height:34px;padding:0 12px;border-radius:10px;background:var(--k);color:#0B0F14;font-weight:700;font-size:12.5px}.pbs{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:600;font-size:12.5px}
+.lnk{background:none;color:var(--gold);font-weight:700;padding:0;text-decoration:underline}
 /* seletor de identidade visual */
 .thg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .thc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:inherit;text-align:center}
@@ -1417,7 +1431,7 @@ function headerHTML(){
   <div class="tch">${statusChip()}${moneyChip()}</div>${c?`<div class="cdt">${c}</div>`:''}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
 }
 function totalPend(){
-  return pendList().filter(x=>x.any&&x.ess&&x.a.req!=='rec').length+issues().filter(x=>!x.done&&!x.ign).length;
+  return pendItems().filter(x=>x.st==='open'&&pendUrg(x)===0).length;
 }
 function navHTML(){
   const n=totalPend();
@@ -2424,33 +2438,50 @@ function contHTML(){ const W=continuity(); if(!DAYS.length) return '';
   if(!W.length) return h+'<div class="empty">Hospedagens, transportes e horários encaixados.</div>';
   return h+`<div class="isscard">${W.map(w=>`<button class="cnt ${w.level}" data-act="goday" data-day="${w.day}"><b>${dayShort(w.day)}</b><span>${esc(w.t)}</span></button>`).join('')}</div>`; }
 
-function pendView(){
-  const L=pendList(); const need=L.filter(x=>x.any); const done=L.filter(x=>x.done);
-  const must=need.filter(x=>x.ess&&x.a.req!=='rec'); const rec=need.filter(x=>x.ess&&x.a.req==='rec'); const opt=need.filter(x=>!x.ess);
-  const IS=issues(); const iOpen=IS.filter(x=>!x.done&&!x.ign), iDone=IS.filter(x=>x.done||x.ign);
-  const W=DAYS.length?continuity():[];
-  /* Progresso: o que já foi resolvido sobre tudo o que conta (compras essenciais, encaixe e problemas). Opções do roteiro não entram. */
-  const nBuy=must.length+rec.length, nDone=done.length+iDone.length, nLeft=nBuy+W.length+iOpen.length, nAll=nDone+nLeft;
-  const pc=nAll?Math.round(nDone/nAll*100):100;
-  const tabs=[['buy','Comprar',nBuy,'must'],['fit','Encaixe',W.length,'warn'],['iss','Problemas',iOpen.length,'issue'],['done','Feitos',nDone,'ok']];
-  let T=UI.pendTab; if(!tabs.some(t=>t[0]===T)) T=(tabs.find(t=>t[0]!=='done'&&t[2])||tabs[3])[0];
-  let h=`<div class="pprog"><div class="ring" style="--p:${pc}"><span>${pc}%</span></div><div class="grow"><b>${nLeft?`${nDone} de ${nAll} resolvidos`:'Viagem pronta'}</b><small>${nLeft?`Faltam ${nLeft} ${nLeft===1?'item':'itens'}${must.length?` · ${must.length} obrigatório${must.length>1?'s':''}`:''}`:'Nada para comprar, encaixar ou resolver.'}</small></div></div>`;
-  h+=`<div class="ptabs" role="tablist">${tabs.map(([k,l,n,c])=>`<button role="tab" class="${T===k?'on':''}" data-act="pendtab" data-v="${k}" style="--k:var(--${c})"><b>${n}</b>${l}</button>`).join('')}</div>`;
-  if(T==='buy'){
-    h+= must.length||rec.length? must.concat(rec).map(pendCard).join('') : '<div class="empty">Nada obrigatório ou recomendado para comprar.</div>';
-    if(opt.length) h+=`<h2 class="sec">Só se escolher <small>opções do roteiro</small></h2>`+opt.map(pendCard).join('');
-  } else if(T==='fit'){
-    h+= W.length? `<div class="isscard">${W.map(w=>`<button class="cnt ${w.level}" data-act="goday" data-day="${w.day}"><b>${dayShort(w.day)}</b><span>${esc(w.t)}</span></button>`).join('')}</div>` : '<div class="empty">Hospedagens, transportes e horários encaixados.</div>';
-  } else if(T==='iss'){
-    h+= iOpen.length? `<div class="isscard">${iOpen.map(issueRow).join('')}</div>` : '<div class="empty">Nenhum problema em aberto.</div>';
-    h+=`<div class="btns" style="margin:6px 0"><button class="btn" data-act="issnew">＋ Novo ponto</button></div>`;
-  } else {
-    if(!done.length&&!iDone.length) h+='<div class="empty">Nada resolvido ainda.</div>';
-    h+=done.map(x=>`<div class="prowcard" style="--c:var(--ok)"><h4>✔ ${esc(x.a.name)}</h4><div class="where">${x.a.code?'Nº '+esc(x.a.code)+' · ':''}${x.pls.map(([,p])=>dayShort(p.day)).join(', ')}</div></div>`).join('');
-    if(iDone.length) h+=`<div class="isscard" style="border-left-color:var(--ok)">${iDone.map(issueRow).join('')}</div>`;
-  }
-  return h;
-}
+/* ===== Pendências unificadas: 5 tipos, ordem por urgência, origem e ações em cada item =====
+   Tipos: comprar (card), confirmar e decidir (você ou IA), conflito (automático), cadastro (automático).
+   Automáticos somem quando a condição deixa de existir. Ignorar automático: meta.pendIgn[chave]={why,at,sig}. */
+const PTY={comprar:['Comprar ou reservar','#F97316','M6 2l1.5 4h9L18 2M3 6h18l-2 14H5z'],confirmar:['Confirmar','#38BDF8','M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],decidir:['Decidir','#A78BFA','M12 3v6M6 21l6-6 6 6M5 9h14'],conflito:['Conflito','#F43F5E','M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],cadastro:['Cadastro','#94A3B8','M4 20h4L19 9l-4-4L4 16zM13 7l4 4']};
+const POR={auto:['Automático','#22A06B'],ia:['IA','#A855F7'],voce:['Você','var(--muted)'],card:['Card','#F59E0B']};
+function issueType(x){ if(PTY[x.k]) return x.k; const g=String(x.g||'').toLowerCase(); if(/^ia\b|ia ·/.test(g)) return 'conflito'; if(/decis|decidir/.test(g)) return 'decidir'; if(/cadastro/.test(g)) return 'cadastro'; return 'confirmar'; }
+const pIco=(k,w)=>`<svg viewBox="0 0 24 24" width="${w||14}" height="${w||14}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${PTY[k][2]}"/></svg>`;
+function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayISO(), fim=tripStatus(trip())==='done';
+  const push=o=>{ if(o.key) o.key=o.key.replace(/[.#$\/\[\]]/g,'_'); const g=o.key&&ign[o.key]; if(g&&g.sig===o.sig){ o.st='ign'; o.why=g.why||''; } out.push(o); };
+  if(!fim){
+    pendList().forEach(x=>{ const a=x.a, pid=x.pls[0][0], d=x.first.day; const [bt]=buyWords(a.cat);
+      const what=[x.needBuy?bt:'',x.needSched?(a.sched==='time'?(a.cat==='refeicao'?'reservar mesa':'marcar horário'):'marcar data'):''].filter(Boolean).join(' e ');
+      if(x.any) push({tipo:'comprar',org:'card',key:'buy:'+a.id,sig:what,obj:a.name,txt:what.charAt(0).toUpperCase()+what.slice(1),day:d,pid,cat:a.cat,pri:x.ess?(a.req==='rec'?'rec':'must'):'opc',
+        act:x.needBuy?{a:'quickbuy',id:a.id,l:ROUTE.includes(a.cat)||a.cat==='atracao'?'Marcar comprado':'Marcar reservado'}:{a:'quicksched',id:a.id,l:'Marcar agendado'},st:'open'});
+      else if(x.done) out.push({tipo:'comprar',org:'card',obj:a.name,txt:'Comprado ou reservado'+(a.code?' · '+String(a.code).replace(/^\s*N[ºo]\s*/i,'').slice(0,60)+(String(a.code).length>60?'…':''):''),day:d,pid,cat:a.cat,st:'done'}); });
+    (DAYS.length?continuity():[]).forEach(w=>push({tipo:'conflito',org:'auto',key:'fit:'+w.day+':'+w.t.slice(0,40),sig:w.t,obj:'Encaixe',txt:w.t,day:w.day,act:{a:'goday',day:w.day,l:'Abrir o dia'},st:'open'}));
+    Object.entries(S.plan).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.done||p.nr||p.ghost||!DAYS.some(d=>d.iso===p.day)) return;
+      const cs=cardStatus(a,p); if(cs==='bad'){ const closed=avail(a,p.day)==='closed'; const t=closed?'Fechado em '+WD[wdOf(p.day)].toLowerCase()+' ('+fmtDM(p.day)+'), dia em que está no roteiro':'Marcado para '+fmtDM(a.schedDate)+', mas está no roteiro de '+fmtDM(p.day);
+        push({tipo:'conflito',org:'auto',key:'bad:'+pid,sig:t,obj:a.name,txt:t,day:p.day,pid,cat:a.cat,act:{a:'edit',pid,l:'Mudar de dia'},st:'open'}); }
+      if(p.role==='fixo'&&['atracao','refeicao'].includes(a.cat)&&p.day>=td){ const f=a.f||{}; const miss=[!p.time&&!timeOf(a,evOf(a,pid,p),p)?'horário':'',!f.address&&!(a.mapq&&a.mapq!=='-')&&!(a.geo&&Object.keys(a.geo).length)?'endereço':''].filter(Boolean);
+        if(miss.length) push({tipo:'cadastro',org:'auto',key:'cad:'+pid,sig:miss.join(','),obj:a.name,txt:'Sem '+miss.join(' e '),day:p.day,pid,cat:a.cat,act:{a:'edit',pid,l:'Completar'},st:'open'}); } }); }
+  issues().forEach(x=>{ const a=x.act&&S.acts[x.act]; const pl=a?actPlacements(a.id)[0]:null; const k=issueType(x);
+    out.push({tipo:k,org:x.org||(/^ia/i.test(x.g||'')?'ia':'voce'),iss:x.id,obj:a?a.name:'',txt:x.t,day:x.ate||(pl?pl[1].day:''),prazo:x.ate||'',pid:pl?pl[0]:'',cat:a?a.cat:'',
+      act:{a:'issdone',id:x.id,l:k==='decidir'?'Decidido':'Resolvido'},st:x.done?'done':x.ign?'ign':'open',why:x.why||''}); });
+  return out; }
+function pendUrg(x){ if(x.tipo==='conflito'||(x.tipo==='comprar'&&x.pri==='must')) return 0; if(x.prazo||x.tipo==='decidir'||(x.tipo==='comprar'&&x.pri==='rec')) return 1; return 2; }
+function pendRow(x){ const T=PTY[x.tipo], O=POR[x.org]||POR.voce, open=x.st==='open';
+  const when=[x.day?dayShort(x.day):'',x.prazo&&x.prazo!==x.day?'até '+fmtDM(x.prazo):'',x.pri==='must'?'obrigatório':x.pri==='rec'?'recomendado':x.pri==='opc'?'só se escolher a opção':''].filter(Boolean).join(' · ');
+  const igArgs=x.iss?`data-act="pign" data-id="${x.iss}"`:`data-act="pign" data-k="${esc(x.key||'')}" data-sig="${esc(x.sig||'')}"`;
+  return `<div class="pit ${open?'':'cl'}" style="--k:${T[1]}"><div class="pih"><span class="pty">${pIco(x.tipo,13)}${T[0]}</span><span class="por" style="--o:${O[1]}">${O[0]}</span></div>
+  <button class="pitt" ${x.iss?`data-act="issedit" data-id="${x.iss}"`:x.pid?`data-act="goto" data-pid="${x.pid}"`:x.day?`data-act="goday" data-day="${x.day}"`:''}>${x.cat?`<i style="background:${(CAT[x.cat]||CAT.outro).color}"></i>`:''}${x.obj?`<b>${esc(x.obj)}</b> · `:''}<span>${esc(x.txt)}</span></button>
+  ${when?`<div class="pwh">${esc(when)}</div>`:''}${x.st==='done'?'<div class="pst ok">✓ Resolvido</div>':x.st==='ign'?`<div class="pst">Ignorado${x.why?' · '+esc(x.why):''}</div>`:''}
+  <div class="pac">${open&&x.act?`<button class="pb" data-act="${x.act.a}" ${x.act.id?`data-id="${esc(x.act.id)}"`:''} ${x.act.pid?`data-pid="${x.act.pid}"`:''} ${x.act.day?`data-day="${x.act.day}"`:''}>${esc(x.act.l)}</button>`:''}${open?`<button class="pbs" ${igArgs}>Ignorar</button>`:x.st==='ign'?`<button class="pbs" ${igArgs}>Reabrir</button>`:x.iss&&x.st==='done'?`<button class="pbs" data-act="issdone" data-id="${x.iss}">Reabrir</button>`:''}${x.pid&&x.act&&x.act.a!=='edit'&&x.act.a!=='goto'?`<button class="pbs" data-act="goto" data-pid="${x.pid}">Abrir card ›</button>`:''}</div></div>`; }
+function pendView(){ const L=pendItems(), open=L.filter(x=>x.st==='open'), closed=L.filter(x=>x.st!=='open'); const F=UI.pendF||'';
+  const cnt=k=>open.filter(x=>x.tipo===k).length; const pc=L.length?Math.round(closed.length/L.length*100):100;
+  let h=`<div class="pprog"><div class="ring" style="--p:${pc}"><span>${pc}%</span></div><div class="grow"><b>${open.length?`${closed.length} de ${L.length} resolvidos`:'Viagem pronta'}</b><small>${open.length?`Faltam ${open.length}${cnt('conflito')?' · '+cnt('conflito')+' conflito'+(cnt('conflito')>1?'s':''):''}`:'Nada para comprar, confirmar, decidir ou corrigir.'}</small></div></div>`;
+  h+=`<div class="ptl">${Object.keys(PTY).map(k=>`<button class="${F===k?'on':''}" data-act="pendf" data-v="${k}" style="--k:${PTY[k][1]}">${pIco(k,18)}<b>${cnt(k)}</b><span>${PTY[k][0]}</span></button>`).join('')}<button class="${F==='fechadas'?'on':''}" data-act="pendf" data-v="fechadas" style="--k:#22A06B"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>${closed.length}</b><span>Fechadas</span></button></div>`;
+  if(F==='fechadas'){ h+=closed.length?closed.map(pendRow).join(''):'<div class="empty">Nada fechado ainda.</div>'; }
+  else { const V=open.filter(x=>!F||x.tipo===F).sort((a,b)=>pendUrg(a)-pendUrg(b)||String(a.prazo||a.day||'9').localeCompare(String(b.prazo||b.day||'9')));
+    if(F) h+=`<div class="help" style="margin:-2px 0 8px">Filtrando: ${PTY[F][0]} · <button class="lnk" data-act="pendf" data-v="${F}">mostrar tudo</button></div>`;
+    [['Agora','#F43F5E','conflitos e o que é obrigatório'],['Antes do dia','#F97316','com prazo, na ordem'],['Quando der','var(--muted)','confirmar, completar e opções']].forEach(([t,c,sub],u)=>{ const R=V.filter(x=>pendUrg(x)===u); if(R.length) h+=`<div class="psec"><b style="color:${c}">${t}</b><span>${sub}</span></div>`+R.map(pendRow).join(''); });
+    if(!V.length) h+='<div class="empty">Nada em aberto aqui.</div>'; }
+  if(canEdit()) h+=`<div class="btns" style="margin:10px 0"><button class="btn" data-act="issnew">＋ Novo item</button></div>`;
+  return h; }
 /* ----- Conflitos e pontos de atenção ----- */
 function issues(){ const m=(S.meta&&S.meta.issues)||{}; return Object.entries(m).filter(([,x])=>x&&typeof x==='object'&&x.t).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(!!(a.done||a.ign)-!!(b.done||b.ign))||((a.o||0)-(b.o||0))); }
 function issueRow(x){
@@ -2458,9 +2489,12 @@ function issueRow(x){
 }
 function issueSheet(id){
   const x=id? ((S.meta.issues||{})[id]||{}) : {};
-  openSheet(`<h3>${id?'Editar ponto':'Novo ponto de atenção'}</h3><div id="issform" data-id="${id||''}">
-  <div class="field"><label>Grupo (opcional)</label><input type="text" name="g" value="${esc(x.g||'')}" placeholder="Ex.: A confirmar, Decisão, Cadastro"></div>
-  <div class="field"><label>Ponto</label><textarea name="t" rows="4">${esc(x.t||'')}</textarea></div>
+  const k=id?issueType(x):'confirmar'; const A=Object.values(S.acts).filter(a=>a.active!==false&&actPlacements(a.id).length).sort((p,q)=>p.name.localeCompare(q.name));
+  openSheet(`<h3>${id?'Editar item':'Novo item'}</h3><div id="issform" data-id="${id||''}">
+  <div class="field"><label>Tipo</label><div class="opts">${['confirmar','decidir','conflito','cadastro'].map(t=>`<label style="--c:${PTY[t][1]}"><input type="radio" name="k" value="${t}" ${k===t?'checked':''}>${PTY[t][0]}</label>`).join('')}</div></div>
+  <div class="field"><label>Atividade (opcional)</label><select name="act"><option value="">— nenhuma —</option>${A.map(a=>`<option value="${a.id}" ${x.act===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+  <div class="field"><label>O que falta</label><textarea name="t" rows="3" placeholder="Ex.: confirmar se criança de 4 anos paga">${esc(x.t||'')}</textarea></div>
+  <div class="field"><label>Prazo (opcional)</label><input type="date" name="ate" value="${esc(x.ate||'')}"></div><input type="hidden" name="g" value="${esc(x.g||'')}">
   <div class="btns"><button class="btn pri" data-act="isssave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="issdel" data-id="${id}">Excluir</button>`:''}</div></div>`);
 }
 /* ----- Estimativa dos fixos ----- */
@@ -2638,7 +2672,7 @@ function infoView(){
   const TT=tripExpense();
   let h='<h2 class="sec">Informações gerais</h2>';
   if(!hideMoney()) h+='<div id="despesas">'+acc('despesas','Despesas realizadas · '+fmtBRL(TT.total),despesasHTML())+'</div>';
-  infoSections().filter(x=>!(x.kind==='cost'&&hideMoney())).forEach(x=>{
+  infoSections().filter(x=>!(x.kind==='cost'&&hideMoney())&&x.kind!=='issues').forEach(x=>{
     const body = x.id==='resumo' ? resumoHTML()+(x.b?`<div style="margin-top:12px">${md(x.b)}</div>`:'')+`<div class="btns"><button class="btn" data-act="editinfo" data-v="resumo">Editar texto do resumo</button></div>`
       : x.kind==='issues'
       ? (issues().map(issueRow).join('')||'<div class="help">Nenhum ponto registrado.</div>')+`<div class="btns" style="margin-top:8px"><button class="btn" data-act="issnew">＋ Novo ponto</button></div>`
@@ -3237,7 +3271,7 @@ document.addEventListener('click',e=>{
     case 'copytxt': (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast(v)); break;
     case 'issnew': issueSheet(null); break;
     case 'issedit': issueSheet(id); break;
-    case 'isssave': { const r=$('#issform'); const iid=r.dataset.id||('i'+uid()); const t=r.querySelector('[name="t"]').value.trim(); if(!t){ toast('Escreva o ponto'); break; } const g=r.querySelector('[name="g"]').value.trim(); const cur=((S.meta.issues||{})[iid])||{o:Date.now()}; closeSheet(); commit({['meta.issues.'+iid]:Object.assign({},cur,{t,g})}); toast('Ponto salvo'); break; }
+    case 'isssave': { const r=$('#issform'); const iid=r.dataset.id||('i'+uid()); const t=r.querySelector('[name="t"]').value.trim(); if(!t){ toast('Escreva o ponto'); break; } const g=r.querySelector('[name="g"]').value.trim(); const k=(r.querySelector('[name="k"]:checked')||{}).value||'confirmar', act=r.querySelector('[name="act"]').value, ate=r.querySelector('[name="ate"]').value; const cur=Object.assign({},((S.meta.issues||{})[iid])||{o:Date.now(),org:'voce'}); delete cur.id; const o=Object.assign(cur,{t,g,k}); if(act) o.act=act; else delete o.act; if(ate) o.ate=ate; else delete o.ate; closeSheet(); commit({['meta.issues.'+iid]:o}); toast('Item salvo'); break; }
     case 'issdel': if(confirm('Excluir este ponto?')){ closeSheet(); commit({['meta.issues.'+id]:DEL}); } break;
     case 'travnew': travSheet(null); break;
     case 'travedit': travSheet(id); break;
@@ -3368,6 +3402,13 @@ document.addEventListener('click',e=>{
     case 'extraedit': extraSheet(day,id); break;
     case 'xcat': { const r=$('#exform'); if(!r) break; r.querySelectorAll('.xcats button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); r.querySelectorAll('.xsubs label').forEach(l=>{ l.hidden=l.dataset.xc!==v; }); const cur=r.querySelector('[name="exk"]:checked'); if(!cur||cur.closest('label').hidden){ const f=r.querySelector(`.xsubs label[data-xc="${v}"] input`); if(f) f.checked=true; } exLinkSync(); break; }
     case 'pendtab': UI.pendTab=v; saveUI(); render(); break;
+    case 'pendf': UI.pendF=UI.pendF===v?'':v; saveUI(); render(); break;
+    case 'issedit': issueSheet(id); break;
+    case 'issdone': { const x=(S.meta.issues||{})[id]||{}; commit(x.done||x.ign?{['meta.issues.'+id+'.done']:DEL,['meta.issues.'+id+'.ign']:DEL,['meta.issues.'+id+'.why']:DEL}:{['meta.issues.'+id+'.done']:true}); toast(x.done||x.ign?'Reaberto':'Resolvido · ↶ desfaz'); break; }
+    case 'pign': { if(id){ const x=(S.meta.issues||{})[id]||{}; if(x.ign){ commit({['meta.issues.'+id+'.ign']:DEL,['meta.issues.'+id+'.why']:DEL}); toast('Reaberto'); break; } const why=prompt('Ignorar: qual o motivo? (opcional)','aceito o risco'); if(why===null) break; commit({['meta.issues.'+id+'.ign']:true,['meta.issues.'+id+'.why']:why.trim()||DEL}); toast('Ignorado · ↶ desfaz'); break; }
+      const k=t.dataset.k, sig=t.dataset.sig; if(!k) break; const key=k.replace(/[.#$\/\[\]]/g,'_'); const cur=((S.meta.pendIgn)||{})[key];
+      if(cur&&cur.sig===sig){ commit({['meta.pendIgn.'+key]:DEL}); toast('Reaberto'); break; }
+      const why=prompt('Ignorar: qual o motivo? (opcional)','aceito o risco'); if(why===null) break; commit({['meta.pendIgn.'+key]:{sig,why:why.trim(),at:Date.now()}}); toast('Ignorado · ↶ desfaz'); break; }
     case 'exview': UI.exV=v; render(); setTimeout(()=>{ const el=$('#despesas'); if(el) el.scrollIntoView({block:'start'}); },30); break;
     case 'exsort': UI.exS=v; render(); setTimeout(()=>{ const el=$('#despesas'); if(el) el.scrollIntoView({block:'start'}); },30); break;
     case 'extraon': { const a=S.acts[id]; if(!a) break; const d=actPlacements(id).some(([,p])=>p.day===UI.day)?UI.day:(firstDay(id)||UI.day); extraSheet(d,null,id); break; }
