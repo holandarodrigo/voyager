@@ -496,6 +496,11 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .tmon{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px 3px 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:left}
 .tmon span{display:flex;flex-direction:column;line-height:1.15}.tmon b{font-size:13px}.tmon small{font-size:11px;color:#22A06B;font-weight:700}.tmon small.neg{color:var(--bad)}
 .tcard .cdt{font-size:13px;color:var(--muted)}
+.tli.tsug .tlt{padding-top:0}.tli.tsug .tlt:before{content:'';width:2px;height:8px;background:var(--line)}
+.tli.tsug .tlt span{display:none}
+/* Sugestão e opção: mesmo alinhamento, card esmaecido em relação à cor do tipo. */
+.tli.tsug .card{filter:saturate(.45);opacity:.9}
+.tli.tsug.open .card{filter:none;opacity:1}
 /* Botões do card (v66, mockup Card 2-2): ✓ 40, mapa e editar 32, ⋯ solto no canto de baixo. */
 .cbody>.side{align-self:stretch;gap:6px}
 .side .chk{width:40px;height:40px;font-size:19px}
@@ -1693,7 +1698,7 @@ function diasView(){
   else if(!shown.length) h+='<div class="empty">Nada desta categoria neste dia.</div>';
   if(shown.length) h+='<ol class="tl">'+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid);
     const c=(CAT[S.acts[p.act].cat]||CAT.outro).color;
-    return `<li class="tli ${UI.open.has(pid)?'open':''}" style="--c:${c}"><div class="tlt" data-act="toggle" data-pid="${pid}"><span>${esc(p.time||'')}</span><i class="${p.done?'ok':''} ${p.role==='opc'?'opc':''}" style="--c:${c}"></i></div><div class="tlc">${cardHTML(pid,p,i,list)}</div></li>`;
+    return `<li class="tli ${UI.open.has(pid)?'open':''} ${tlOff(p)?'tsug':''}" style="--c:${c}"><div class="tlt" data-act="toggle" data-pid="${pid}"><span>${tlOff(p)?'':esc(p.time||'')}</span>${tlOff(p)?'':`<i class="${p.done?'ok':''}" style="--c:${c}"></i>`}</div><div class="tlc">${cardHTML(pid,p,i,list)}</div></li>`;
   }).join('')+'</ol>';
   return h;
 }
@@ -2557,7 +2562,7 @@ function multiView(){
   let total=0; let h='';
   ds.forEach(iso=>{ const d=DAYS.find(x=>x.iso===iso); const list=placements(iso); const shown=list.filter(([,p])=>catMatch(S.acts[p.act])); if(!shown.length) return; total+=shown.length;
     h+=`<section class="mday"><h3><button data-act="day1" data-v="${iso}">${WD[d.wd]} ${d.n}${dayTitle(d)?' · '+esc(dayTitle(d)):''}</button><small>${shown.length}</small></h3><ol class="tl">`+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid); const c=(CAT[S.acts[p.act].cat]||CAT.outro).color;
-      return `<li class="tli ${UI.open.has(pid)?'open':''}" style="--c:${c}"><div class="tlt" data-act="toggle" data-pid="${pid}"><span>${esc(p.time||'')}</span><i class="${p.done?'ok':''} ${p.role==='opc'?'opc':''}" style="--c:${c}"></i></div><div class="tlc">${cardHTML(pid,p,i,list)}</div></li>`; }).join('')+'</ol></section>'; });
+      return `<li class="tli ${UI.open.has(pid)?'open':''} ${tlOff(p)?'tsug':''}" style="--c:${c}"><div class="tlt" data-act="toggle" data-pid="${pid}"><span>${tlOff(p)?'':esc(p.time||'')}</span>${tlOff(p)?'':`<i class="${p.done?'ok':''}" style="--c:${c}"></i>`}</div><div class="tlc">${cardHTML(pid,p,i,list)}</div></li>`; }).join('')+'</ol></section>'; });
   const cl=(CATF.find(x=>x[0]===(UI.cat||'all'))||CATF[0])[1];
   return `<div class="msum">${ds.length} dia(s) · ${total} item(ns)${(UI.cat||'all')!=='all'?' · '+esc(cl):''}</div>`+(h||'<div class="empty">Nada desta categoria nos dias selecionados.</div>');
 }
@@ -2657,6 +2662,8 @@ function cpSheet(aid,cid){
    ${tv.length?`<div class="field"><label>De qual viajante</label><select name="who"><option value="">—</option>${tv.map(t=>`<option value="${t.id}" ${x.who===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></div>`:''}
    <div class="btns"><button class="btn pri" data-act="cpsave">Salvar</button><button class="btn" data-act="copytxt" data-v="${esc(x.v)}">📋 Copiar</button><button class="btn danger" data-act="cpdel">Excluir</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
 }
+/* Linha do tempo (v67): sugestão e opção não marcam a linha (sem horário nem bolinha); o horário delas só ordena. */
+const tlOff=p=>!p.done&&(p.role==='sug'||p.role==='opc');
 function cardHTML(pid,p,i,list){
   const a=S.acts[p.act]; const cat=CAT[a.cat]||CAT.outro; const open=UI.open.has(pid);
   const sib = p.role!=='fixo' && a.cat==='refeicao' && !p.done && p.slot && list.some(([id,o])=>id!==pid&&o.done&&o.slot===p.slot&&S.acts[o.act].cat==='refeicao'&&o.day===p.day);
@@ -3186,7 +3193,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v66';
+const APP_VER='v67';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
