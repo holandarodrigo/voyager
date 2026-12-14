@@ -535,9 +535,12 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 /* trecho de voo/trem/ônibus/barco na linha do dia */
 .msg.rtl .ln i{width:6px!important}.rmd{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:6px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));color:var(--ink)}.rmd .ico{color:var(--k);width:18px;height:18px}
 /* Pendências unificadas */
-.ptl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
-.ptl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--line));background:var(--paper);color:var(--ink);text-align:left}
-.ptl button svg{color:var(--k)}.ptl button b{font-size:22px;color:var(--k);line-height:1.1}.ptl button span{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.2}
+.ptl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+/* v62: 6 filtros do mesmo tamanho, em linha (ícone, nome, número). */
+.ptl button{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left}
+.ptl .pti{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k)}
+.ptl button span{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptl button b{font-size:20px;line-height:1;color:var(--k)}.ptl button.z span,.ptl button.z b{color:var(--muted)}
 .ptl button.on{background:color-mix(in srgb,var(--k) 14%,var(--paper));box-shadow:0 0 0 2px var(--k) inset}
 .psec{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px}.psec b{font-size:15px}.psec span{font-size:12px;color:var(--muted)}
 .pit{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--k);border-radius:14px;padding:10px 12px;margin-bottom:8px}
@@ -2747,7 +2750,7 @@ function pendRow(x){ const T=PTY[x.tipo], O=POR[x.org]||POR.voce, open=x.st==='o
 function pendView(){ const L=pendItems(), open=L.filter(x=>x.st==='open'), closed=L.filter(x=>x.st!=='open'); const F=UI.pendF||'';
   const cnt=k=>open.filter(x=>x.tipo===k).length; const pc=L.length?Math.round(closed.length/L.length*100):100;
   let h=`<div class="pprog" data-act="pendf" data-v="fechadas" role="button" title="Ver as fechadas"><div class="ring" style="--p:${pc}"><span>${pc}%</span></div><div class="grow"><b>${open.length?`${closed.length} de ${L.length} resolvidos`:'Viagem pronta'}</b><small>${open.length?`Faltam ${open.length}${cnt('conflito')?' · '+cnt('conflito')+' conflito'+(cnt('conflito')>1?'s':''):''}`:'Nada para comprar, confirmar, decidir ou corrigir.'}</small></div></div>`;
-  h+=`<div class="ptl">${Object.keys(PTY).map(k=>`<button class="${F===k?'on':''}" data-act="pendf" data-v="${k}" style="--k:${PTY[k][1]}">${pIco(k,18)}<b>${cnt(k)}</b><span>${PTY[k][0]}</span></button>`).join('')}<button class="${F==='fechadas'?'on':''}" data-act="pendf" data-v="fechadas" style="--k:#22A06B"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><b>${closed.length}</b><span>Fechadas</span></button></div>`;
+  h+=`<div class="ptl">${Object.keys(PTY).map(k=>`<button class="${F===k?'on':''} ${cnt(k)?'':'z'}" data-act="pendf" data-v="${k}" style="--k:${PTY[k][1]}" aria-label="${PTY[k][0]}: ${cnt(k)}"><i class="pti">${pIco(k,18)}</i><span>${k==='comprar'?'Comprar':PTY[k][0]}</span><b>${cnt(k)}</b></button>`).join('')}<button class="${F==='fechadas'?'on':''}" data-act="pendf" data-v="fechadas" style="--k:${isLight()?'#17663A':'#22A06B'}" aria-label="Fechadas: ${closed.length}"><i class="pti"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><span>Fechadas</span><b>${closed.length}</b></button></div>`;
   if(F==='fechadas'){ h+=closed.length?closed.map(pendRow).join(''):'<div class="empty">Nada fechado ainda.</div>'; }
   else { const V=open.filter(x=>!F||x.tipo===F).sort((a,b)=>pendUrg(a)-pendUrg(b)||String(a.prazo||a.day||'9').localeCompare(String(b.prazo||b.day||'9')));
     if(F) h+=`<div class="help" style="margin:-2px 0 8px">Filtrando: ${PTY[F][0]} · <button class="lnk" data-act="pendf" data-v="${F}">mostrar tudo</button></div>`;
