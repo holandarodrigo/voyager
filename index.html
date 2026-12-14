@@ -435,7 +435,7 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 /* Cores de cards e despesas: vêm de TYPE_COLOR (JS), uma por tipo, iguais no card e na despesa, nos dois temas (v59). */
 :root{--covC:#22508F;--covP:#854D0E;--covA:#B3263E;--roleSug:#92400E;--roleOpc:#55666A}
 :root[data-theme="dark"]{--covC:#A9C8F5;--covP:#FDE047;--covA:#FF8A9B;--roleSug:#F59E0B;--roleOpc:#8B97A6}
-.xsubs label{--c:var(--xk);--onc:var(--xok)}
+.xsubs label,.opts.xsubs label{--c:var(--xk);--onc:var(--xok)}
 .exr .xd{width:10px;height:10px;border-radius:3px;flex:none;background:var(--xk)}
 .xsub span{display:flex;align-items:center;gap:6px}.xsub span .xd{width:9px;height:9px;border-radius:3px;background:var(--xk)}
 .xsb{display:flex;height:6px;border-radius:999px;overflow:hidden;gap:2px;margin:2px 0 8px}
@@ -496,6 +496,19 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .tmon{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px 3px 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:left}
 .tmon span{display:flex;flex-direction:column;line-height:1.15}.tmon b{font-size:13px}.tmon small{font-size:11px;color:#22A06B;font-weight:700}.tmon small.neg{color:var(--bad)}
 .tcard .cdt{font-size:13px;color:var(--muted)}
+/* Tema claro (v60): legibilidade. Textos coloridos com 4.5:1; botões e selos com o texto calculado. */
+:root[data-theme="light"]{--must:#9A3412;--okfill:#17663A;--roleSug:#7C2D12}
+:root[data-theme="light"] nav.nav .bdg{color:var(--ongold)}
+:root[data-theme="light"] .tmon small{color:var(--ok)}
+:root[data-theme="light"] .tstart{background:var(--okfill)}
+:root[data-theme="light"] .cchip .n,:root[data-theme="light"] .tstc i{opacity:1}
+:root[data-theme="light"] .pb{color:#FFFFFF}
+/* Dia de hoje selecionado: no claro o fundo não clareia (o texto branco sumia); só o anel pulsa. */
+:root[data-theme="light"] .dchip.today.on{animation-name:dfillL}
+@keyframes dfillL{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 50%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 0%,transparent)}}
+:root[data-theme="light"] .dchip.on small{opacity:.92}
+.t2 .hph .sync{background:rgba(10,12,16,.72)}
+
 .tcard .tprg{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}.tcard .tprg b{color:var(--sc,var(--ink))}
 .tcard.hbar{overflow:hidden}.tbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--soft)}.tbar i,.sbar i{display:block;height:100%;background:var(--sc);border-radius:0 3px 3px 0}
 .sprg{display:flex;align-items:center;gap:8px;margin-top:7px}.sbar{flex:1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.sbar i{border-radius:3px}.sprg em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sc);max-width:62%;text-align:right}
@@ -779,7 +792,7 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .dprog{width:92px;height:5px;border-radius:3px;background:var(--track);margin-top:5px;overflow:hidden}
 .dprog i{display:block;height:100%;background:var(--gold)}
 .dchip.past{background:color-mix(in srgb,var(--gold) 15%,var(--paper));border-color:transparent}
-.dchip.on{background:var(--gold);border-color:var(--gold);color:#1A1405}
+.dchip.on{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
 .dchip.today{box-shadow:none;animation:dring 2.6s ease-in-out infinite}
 .dchip.today.on{animation:dfill 2.6s ease-in-out infinite}
 @keyframes dring{0%,100%{box-shadow:0 0 0 1.5px var(--gold)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 25%,transparent)}}
@@ -812,8 +825,8 @@ nav.nav button span{line-height:0;display:flex;justify-content:center;margin-bot
 nav.nav button .ico{color:inherit;width:24px;height:24px}
 nav.nav button .ico svg{width:22px;height:22px}
 nav.nav .fab{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;color:var(--headink);font-size:11.5px;font-weight:800;background:none!important}
-nav.nav .fab span{width:56px;height:56px;margin-top:-30px;margin-bottom:3px;border-radius:50%;background:var(--gold);color:#1A1405;display:grid;place-items:center;box-shadow:0 0 0 5px var(--navbg),0 10px 18px -8px var(--gold)}
-nav.nav .fab .ico{color:#1A1405;width:28px;height:28px}
+nav.nav .fab span{width:56px;height:56px;margin-top:-30px;margin-bottom:3px;border-radius:50%;background:var(--gold);color:var(--ongold);display:grid;place-items:center;box-shadow:0 0 0 5px var(--navbg),0 10px 18px -8px var(--gold)}
+nav.nav .fab .ico{color:var(--ongold);width:28px;height:28px}
 nav.nav .fab .ico svg{width:28px;height:28px;stroke-width:2.2}
 .dexp .db .ico{width:18px;height:18px;margin-right:4px;vertical-align:-3px}.dexp .db .ico svg{width:17px;height:17px}
 .mapb .ico{color:var(--info)}
@@ -937,7 +950,7 @@ nav.nav button.on:before{content:'';position:absolute;top:0;left:50%;width:28px;
 nav.nav .fab{color:var(--headink);font-weight:800}
 nav.nav .fab>span{border-radius:10px;background:var(--gold)}
 nav.nav .fab>span>.ico,nav.nav button>span>.ico{width:22px;height:22px;margin:0;background:none;box-shadow:none;border-radius:0}
-nav.nav .fab .ico{color:#1A1405}
+nav.nav .fab .ico{color:var(--ongold)}
 nav.nav .fab .ico svg{width:20px;height:20px;stroke-width:2.3}
 nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -1072,7 +1085,9 @@ const typeColor=k=>TYPE_COLOR[k]||TYPE_COLOR.outro;
 function typeColorCSS(){ const oc=h=>onColor(h); let v='', r='';
   Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=typeColor(t); v+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; r+=`[style*="--c:var(--c-${c})"],.cat-${c}{--onc:var(--oc-${c})}`; });
   ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=typeColor(TYPE_X[k]||k); v+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
-  return `html:root,html:root[data-theme]{${v}}${r}`; }
+  let lv=''; Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=darkTo(typeColor(t)); lv+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; });
+  ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=darkTo(typeColor(TYPE_X[k]||k)); lv+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
+  return `html:root,html:root[data-theme]{${v}}html:root[data-theme="light"]{${lv}}${r}`; }
 (function(){ try{ const st=document.createElement('style'); st.id='typecolors'; st.textContent=typeColorCSS(); document.head.appendChild(st); }catch(e){} })();
 
 /* Transporte com reserva de horário (pisca no dia até ser feito) × linha regular sem reserva (metrô sempre). */
@@ -1151,17 +1166,29 @@ const THEMES=[['ouro','Ouro','#E8B04B','#0D1117','hospedagem'],['ambar','Âmbar'
   ['marfim','Marfim e terracota','#B4532A','#F5F1E8','',1],['linho','Linho e petróleo','#0F766E','#F2EEE6','',1],['perola','Pérola e índigo','#4338CA','#F1F0EC','',1],['areiaclara','Areia e vinho','#9F1239','#F3EDE7','',1]];
 const themeOf=id=>THEMES.find(t=>t[0]===id)||THEMES[0];
 function currentTheme(){ return themeOf(trip().themeId)[5]?'light':'dark'; }
+/* Tema claro (v60): escurece a cor, mantendo o tom, até ter contraste 4.5:1 com o papel claro. */
+function hexRGB(h){ h=String(h).replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function relLum(c){ const v=c.map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)); return .2126*v[0]+.7152*v[1]+.0722*v[2]; }
+function contrastHex(a,b){ const A=relLum(hexRGB(a)),B=relLum(hexRGB(b)); return (Math.max(A,B)+.05)/(Math.min(A,B)+.05); }
+function darkTo(hex,min,bg){ if(!/^#[0-9a-f]{6}$/i.test(hex||'')) return hex; bg=bg||'#EFEAE0'; min=min||4.5; const c=hexRGB(hex); let k=1, out=hex;
+  while(contrastHex(out,bg)<min&&k>0.05){ k-=0.03; out='#'+c.map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('').toUpperCase(); } return out; }
+const isLight=()=>document.documentElement.dataset.theme==='light';
+/* Cores fixas usadas como texto (tipos de pendência, origem, status, urgência): no claro viram a versão escura. */
+const PSEC=[['Agora','#F43F5E','conflitos e o que é obrigatório'],['Antes do dia','#F97316','com prazo, na ordem'],['Quando der','var(--muted)','confirmar, completar e opções']];
+let TINT_ON='';
+function retint(){ const lt=isLight(); const key=lt?'l':'d'; if(TINT_ON===key) return; TINT_ON=key;
+  [[PTY,1],[POR,1],[TST,2],[PSEC,1]].forEach(([T,i])=>Object.values(T).forEach(x=>{ if(x.__o==null) x.__o=x[i]; x[i]=lt?darkTo(x.__o):x.__o; })); }
 function onColor(hex){ const h=String(hex).replace('#',''); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
   return 1.05/(L+0.05) >= 4 ? '#FFFFFF' : '#1C1A17'; } /* texto branco se tiver contraste ≥ 4:1; senão, escuro */
-function themeVars(t){ const [,,a,b,,lt]=t; const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
-  return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#6B645A',
-      '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#6B645A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#6B645A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
+function themeVars(t){ let [,,a,b,,lt]=t; if(lt) a=darkTo(a,4.5); const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
+  return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#57514A',
+      '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#57514A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#57514A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
     : {'--gold':a,'--snow':b,'--paper':mx(a,5,'#161B22'),'--field':mx(a,4,'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
       '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
   const t=themeOf(trip().themeId), th=t[5]?'light':'dark', r=document.documentElement;
-  if(r.dataset.theme!==th) r.dataset.theme=th; r.dataset.fim=tripStatus(trip())==='done'?'1':'';
+  if(r.dataset.theme!==th) r.dataset.theme=th; retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
     const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
   lsSet(LS_THEME+'last',th);
@@ -2720,7 +2747,7 @@ function pendView(){ const L=pendItems(), open=L.filter(x=>x.st==='open'), close
   if(F==='fechadas'){ h+=closed.length?closed.map(pendRow).join(''):'<div class="empty">Nada fechado ainda.</div>'; }
   else { const V=open.filter(x=>!F||x.tipo===F).sort((a,b)=>pendUrg(a)-pendUrg(b)||String(a.prazo||a.day||'9').localeCompare(String(b.prazo||b.day||'9')));
     if(F) h+=`<div class="help" style="margin:-2px 0 8px">Filtrando: ${PTY[F][0]} · <button class="lnk" data-act="pendf" data-v="${F}">mostrar tudo</button></div>`;
-    [['Agora','#F43F5E','conflitos e o que é obrigatório'],['Antes do dia','#F97316','com prazo, na ordem'],['Quando der','var(--muted)','confirmar, completar e opções']].forEach(([t,c,sub],u)=>{ const R=V.filter(x=>pendUrg(x)===u); if(R.length) h+=`<div class="psec"><b style="color:${c}">${t}</b><span>${sub}</span></div>`+R.map(pendRow).join(''); });
+    PSEC.forEach(([t,c,sub],u)=>{ const R=V.filter(x=>pendUrg(x)===u); if(R.length) h+=`<div class="psec"><b style="color:${c}">${t}</b><span>${sub}</span></div>`+R.map(pendRow).join(''); });
     if(!V.length) h+='<div class="empty">Nada em aberto aqui.</div>'; }
   if(canEdit()) h+=`<div class="btns" style="margin:10px 0"><button class="btn" data-act="issnew">＋ Novo item</button></div>`;
   return h; }
