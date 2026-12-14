@@ -501,6 +501,15 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 /* Sugestão e opção: mesmo alinhamento, card esmaecido em relação à cor do tipo. */
 .tli.tsug .card{filter:saturate(.45);opacity:.9}
 .tli.tsug.open .card{filter:none;opacity:1}
+/* Arrastar no planejamento (v70) */
+.pc.drg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pc.pdrag{z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.35);outline:2px solid var(--gold);transition:none}
+.pc.pclash{outline-color:var(--must)}
+.pc.drg{min-height:40px}
+.prs{position:absolute;right:2px;bottom:0;width:48px;height:16px;touch-action:none;cursor:ns-resize}
+.prs:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.phelp{font-size:10.5px;color:var(--muted);margin:-6px 2px 12px}
+.toast .tundo{margin-left:12px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--onpri) 18%,transparent);color:var(--onpri);font-weight:800;font-size:13px}
 /* Modo planejamento (v69) */
 .mtog{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--paper);border:1px solid var(--line);margin:8px 0 6px}
 .mtog button{min-height:36px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--muted)}.mtog button.on{background:var(--gold);color:var(--ongold)}
@@ -2709,7 +2718,7 @@ function planGaps(it){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
   let T0=480, T1=1320; T.forEach(x=>{ T0=Math.min(T0,Math.floor(x.st/60)*60); T1=Math.max(T1,Math.ceil((x.st+(x.dur||30))/60)*60); }); T1=Math.min(T1,1440+120);
   const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0)); const PX=Math.max(.42,Math.min(1.1,avail/(T1-T0)));
-  const y=m=>Math.round((m-T0)*PX); const H=y(T1);
+  const y=m=>Math.round((m-T0)*PX); const H=y(T1); UI.psc={T0,T1,PX};
   const G=planGaps(it); const F=T.filter(x=>!x.sug);
   const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
   let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b></span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
@@ -2717,11 +2726,11 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   for(let t=T0;t<=T1;t+=60){ if((t/60)%2&&PX<.8) continue; h+=`<div class="phr" style="top:${y(t)}px"><span>${String(Math.floor(t/60)%24).padStart(2,'0')}h</span></div>`; }
   h+=`<div class="prail"></div>`;
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
-  T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
-    h+=`<div class="pc ${x.sug?'sug':''}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}</div>`; });
+  T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
+    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs" aria-label="Puxe para mudar a duração"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
-  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div>`;
+  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Segure o cartão e arraste para mudar o horário. Puxe a alça de baixo para mudar a duração.</div>`;
   return h; }
 function pcInner(x){ const end=x.st!=null&&x.dur?'–'+fmtM(x.st+x.dur):''; const t=x.st!=null?`${fmtM(x.st)}${end}`:'';
   return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button><button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`; }
@@ -2729,6 +2738,37 @@ function poptDlg(pid){ const p=S.plan[pid]; if(!p) return; const L=placements(p.
   const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[actDur(b)?'visita '+actDur(b):'',b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
     return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">Trocar</button></div>`; }).join('');
   openSheet(`<h3>Opções de ${esc(a.name)}</h3>${K.length?`<div class="obr">${cards}</div><div class="help">Trocar: a opção vira a principal${p.time?' às '+p.time:''}.</div>`:'<div class="help">Nenhuma opção ainda.</div>'}<div class="btns"><button class="btn" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button></div>`,true); }
+/* ===== Arrastar e duração no planejamento (v70) =====
+   Segurar 0,35 s e arrastar: muda o horário (passo de 5 min). Alça embaixo: muda a duração (mín. 15 min).
+   Transportes, hotel e carro não arrastam (o horário vem da passagem ou da reserva). Duração vale para a atividade em todos os dias. */
+const pDrag=a=>!TRANSP.includes(a.cat)&&!EVL[a.cat];
+const PSNAP=5;
+let PD=null, PDskip=0;
+function pdXY(e){ const t=e.touches?e.touches[0]||e.changedTouches[0]:e; return t.clientY; }
+function pdStart(e){ if(!UI.pmode||PD) return; const h=e.target.closest('.prs'), c=e.target.closest('.pc.drg'); if(!c||e.target.closest('.popt')) return;
+  const pid=c.dataset.pc; const o={pid,el:c,y0:pdXY(e),st:+c.dataset.st,dur:+c.dataset.dur,mode:h?'dur':'wait',on:false};
+  if(h){ o.on=true; o.dur=o.dur||60; c.classList.add('pdrag'); if(e.cancelable) e.preventDefault(); }
+  else o.tm=setTimeout(()=>{ o.on=true; o.mode='move'; c.classList.add('pdrag'); try{navigator.vibrate&&navigator.vibrate(12);}catch(_){} },350);
+  PD=o; }
+function pdMove(e){ const o=PD; if(!o) return; const dy=pdXY(e)-o.y0;
+  if(!o.on){ if(Math.abs(dy)>8){ clearTimeout(o.tm); PD=null; } return; }
+  if(e.cancelable) e.preventDefault(); const {T0,PX}=UI.psc; const dm=Math.round(dy/PX/PSNAP)*PSNAP;
+  if(o.mode==='move'){ o.nst=Math.max(0,Math.min(1435,o.st+dm)); o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.top=o.el.style.top; }
+  else { o.ndur=Math.max(15,Math.min(720,o.dur+dm)); const hh=Math.max(36,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
+  const st=o.nst!=null?o.nst:o.st, du=o.ndur!=null?o.ndur:o.dur; const sm=o.el.querySelector('.pcn small'); if(sm){ sm.textContent=fmtM(st)+(du?'–'+fmtM(st+du):'')+(o.mode==='dur'?' · '+fmtD(du):''); sm.className=''; }
+  o.el.classList.toggle('pclash',pdClash(o.pid,st,du)); }
+function pdClash(pid,st,du){ return planItems(S.plan[pid].day).some(x=>x.pid!==pid&&!x.sug&&x.st!=null&&x.dur&&st<x.st+x.dur&&x.st<st+(du||1)); }
+function pdEnd(){ const o=PD; if(!o) return; clearTimeout(o.tm); PD=null; if(!o.on) return; PDskip=Date.now();
+  const p=S.plan[o.pid], a=S.acts[p.act]; const upd={}, undo={}; let msg='';
+  if(o.mode==='move'&&o.nst!=null&&o.nst!==o.st){ const t=fmtM(o.nst); upd['plan.'+o.pid+'.time']=t; upd['plan.'+o.pid+'.order']=computeOrder(p.day,{...p,time:t},o.pid); undo['plan.'+o.pid+'.time']=p.time||''; undo['plan.'+o.pid+'.order']=p.order||0; msg=`${a.name}: ${t}`; }
+  if(o.mode==='dur'&&o.ndur!=null&&o.ndur!==+o.el.dataset.dur){ const d=fmtD(o.ndur); upd['acts.'+a.id+'.dur']=d; undo['acts.'+a.id+'.dur']=a.dur||DEL; msg=`${a.name}: ${d}`+(actPlacements(a.id).length>1?' (em todos os dias)':''); }
+  if(!msg){ render(); return; }
+  commit(upd); render(); toastUndo(msg,()=>{ commit(undo); render(); }); }
+function toastUndo(m,fn){ toast(m); const t=$('.toast'); const b=document.createElement('button'); b.className='tundo'; b.textContent='Desfazer'; b.onclick=()=>{ t.style.display='none'; fn(); }; t.appendChild(b); clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',5000); }
+document.addEventListener('touchstart',pdStart,{passive:false}); document.addEventListener('touchmove',pdMove,{passive:false}); document.addEventListener('touchend',pdEnd); document.addEventListener('touchcancel',pdEnd);
+document.addEventListener('mousedown',e=>{ if(e.button===0) pdStart(e); }); document.addEventListener('mousemove',e=>{ if(PD) pdMove(e); }); document.addEventListener('mouseup',pdEnd);
+document.addEventListener('click',e=>{ if(Date.now()-PDskip<400&&e.target.closest('.pc')){ e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener('contextmenu',e=>{ if(UI.pmode&&e.target.closest('.pc.drg')) e.preventDefault(); });
 /* ===== Opção ligada à atividade principal (v68, mockup Opções 3) =====
    A opção (role 'opc' + parent) não aparece solta no dia: fica recolhida na principal (selo "+N opções") e abre em ramos logo abaixo.
    Trocar: a opção vira a principal no mesmo horário e papel; a antiga vira opção dela (as outras opções passam para a nova). */
@@ -3279,7 +3319,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v69';
+const APP_VER='v70';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
