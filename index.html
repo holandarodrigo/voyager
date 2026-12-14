@@ -806,6 +806,7 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .qr .v{flex:none;text-align:right;font-family:var(--serif);font-weight:var(--serifw);font-size:21px;line-height:1;color:var(--ink);display:flex;flex-direction:column;align-items:flex-end}
 .qr .v small{font-family:var(--sans);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .qr .v .ico{color:var(--muted)}
+.qr.qtix .icn{color:var(--c)}
 .qh{padding-bottom:10px}
 .qh .rkey{margin:0 12px}
 .rkey{display:flex;gap:10px;align-items:stretch;margin:10px 0 4px}
@@ -1085,9 +1086,9 @@ const typeColor=k=>TYPE_COLOR[k]||TYPE_COLOR.outro;
 function typeColorCSS(){ const oc=h=>onColor(h); let v='', r='';
   Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=typeColor(t); v+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; r+=`[style*="--c:var(--c-${c})"],.cat-${c}{--onc:var(--oc-${c})}`; });
   ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=typeColor(TYPE_X[k]||k); v+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
-  let lv=''; Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=darkTo(typeColor(t)); lv+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; });
-  ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=darkTo(typeColor(TYPE_X[k]||k)); lv+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
-  return `html:root,html:root[data-theme]{${v}}html:root[data-theme="light"]{${lv}}${r}`; }
+  let lv='', dv=''; Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=darkTo(typeColor(t)), d=lightTo(typeColor(t)); lv+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; dv+=`--c-${c}:${d};--oc-${c}:${oc(d)};`; });
+  ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=darkTo(typeColor(TYPE_X[k]||k)), d=lightTo(typeColor(TYPE_X[k]||k)); lv+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; dv+=`--x-${k}:${d};--xo-${k}:${oc(d)};`; r+=`[style*="--c:var(--x-${k})"]{--onc:var(--xo-${k})}`; });
+  return `html:root,html:root[data-theme]{${v}}html:root[data-theme="light"]{${lv}}html:root[data-theme="dark"]{${dv}}${r}`; }
 (function(){ try{ const st=document.createElement('style'); st.id='typecolors'; st.textContent=typeColorCSS(); document.head.appendChild(st); }catch(e){} })();
 
 /* Transporte com reserva de horário (pisca no dia até ser feito) × linha regular sem reserva (metrô sempre). */
@@ -1172,6 +1173,9 @@ function relLum(c){ const v=c.map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((
 function contrastHex(a,b){ const A=relLum(hexRGB(a)),B=relLum(hexRGB(b)); return (Math.max(A,B)+.05)/(Math.min(A,B)+.05); }
 function darkTo(hex,min,bg){ if(!/^#[0-9a-f]{6}$/i.test(hex||'')) return hex; bg=bg||'#EFEAE0'; min=min||4.5; const c=hexRGB(hex); let k=1, out=hex;
   while(contrastHex(out,bg)<min&&k>0.05){ k-=0.03; out='#'+c.map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join('').toUpperCase(); } return out; }
+/* Tema escuro (v61): clareia a cor, mantendo o tom, até ter contraste 4.5:1 com o fundo escuro. */
+function lightTo(hex,min,bg){ if(!/^#[0-9a-f]{6}$/i.test(hex||'')) return hex; bg=bg||'#1F2630'; min=min||4.5; const c=hexRGB(hex); let k=0, out=hex;
+  while(contrastHex(out,bg)<min&&k<0.95){ k+=0.03; out='#'+c.map(v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0')).join('').toUpperCase(); } return out; }
 const isLight=()=>document.documentElement.dataset.theme==='light';
 /* Cores fixas usadas como texto (tipos de pendência, origem, status, urgência): no claro viram a versão escura. */
 const PSEC=[['Agora','#F43F5E','conflitos e o que é obrigatório'],['Antes do dia','#F97316','com prazo, na ordem'],['Quando der','var(--muted)','confirmar, completar e opções']];
@@ -1656,7 +1660,7 @@ function quickHTML(iso,list){
   const blink=iso<=td;
   const b=[...front,...late].map((o,i)=>o.html(blink?'live':'evt',`<span class="qtag">${i===0&&front.includes(o)?'agora':'hoje'}</span>`))
     .concat(st.concat(dn).map(o=>o.html('','')));
-  const n=ticketItems(iso,list).length; if(n) b.push(`<button class="qr" style="--c:var(--gold)" data-act="tickets" data-day="${iso}">${icn('tix')}<span class="t">Ingressos do dia<small>com código ou reserva</small></span><span class="v"><small>${n>1?'itens':'item'}</small>${n}</span></button>`);
+  const n=ticketItems(iso,list).length; if(n) b.push(`<button class="qr qtix" style="--c:var(--c-atracao)" data-act="tickets" data-day="${iso}">${icn('tix')}<span class="t">Ingressos do dia<small>com código ou reserva</small></span><span class="v"><small>${n>1?'itens':'item'}</small>${n}</span></button>`);
   if(list&&list.length) b.push(`<button class="qr" style="--c:var(--okfill)" data-act="metro" data-day="${iso}">${icn('metro')}<span class="t">Resumo do dia<small>Linha do dia · enviar no WhatsApp</small></span><span class="v">${icn('go')}</span></button>`);
   return b.length?`<div class="quick">${b.join('')}</div>`:'';
 }
@@ -2918,7 +2922,8 @@ function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=
   UI.resOpen=UI.resOpen||{};
   const fim=tripStatus(trip())==='done';
   DAYS.forEach((d,i)=>{ const L=dayPl(d.iso).filter(x=>!x.p.ghost); const isF=x=>fim?(x.p.done&&!x.p.nr):(x.p.role==='fixo'&&!x.p.nr); const fx=L.filter(isF), sg=L.filter(x=>!isF(x)&&['atracao','refeicao'].includes(x.a.cat));
-    const dots=fx.filter(x=>x.a.cat==='atracao').map(()=>`<span style="background:var(--c-atracao)"></span>`).join('')+fx.filter(x=>x.a.cat==='refeicao').map(()=>`<span style="background:var(--c-refeicao)"></span>`).join('')+sg.map(()=>'<span class="s"></span>').join('')+[...new Set(fx.filter(x=>TRANSP.includes(x.a.cat)).map(x=>x.a.cat))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${CAT[c].color}">${ico(c)}</span>`).join('');
+    /* Bolinhas na ordem do roteiro (v61): cheia = fixo/feito, vazada = sugestão ou opção. */
+    const dots=L.filter(x=>fx.includes(x)&&['atracao','refeicao'].includes(x.a.cat)||sg.includes(x)).map(x=>sg.includes(x)?'<span class="s"></span>':`<span style="background:var(--c-${x.a.cat})"></span>`).join('')+[...new Set(fx.filter(x=>TRANSP.includes(x.a.cat)).map(x=>x.a.cat))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${CAT[c].color}">${ico(c)}</span>`).join('');
     const ex=money?dayExpense(d.iso).total:0, ct=money?cotaFor(d.iso):null, op=!!UI.resOpen[d.iso];
     h+=`<button class="rst ${i===0?'first':''} ${i===DAYS.length-1?'last':''}" data-act="resday" data-day="${d.iso}" aria-expanded="${op}"><span class="dn"><small>${WD[d.wd].toUpperCase()}</small><b>${d.n}</b></span><span class="ln"><i></i></span><span class="tx"><b>${esc(dayTitle(d)||'')}</b><span class="dots">${dots}</span></span><span class="vl">${money?`<b>${fmtBRL(ex)}</b>${ct!=null?`<small>cota ${fmtBRL(ct)}</small>`:''}`:''}</span></button>`;
     if(op){ h+=`<div class="rex">${L.map(x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
@@ -3177,7 +3182,7 @@ function spendSheet(id){
 /* Categorias de despesas: categoria → subcategoria.
    Cards do roteiro entram pela categoria do card (CARDX). Avulsos escolhem a subcategoria e podem ser
    ligados a um card (e.a): somam no custo real daquela atividade sem mudar a subcategoria. */
-const XCAT=[['alim','Alimentação','refeicao','var(--c-refeicao)'],['transp','Transporte','onibus','var(--c-voo)'],['hosp','Hospedagem','hotel','var(--c-hotel)'],['atr','Atração','atracao','var(--c-atracao)'],['comp','Compras','shop','var(--gold)'],['out','Outros','outro','var(--c-outro)']];
+const XCAT=[['alim','Alimentação','refeicao','var(--c-refeicao)'],['transp','Transporte','onibus','var(--c-voo)'],['hosp','Hospedagem','hotel','var(--c-hotel)'],['atr','Atração','atracao','var(--c-atracao)'],['comp','Compras','shop','var(--x-compras)'],['out','Outros','outro','var(--c-outro)']];
 const EXK=[['rest','alim','Restaurantes'],['refeic','alim','Refeição'],['lanche','alim','Lanche e guloseimas'],['mercado','alim','Mercado'],
  ['aereo','transp','Aéreo'],['carro','transp','Aluguel de carro'],['onibus','transp','Ônibus'],['trem','transp','Trem'],['barco','transp','Barco e navio'],['uber','transp','Uber e táxi'],['comb','transp','Combustível'],['pedagio','transp','Pedágio'],['estac','transp','Estacionamento'],
  ['publico','transp','Metrô e transporte público'],['bonde','transp','Bonde'],['telef','transp','Bondinho aéreo'],['hosp','hosp','Hospedagem'],['ingresso','atr','Ingressos'],['passeio','atr','Passeio'],['extra','atr','Extras na atração'],
