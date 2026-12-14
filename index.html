@@ -496,6 +496,10 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .tmon{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px 3px 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:left}
 .tmon span{display:flex;flex-direction:column;line-height:1.15}.tmon b{font-size:13px}.tmon small{font-size:11px;color:#22A06B;font-weight:700}.tmon small.neg{color:var(--bad)}
 .tcard .cdt{font-size:13px;color:var(--muted)}
+.tcard .tprg{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}.tcard .tprg b{color:var(--sc,var(--ink))}
+.tcard.hbar{overflow:hidden}.tbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--soft)}.tbar i,.sbar i{display:block;height:100%;background:var(--sc);border-radius:0 3px 3px 0}
+.sprg{display:flex;align-items:center;gap:8px;margin-top:7px}.sbar{flex:1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.sbar i{border-radius:3px}.sprg em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sc);max-width:62%;text-align:right}
+
 .t2.mini{padding-bottom:8px!important}
 .mrow{display:flex;align-items:center;gap:10px}
 .mav{position:relative;width:48px;height:48px;border-radius:24px;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--gold);padding:0;background:var(--soft)}
@@ -1447,6 +1451,50 @@ function budgetInfo(){ const b=parseBRL(trip().budget); if(!(b>0)||hideMoney()) 
 function cotaFor(iso){ const B=budgetInfo(); return B&&B.cota!=null&&B.days.includes(iso)?B.cota:null; }
 function moneyChip(){ if(hideMoney()) return ''; const B=budgetInfo(), tot=tripExpense().total;
   return `<button class="tmon" data-act="extrato" aria-label="Abrir despesas realizadas"><span><b>${fmtBRL(tot)}</b>${B?`<small class="${B.saldo<0?'neg':''}">Saldo ${fmtBRL(B.saldo)}</small>`:''}</span>${svgI('m9 6 6 6-6 6',14)}</button>`; }
+/* ----- Barra de progresso do status (v58) -----
+   Planejamento: Identidade 10% · Viajantes e cidades 10% · Dias com fixo 30% · Compras e agendamentos 30% · Pendências 20%.
+   Confirmada: últimos 30 dias (720 h) até a saída de casa. Viajando: horas decorridas, de porta a porta. */
+function tripEdge(which){ if(!DAYS.length) return null; const last=which==='e'; const iso=last?DAYS[DAYS.length-1].iso:DAYS[0].iso;
+  const at=(d,m)=>new Date(d+'T00:00:00').getTime()+m*6e4; const fb=at(iso,last?1439:0);
+  let r; try{ r=dayNodes(iso,false); }catch(e){ return fb; } const {N,ls,gIn,gOut}=r;
+  const isT=n=>n&&n.kind==='pl'&&ROUTE.includes(n.a.cat)&&n.a.cat!=='metro';
+  const legMin=(A,B,stored)=>{ const a=gOut(A), b=gIn(B); if(!a||!b) return null; const c=legCached(a,b,legMode(stored,a,b)); return c&&c.min!=null?c.min:null; };
+  if(!last){ const h=N[0], n=N[1];
+    if(h&&h.kind==='casa'&&n&&n.kind==='pl'){ const t=hm(n.p.time||timeOf(n.a,evOf(n.a,n.pid,n.p),n.p)); const lm=legMin(h,n,n.p.mode); if(t!=null&&lm!=null) return at(iso,t-lm); }
+    const T=N.find(isT); if(T){ const t=hm(T.p.time||(T.a.f||{}).dep); if(t!=null) return at(iso,t); }
+    return fb; }
+  const arrT=n=>{ const f=n.a.f||{}; const o=arrOf(f); const t=o&&hm(o.t); if(t==null) return null; return t+((f.arrDate?arrOff(f,n.p.day):(o.next?1:0))||0)*1440; };
+  const e=N[N.length-1], m=N[N.length-2];
+  if(e&&e.kind==='casa'&&m&&m.part==='arr'){ const t=arrT(m); const lm=legMin(m,e,ls.e); if(t!=null&&lm!=null) return at(iso,t+lm); }
+  const A=N.filter(isT).filter(n=>n.part==='arr'||!n.part).pop(); if(A){ const t=arrT(A); if(t!=null) return at(iso,t); }
+  return fb; }
+function planScore(){ const T=trip(); const B=[]; const gap=[];
+  B.push([.1,[T.title,T.sub,T.photo,T.avatar].filter(Boolean).length/4]);
+  const pl=places(); const allC=DAYS.every(d=>pl.some(x=>(!x.start||x.start<=d.iso)&&(!x.end||x.end>=d.iso)));
+  B.push([.1,((travelers().length?1:0)+(allC?1:0)+(homeAddr()?1:0))/3]);
+  const noFix=DAYS.filter(d=>!placements(d.iso).some(([,p])=>p.role==='fixo'&&!p.ghost)).length;
+  B.push([.3,DAYS.length?(DAYS.length-noFix)/DAYS.length:0]); if(noFix) gap.push(noFix+(noFix>1?' dias':' dia')+' sem fixo');
+  const L=pendItems(); const openBuy=new Set(L.filter(x=>x.tipo==='comprar'&&x.st==='open'&&x.pri!=='opc').map(x=>x.act&&x.act.id));
+  let need=0, open=0; pendList().forEach(x=>{ if(!x.pls.some(([,p])=>p.role==='fixo')) return; const a=x.a;
+    const u=(a.buy==='todo'||a.buy==='done'?1:0)+(a.sched==='date'||a.sched==='time'?1:0); if(!u) return; need+=u;
+    if(openBuy.has(a.id)) open+=(x.needBuy?1:0)+(x.needSched?1:0); });
+  B.push([.3,need?(need-open)/need:1]); if(open) gap.push(open+(open>1?' compras abertas':' compra aberta'));
+  const P=L.filter(x=>['conflito','cadastro','confirmar','decidir'].includes(x.tipo)); const po=P.filter(x=>x.st==='open').length;
+  B.push([.2,P.length?1-po/P.length:1]); if(po) gap.push(po+(po>1?' pendências':' pendência'));
+  let pct=Math.round(B.reduce((s,[w,v])=>s+w*v,0)*100); if(pct>=100&&(noFix||open||po)) pct=99;
+  return {pct:Math.max(0,Math.min(100,pct)),gap}; }
+function tripProgress(){ const st=tripStatus(trip()); if(!DAYS.length||!['plan','conf','trip'].includes(st)) return null;
+  const now=Date.now(), dd=x=>Math.ceil((x-now)/864e5);
+  if(st==='plan'){ const r=planScore(); return {st,pct:r.pct,txt:r.pct+'%',full:r.pct+'%'+(r.gap.length?' · '+r.gap.join(' · '):' · tudo pronto')}; }
+  const a=tripEdge('s'); if(a==null) return null;
+  if(st==='conf'){ const h=(a-now)/36e5; const pct=Math.max(0,Math.min(100,Math.round((720-h)/720*100))); const n=dd(a);
+    const t=h<=0?'Começou':n>1?`Faltam ${n} dias`:h>=1?`Faltam ${Math.ceil(h)} h`:'Começa agora'; return {st,pct,txt:t+(pct>0?' · '+pct+'%':''),full:t+' · '+pct+'%'}; }
+  const b=tripEdge('e'); if(b==null||b<=a) return null; const pct=Math.max(0,Math.min(100,Math.round((now-a)/(b-a)*100)));
+  const td=todayISO(); const i=DAYS.findIndex(d=>d.iso===td); const t=now<a?`Embarque em ${Math.max(1,dd(a))} dias`:i>=0?`Dia ${i+1} de ${DAYS.length}`:'Fim da viagem';
+  return {st,pct,txt:t+' · '+pct+'%',full:t+' · '+pct+'%'}; }
+function progBar(pr,cls){ return pr?`<div class="${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.pct}" aria-label="${esc(pr.full)}"><i style="width:${pr.pct}%"></i></div>`:''; }
+let PROG_LAST='';
+setInterval(()=>{ try{ if(UI.phase!=='app'||UI.tab!=='dias'||document.hidden) return; const pr=tripProgress(); const k=pr?pr.txt+pr.pct:''; if(k!==PROG_LAST) render(); }catch(e){} },6e4*5);
 function cdtText(){ if(!DAYS.length) return ''; const t=todayISO(), a=DAYS[0].iso, b=DAYS[DAYS.length-1].iso, st=tripStatus(trip());
   const days=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
   if(st==='trip') return t<a?`Embarque em <b>${days(t,a)}</b> dias`: t<=b?`Dia <b>${days(a,t)+1}</b> de ${DAYS.length}`:isOwner()?`<button class="tstart" data-act="tstset" data-v="done">${icn('st_done')} Viagem terminou: concluir</button>`:'';
@@ -1462,10 +1510,10 @@ function headerHTML(){
   const ur=canEdit()?`${HIST.u.length?ub('undo',IC.undo,'Desfazer: '+HIST.u[HIST.u.length-1].l):''}${HIST.r.length?ub('redo',IC.redo,'Refazer'):''}`:'';
   const syncEl=`<span class="sync ${s[1]}" data-act="gobackup" role="button" title="Backup e cópias">${svgI(SVG_CLOUD,14)}${s[0]}</span>`;
   if(UI.tab!=='dias') return `<header class="top t2 mini"><div class="mrow"><button class="mav" data-act="trips" aria-label="Trocar de viagem">${avImg(T)}<i class="sdot ${s[1]}" title="${s[0]}"></i></button><button class="mtt" data-act="trips"><b>${esc(T.title)}</b><small>${TST[tripStatus(T)][0]} · ${esc(rangeTxt(T))}</small></button><div class="tr">${ur}${tb}</div></div></header>`;
-  const c=cdtText();
+  const c=cdtText(); const pr=tripProgress(); PROG_LAST=pr?pr.txt+pr.pct:'';
   return `<header class="top t2"><div class="hph">${T.photo?pimg(T.photo,photoXY(T),T.photoZoom):''}<div class="tl">${syncEl}</div><div class="tr">${ur}${tb}</div></div>
-  <div class="tcard"><div class="tcr"><div class="grow" data-act="goresumo" role="button" title="Abrir o resumo da viagem"><h1>${esc(T.title)}</h1><div class="sub">${esc([T.sub,/\d/.test(T.sub||'')?'':rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</div></div><button class="tsw2" data-act="trips" aria-label="Trocar de viagem">${svgI(SVG_SWAP)}</button></div>
-  <div class="tch">${statusChip()}${moneyChip()}</div>${c?`<div class="cdt">${c}</div>`:''}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
+  <div class="tcard${pr?' hbar':''}"${pr?` style="--sc:${TST[pr.st][2]}"`:''}><div class="tcr"><div class="grow" data-act="goresumo" role="button" title="Abrir o resumo da viagem"><h1>${esc(T.title)}</h1><div class="sub">${esc([T.sub,/\d/.test(T.sub||'')?'':rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</div></div><button class="tsw2" data-act="trips" aria-label="Trocar de viagem">${svgI(SVG_SWAP)}</button></div>
+  <div class="tch">${statusChip()}${moneyChip()}${pr?`<span class="tprg">${esc(pr.txt).replace(/(\d+%)$/,'<b>$1</b>')}</span>`:''}</div>${c&&(!pr||/^<button/.test(c))?`<div class="cdt">${c}</div>`:''}${progBar(pr,'tbar')}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
 }
 function totalPend(){
   return pendItems().filter(x=>x.st==='open'&&pendUrg(x)===0).length;
@@ -2904,7 +2952,7 @@ function tripStatusAuto(){ if(!isOwner()) return; const t=trip(); const st=tripS
   if(!TST[t.status]) commit({'meta.trip.status':st},false,true);
 }
 function statusSheet(){ const cur=tripStatus(trip());
-  openSheet(`<h3>Status da viagem</h3>${TST_ORDER.map(k=>{ const x=TST[k]; return `<button class="strow ${k===cur?'on':''}" data-act="tstset" data-v="${k}" style="--sc:${x[2]}"><span class="sti">${icn(x[1])}</span><span class="grow"><b>${x[0]}</b><small>${x[3]}</small></span></button>`; }).join('')}
+  const pr=tripProgress(); openSheet(`<h3>Status da viagem</h3>${TST_ORDER.map(k=>{ const x=TST[k]; const P=pr&&k===cur?pr:null; return `<button class="strow ${k===cur?'on':''}" data-act="tstset" data-v="${k}" style="--sc:${x[2]}"><span class="sti">${icn(x[1])}</span><span class="grow"><b>${x[0]}</b><small>${x[3]}</small>${P?`<span class="sprg">${progBar(P,'sbar')}<em>${esc(P.full)}</em></span>`:''}</span></button>`; }).join('')}
   <div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 function statusChip(){ const k=tripStatus(trip()), x=TST[k]; return `<button class="tstc" data-act="${isOwner()?'tstatus':''}" style="--sc:${x[2]}" aria-label="Status: ${x[0]}">${icn(x[1])}<span>${x[0]}</span>${isOwner()?'<i>▾</i>':''}</button>`; }
 const LS_TRIPS='voyager_trips';
