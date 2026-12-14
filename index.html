@@ -513,6 +513,7 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .mcard.ok .mci{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .mbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.mbar i{display:block;height:100%;background:var(--okfill);border-radius:4px}
 .mcard .btns{margin:0}
+.mci.mph{object-fit:cover;border-radius:19px;padding:0;background:var(--soft)}
 /* Tema claro (v60): legibilidade. Textos coloridos com 4.5:1; botões e selos com o texto calculado. */
 :root[data-theme="light"]{--must:#9A3412;--okfill:#17663A;--roleSug:#7C2D12}
 :root[data-theme="light"] nav.nav .bdg{color:var(--ongold)}
@@ -3130,7 +3131,15 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v63';
+const APP_VER='v64';
+/* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
+function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
+function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
+async function leitFill(){ const L=leitMissing(); if(!L.length) return; closeSheet(); let ok=0, bad=0;
+  try{ await aiInit(); }catch(e){ toast('IA indisponível agora'); return; }
+  for(const [a,x] of L){ toast(`Lendo ${ok+bad+1} de ${L.length}…`);
+    try{ const doc=jsonFrom(await AIX.read([{text:aiReadPrompt(a.cat,JSON.stringify({name:a.name,cat:a.cat}))},await storedPart(x)])); await leitSave(a.id,x.id,doc); ok++; }catch(e){ console.warn('leitura',e); bad++; } }
+  toast(bad?`${ok} lidos, ${bad} falharam`:`${ok} transcrições guardadas`); render(); }
 /* Detector de arquivos no aparelho (v63): conta o que já está no Cache Storage sem baixar nada. */
 let OFF_SCAN=0;
 async function offlineScan(){ if(!('caches' in window)) return; const now=Date.now(); if(now-OFF_SCAN<15000) return; OFF_SCAN=now;
@@ -3161,11 +3170,11 @@ function maisView(){
   if(tab==='dados'){
     setTimeout(offlineScan,0);
     const o=UI.offline, tot=o?o.total:tripFileURLs().length, ok=o?o.ok:null, falta=ok==null?null:tot-ok, pct=tot&&ok!=null?Math.round(ok/tot*100):0;
-    const tt=!tot?'Nenhum arquivo nesta viagem':ok==null?'Conferindo o aparelho…':falta?'Faltam arquivos para ficar sem sinal':'Pronto para ficar sem sinal';
+    const tt=!tot?'Nenhum arquivo nesta viagem':ok==null?'Conferindo o aparelho…':falta?`${falta===1?'1 arquivo ainda não abre':falta+' arquivos ainda não abrem'} sem internet`:'Todos os arquivos abrem sem internet';
     h+=`<div class="mcard ${falta?'':'ok'}"><div class="mch"><span class="mci">${icn('wifioff')}</span><div class="grow"><b>${tt}</b><small>${tot?`${ok==null?'…':ok} de ${tot} arquivos neste aparelho`:'Ingressos, vouchers e bilhetes anexados aos cards'}</small></div></div>${tot?`<div class="mbar"><i style="width:${pct}%"></i></div>`:''}<div class="btns">${tot?`<button class="btn ${falta?'pri':''}" data-act="offsave">${falta?`Guardar ${falta===1?'o que falta':`os ${falta} que faltam`}`:'Atualizar os arquivos'}</button>`:''}</div>${o&&o.fail?`<div class="help">${o.fail} não baixaram na última vez. Confira a internet e tente de novo.</div>`:''}</div>`;
     const b=bakBest();
-    h+=`<div class="mcard"><div class="mch"><span class="mci">${icn('cloud')}</span><div class="grow"><b>Backup</b><small>${CFG.firebase?'Nuvem ao vivo':'Só neste aparelho'}${b&&CFG.firebase?` · cópia neste aparelho: ${esc(bakLabel(b))}`:''}</small></div></div><div class="btns"><button class="btn" data-act="export">Exportar (JSON)</button><label class="btn">Importar<input type="file" accept="application/json" id="importfile" style="display:none"></label><button class="btn" data-act="leitexp">Transcrições (JSON)</button>${b&&CFG.firebase?'<button class="btn" data-act="bakrestore">Restaurar a cópia</button>':''}</div></div>`;
-    h+=`<div class="mcard"><div class="mch"><span class="mci">${icn('user')}</span><div class="grow"><b>Conta</b><small>${UI.user?`Conectado como ${esc(UI.user.email||'')}. Alterações aparecem na hora para quem estiver logado.`:(CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho.')}</small></div></div>${UI.user?'<div class="btns"><button class="btn" data-act="signout">Sair</button></div>':''}</div>`;
+    h+=`<div class="mcard"><div class="mch"><span class="mci">${icn('cloud')}</span><div class="grow"><b>Backup</b><small>${CFG.firebase?'Nuvem ao vivo':'Só neste aparelho'}${b&&CFG.firebase?` · cópia neste aparelho: ${esc(bakLabel(b))}`:''}</small></div></div><div class="btns"><button class="btn" data-act="export">Exportar (JSON)</button><label class="btn">Importar<input type="file" accept="application/json" id="importfile" style="display:none"></label><button class="btn" data-act="leitexp">Transcrições (JSON)</button></div>${b&&CFG.firebase?`<div class="help" style="margin:0">Este celular guarda a última versão boa da viagem (renovada a cada 10 min). Voltar troca a viagem atual por ela, para todos. Use se algo sumiu ou foi apagado sem querer.</div><div class="btns"><button class="btn" data-act="bakrestore">Voltar a viagem para ${esc(bakWhen(b))}</button></div>`:''}${leitMissing().length?`<div class="help" style="margin:0">${leitMissing().length} ${leitMissing().length>1?'arquivos ainda não têm':'arquivo ainda não tem'} transcrição (enviados antes da v49 ou sem leitura da IA).</div><div class="btns"><button class="btn" data-act="leitfill">Ler os que faltam</button></div>`:''}</div>`;
+    h+=`<div class="mcard"><div class="mch">${UI.user&&UI.user.photoURL?`<img class="mci mph" src="${esc(UI.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="mci">${icn('user')}</span>`}<div class="grow"><b>Conta</b><small>${UI.user?`Conectado como ${esc(UI.user.email||'')}. Alterações aparecem na hora para quem estiver logado.`:(CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho.')}</small></div></div>${UI.user?'<div class="btns"><button class="btn" data-act="signout">Sair</button></div>':''}</div>`;
     h+=`<div class="help" style="text-align:center;margin-top:4px">Voyager ${APP_VER}</div>`;
   }
   return h;
@@ -3677,6 +3686,8 @@ document.addEventListener('click',e=>{
     case 'leit': leitSheet(id,v); break;
     case 'leitread': UI.aiPre=v; UI.aiReread=!!t.dataset.re; aiSheet(id); break;
     case 'leitexp': leitExport(); break;
+    case 'leitfill': { const n=leitMissing().length; openSheet(`<h3>Ler os que faltam</h3><p>${n} ${n>1?'arquivos':'arquivo'} sem transcrição. A IA lê cada um e guarda o texto. <b>Os cards não mudam.</b></p><div class="help">Usa a IA uma vez por arquivo; pode levar alguns minutos. Deixe o app aberto.</div><div class="btns"><button class="btn pri" data-act="leitfillgo">Ler ${n} ${n>1?'arquivos':'arquivo'}</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); break; }
+    case 'leitfillgo': leitFill(); break;
     case 'fren': { const k=t.dataset.k, x=fileRec(k,id,v); if(!x) break; const cur=friendlyBody(x,k,id);
       const nv=prompt('Nome do arquivo, sem a sigla '+tripCode()+' e sem extensão. Deixe vazio para voltar ao nome automático:',cur); if(nv===null) break;
       const nt=fnSafe(nv).slice(0,110); commit({[filePath(k,id,v)+'.rotulo']: nt&&nt!==cur?nt:DEL}); toast(nt?'Nome alterado':'Nome automático'); break; }
