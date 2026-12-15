@@ -501,6 +501,13 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 /* Sugestão e opção: mesmo alinhamento, card esmaecido em relação à cor do tipo. */
 .tli.tsug .card{filter:saturate(.45);opacity:.9}
 .tli.tsug.open .card{filter:none;opacity:1}
+/* Miniaturas fiéis (v74) */
+.mini{position:relative;height:262px;border-radius:16px;overflow:hidden;background:var(--snow);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.mini-in{width:390px;transform:scale(var(--ms,.44));transform-origin:0 0;pointer-events:none;user-select:none}
+.mini-in .dwrap,.mini-in .days{position:static}
+.mini-in main{padding-bottom:0}
+.mini-l{position:absolute;left:8px;bottom:8px;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--snow) 82%,transparent);color:var(--muted);backdrop-filter:blur(4px)}
+.mini-in .mhd{padding:16px 16px 6px}.mini-in .mhd small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gold)}.mini-in .mhd b{font-size:24px;font-weight:800}
 /* Seletor de identidade (v73, mockup Seletor refinado B) */
 .idh b{display:block;font-size:19px;font-weight:800}.idh small{font-size:12px;color:var(--muted)}
 .pvw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;color:var(--ink)}
@@ -1259,14 +1266,14 @@ const PALETTES={"vitral":{"n":"Vitral","f":"Vivas","c":{"voo":"#38BDF8","carro":
 const PALFAM=['Vivas','Suaves','Terrosas','Profundas'];
 /* Vibe de cidade de cada paleta: exemplo do seletor (lugares reais) e tema sugerido. */
 const PALCITY={
- vitral:{city:'Cidade do México',th:'tangerina',voo:'GRU → MEX',hotel:'Gran Hotel Ciudad de México',atr:'Museo Frida Kahlo',rest:'Pujol'},
- tropical:{city:'Rio de Janeiro',th:'ceu',voo:'GRU → GIG',hotel:'Copacabana Palace',atr:'Cristo Redentor',rest:'Mocellin Steak'},
- aquarela:{city:'Kyoto',th:'rosa',voo:'GRU → KIX',hotel:'The Ritz-Carlton Kyoto',atr:'Fushimi Inari Taisha',rest:'Kikunoi'},
- fiorde:{city:'Oslo e fiordes',th:'prata',voo:'GRU → OSL',hotel:'The Thief',atr:'Geirangerfjord',rest:'Maaemo'},
- terra:{city:'Marrakech',th:'bronze',voo:'GRU → RAK',hotel:'La Mamounia',atr:'Jardin Majorelle',rest:'Nomad'},
- cerrado:{city:'Brasília',th:'musgo',voo:'GRU → BSB',hotel:'Brasília Palace',atr:'Catedral de Brasília',rest:'Mangai'},
- joias:{city:'Istambul',th:'violeta',voo:'GRU → IST',hotel:'Çırağan Palace',atr:'Hagia Sophia',rest:'Mikla'},
- neon:{city:'Tóquio',th:'indigo',voo:'GRU → HND',hotel:'Park Hyatt Tokyo',atr:'Shibuya Crossing',rest:'Ichiran Shibuya'}};
+ vitral:{city:'Cidade do México',th:'tangerina',voo:'GRU → MEX',hotel:'Gran Hotel Ciudad de México',atr:'Museo Frida Kahlo',rest:'Pujol',lan:'Churrería El Moro',comp:'Mercado La Ciudadela',to:'MEX',date:'Sábado, 12 de abr'},
+ tropical:{city:'Rio de Janeiro',th:'ceu',voo:'GRU → GIG',hotel:'Copacabana Palace',atr:'Cristo Redentor',rest:'Mocellin Steak',lan:'Biscoito Globo e mate',comp:'Havaianas · Ipanema',to:'GIG',date:'Sábado, 12 de abr'},
+ aquarela:{city:'Kyoto',th:'rosa',voo:'GRU → KIX',hotel:'The Ritz-Carlton Kyoto',atr:'Fushimi Inari Taisha',rest:'Kikunoi',lan:'Matcha no Nishiki Market',comp:'Leques em Gion',to:'KIX',date:'Sábado, 4 de abr'},
+ fiorde:{city:'Oslo e fiordes',th:'prata',voo:'GRU → OSL',hotel:'The Thief',atr:'Geirangerfjord',rest:'Maaemo',lan:'Waffles no Mathallen',comp:'Suéter Dale of Norway',to:'OSL',date:'Sábado, 13 de jun'},
+ terra:{city:'Marrakech',th:'bronze',voo:'GRU → RAK',hotel:'La Mamounia',atr:'Jardin Majorelle',rest:'Nomad',lan:'Chá de menta na Jemaa el-Fna',comp:'Tapete no souk',to:'RAK',date:'Sábado, 10 de out'},
+ cerrado:{city:'Brasília',th:'musgo',voo:'GRU → BSB',hotel:'Brasília Palace',atr:'Catedral de Brasília',rest:'Mangai',lan:'Pastel na Feira da Torre',comp:'Artesanato da Feira da Torre',to:'BSB',date:'Sábado, 9 de mai'},
+ joias:{city:'Istambul',th:'violeta',voo:'GRU → IST',hotel:'Çırağan Palace',atr:'Hagia Sophia',rest:'Mikla',lan:'Simit e çay',comp:'Lâmpadas no Grand Bazaar',to:'IST',date:'Sábado, 19 de set'},
+ neon:{city:'Tóquio',th:'indigo',voo:'GRU → HND',hotel:'Park Hyatt Tokyo',atr:'Shibuya Crossing',rest:'Ichiran Shibuya',lan:'Onigiri no konbini',comp:'Don Quijote Shibuya',to:'HND',date:'Sábado, 21 de nov'}};
 const palOf=id=>PALETTES[id]?id:'vitral';
 let PAL_ON='vitral';
 function applyPalette(id){ id=palOf(id); if(PAL_ON===id) return; PAL_ON=id; Object.assign(TYPE_COLOR,PALETTES[id].c); const st=document.getElementById('typecolors'); if(st) st.textContent=typeColorCSS(); }
@@ -1386,18 +1393,37 @@ function applyTheme(){
   lsSet(LS_THEME+'last',th);
   return th;
 }
+/* v74: miniaturas fiéis do app no seletor. Renderiza os componentes REAIS (tlLi/cardHTML e despesasHTML)
+   com dados de exemplo da cidade da paleta, trocando S por um instante (síncrono) e voltando. Escala 390 px → largura da miniatura. */
+function miniData(city){ const D=(DAYS[Math.min(2,DAYS.length-1)]||DAYS[0]).iso;
+  const A={
+   mv:{id:'mv',cat:'voo',name:'Voo '+city.to+' → GRU',active:true,buy:'done',req:'must',paid:'R$ 2.480,00',f:{airline:'LATAM',from:city.to,to:'GRU',dep:'21:40',arr:'06:15',dur:'voo noturno'}},
+   mh:{id:'mh',cat:'hotel',name:city.hotel,active:true,buy:'done',req:'must',paid:'R$ 3.900,00',f:{checkin:'a partir das 15h',checkout:'até 12h'}},
+   ma:{id:'ma',cat:'atracao',name:city.atr,active:true,cover:'a',cost:'paid',buy:'todo',req:'must',dur:'2h a 3h',f:{hours:'Diário, 9h às 18h',price:'Ingresso no local'}},
+   mr:{id:'mr',cat:'refeicao',name:city.rest,active:true,cover:'c',cost:'paid',buy:'na',req:'must',f:{cuisine:'Reserva para o jantar',rating:'4,7'}}};
+  const P={pa:{act:'ma',day:D,order:10,role:'fixo',time:'09:30'},ph:{act:'mh',day:D,order:20,role:'fixo',time:'12:00',ev:'end'},pr:{act:'mr',day:D,order:30,role:'fixo',time:'13:00'},pv:{act:'mv',day:D,order:40,role:'fixo',time:'21:40'}};
+  const E={}; E[dayKey(D)]={x1:{d:city.rest,k:'refeic',v:640,ts:1},x2:{d:city.lan,k:'lanche',v:85,ts:2},x3:{d:city.comp,k:'compras',v:420,ts:3},x4:{d:'Ingresso · '+city.atr,k:'passeio',v:310,ts:4},x5:{d:'Táxi até o hotel',k:'uber',v:95,ts:5}};
+  return {D,A,P,E}; }
+function miniWith(city,fn){ const bak=S, bu={open:UI.open,io:UI.infoOpen,exV:UI.exV,exS:UI.exS,exOpen:UI.exOpen,cat:UI.cat}; const m=miniData(city);
+  try{ S=Object.assign({},bak,{acts:m.A,plan:m.P,meta:Object.assign({},bak.meta,{exp:m.E,checks:{}})}); UI.open=new Set(); UI.infoOpen=Object.assign({},bak.infoOpen,{despesas:true}); UI.exV='cat'; UI.exS='desc'; UI.exOpen={}; UI.cat='all';
+    return fn(m)||''; }
+  catch(e){ return ''; }
+  finally{ S=bak; Object.assign(UI,{open:bu.open,infoOpen:bu.io,exV:bu.exV,exS:bu.exS,exOpen:bu.exOpen,cat:bu.cat}); } }
+const miniClean=h=>String(h).replace(/\sid="[^"]*"/g,'').replace(/\sdata-act="[^"]*"/g,'');
+function miniDias(city){ return miniWith(city,m=>{ const list=placements(m.D);
+  const top=`<div class="dwrap"><div class="dhd"><div class="dht"><div class="dln"><small>HOJE</small><span>· dia 3 de 7</span><div class="dprog"><i style="width:43%"></i></div></div><b>${esc(city.date)}</b><span class="dcity">${esc(city.city)}</span></div><div class="mtog"><button class="on">${icn('list')}Viagem</button><button>${icn('grid')}Plano</button></div></div><div class="days">${['Qui','Sex','Sáb','Dom','Seg'].map((w,i)=>`<button class="dchip ${i===2?'on today':''}"><small>${w}</small><b>${10+i}</b>${i<2?'<i class="dot g"></i>':i>2?'<i class="dot"></i>':''}</button>`).join('')}</div><div class="qtools"><button class="qb">${icn('rain')}Chuva</button><button class="qb">${icn('search')}Buscar</button><button class="qb qf">${icn('filter')}Filtro</button><button class="qb pri">${icn('plus')}Adicionar</button></div></div>`;
+  const ol='<ol class="tl">'+list.map(([pid,p],i)=>tlLi(pid,p,i,list,(CAT[S.acts[p.act].cat]||CAT.outro).color)).join('')+'</ol>';
+  return miniClean(top+'<main>'+ol+'</main>'); }); }
+function miniGastos(city){ return miniWith(city,m=>{ const T=sumV(expItems());
+  return miniClean(`<div class="mhd"><small>INFO</small><b>${esc(city.city)}</b></div><main>`+dayExpHTML(m.D)+acc('despesas','Despesas realizadas · '+fmtBRL(T),despesasHTML())+'</main>'); }); }
+function miniFit(){ requestAnimationFrame(()=>document.querySelectorAll('.mini').forEach(el=>el.style.setProperty('--ms',(el.clientWidth/390).toFixed(4)))); }
 function themeSheet(prevPal){ const T=trip(); const cur=themeOf(T.themeId), pid=palOf(prevPal||T.paletteId), P=PALETTES[pid], C=P.c, city=PALCITY[pid];
-  const lt=!!cur[5], tc=h=>lt?darkTo(h):lightTo(h); const V=themeVars(cur); const vs=Object.entries(V).map(([k,v])=>k+':'+v).join(';')+';--ink:'+(lt?'#1C1A17':'#E8EDF3')+';--muted:'+(lt?'#57514A':'#8B97A6');
-  const card=(t,k,lab,n,done)=>`<div class="pvr"><span class="pvt">${t}<i style="background:${C[k]}"></i></span><div class="pvc" style="--k:${C[k]};--kt:${tc(C[k])}"><div class="pvh">${ico(k==='hotel'?'hotel':k==='voo'?'voo':k)}<span>${lab}</span><b>Fixo</b></div><div class="pvb"><span>${esc(n)}</span><i class="${done?'ok':''}"></i></div></div></div>`;
-  const G=[['Refeição','refeic',35],['Passeio','passeio',24],['Compras','compras',18],['Combustível','comb',13],['Lanche','lanche',10]];
-  let a=0; const donut=G.map(([,k,v])=>{ const s0=a; a+=v; return `${C[k]} ${s0}% ${a}%`; }).join(',');
-  const rot=`<div class="pvp"><div class="pvd"><div><small>HOJE <span>· dia 3 de 7</span></small><b>Sábado, 12</b><em>${esc(city.city)}</em></div><span class="pvm">Viagem</span></div><div class="pva">+ Adicionar</div>${card('08:00','voo','Voo',city.voo,true)}${card('11:00','hotel','Hospedagem',city.hotel,true)}${card('14:00','atracao','Atração',city.atr)}${card('20:00','refeicao','Restaurante',city.rest)}</div>`;
-  const gas=`<div class="pvp"><div class="pvg"><span class="pvdn" style="background:conic-gradient(${donut})"><i></i></span><div><small>GASTOS DO DIA</small><b>R$ 1.240</b><em>${esc(city.city)}</em></div></div><div class="pvbt"><span>Despesa</span><span>Extrato</span></div>${G.map(([n,k,v])=>`<div class="pvl"><i style="background:${C[k]}"></i><span>${n}</span><u><b style="width:${v*2.6}%;background:${C[k]}"></b></u></div>`).join('')}</div>`;
+  const rot=`<div class="mini"><div class="mini-in">${miniDias(city)}</div><span class="mini-l">Roteiro</span></div>`, gas=`<div class="mini"><div class="mini-in">${miniGastos(city)}</div><span class="mini-l">Gastos</span></div>`;
   const sug=city.th&&city.th!==cur[0]?`<button class="pvsug" data-act="thsug" data-v="${city.th}">Combina com o tema ${esc(themeOf(city.th)[1])} · aplicar</button>`:`<span class="pvsug on">Tema e paleta na vibe de ${esc(city.city)}</span>`;
   const lens=THEMES.map(t=>`<button class="lens ${t[0]===cur[0]?'on':''}" data-act="themeset" data-v="${t[0]}" style="--tb:${t[3]};--ta:${t[2]}" aria-label="${esc(t[1])}"><i></i></button>`).join('');
   const pill=k=>{ const x=PALETTES[k]; return `<button class="palp ${k===pid?'on':''}" data-act="palset" data-v="${k}"><span>${['atracao','refeicao','hotel','voo','carro','trem'].map(c=>`<i style="background:${x.c[c]}"></i>`).join('')}</span><b>${esc(x.n)}</b></button>`; };
   const fams=PALFAM.map(f=>`<div class="palr"><small>${f}</small>${Object.keys(PALETTES).filter(k=>PALETTES[k].f===f).map(pill).join('')}</div>`).join('');
-  openSheet(`<div class="idh"><b>Identidade visual</b><small>Vale só para esta viagem e fica salva.</small></div><div class="pvw" style="${vs}">${rot}${gas}</div>${sug}<div class="idl"><span>TEMA DO APP</span><b>${esc(cur[1])}</b></div><div class="lensg">${lens}</div><div class="idl"><span>PALETA DAS ATIVIDADES</span><b>${esc(P.n)}</b></div><div class="palg">${fams}</div>`); }
+  openSheet(`<div class="idh"><b>Identidade visual</b><small>Vale só para esta viagem e fica salva.</small></div><div class="pvw">${rot}${gas}</div>${sug}<div class="idl"><span>TEMA DO APP</span><b>${esc(cur[1])}</b></div><div class="lensg">${lens}</div><div class="idl"><span>PALETA DAS ATIVIDADES</span><b>${esc(P.n)}</b></div><div class="palg">${fams}</div>`); miniFit(); }
 function setTheme(th){
   const k=themeKey(); lsSet(LS_THEME+k,th); lsSet(LS_THEME+'last',th);
   if(CLOUD.ready || !CFG.firebase) commit({['meta.prefs.'+k+'.theme']:th});
@@ -3402,7 +3428,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v73';
+const APP_VER='v74';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
