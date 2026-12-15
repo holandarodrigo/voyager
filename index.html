@@ -2632,7 +2632,8 @@ function rainPanel(iso){
   return h+'</section>';
 }
 const EVT_DUR=new Set(['brilho_natal','desfile','nativitaten','acendimento','parada_natal','caminho_luzes']);
-function durHTML(a){
+function durHTML(a,p){
+  if(p&&p.dur>0&&!['hotel',...TRANSP].includes(a.cat)) return `<div class="dur"><span aria-hidden="true">⏱</span><span class="dl">Neste dia</span><b>${durTxt(+p.dur)}</b>${a.dur&&!['refeicao'].includes(a.cat)?`<i>padrão ${esc(a.dur)}</i>`:''}</div>`;
   if(!a.dur||['refeicao','hotel',...TRANSP].includes(a.cat)) return '';
   return `<div class="dur"><span aria-hidden="true">⏱</span><span class="dl">${EVT_DUR.has(a.id)?'Duração':'Visita'}</span><b>${esc(a.dur)}</b>${a.durEst?'<i>estimativa</i>':''}</div>`;
 }
@@ -2709,7 +2710,7 @@ function cpSheet(aid,cid){
    Um dia por tela, escala de horas proporcional. A escala vai de 8h a 22h e se adapta (amplia) se houver atividade antes ou depois.
    Barra grossa: duração das fixas; sem duração = ponto "sem duração". Lacunas ≥ 45 min entre fixas, com Encaixar. */
 function planDur(a,p){ if(EVL[a.cat]) return 0; if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)){ const f=a.f||{}; const d=hm(f.dep||p.time||''), o=arrOf(f); const r=o&&hm(o.t); if(d!=null&&r!=null) return (r-d+1440)%1440; return 0; }
-  return durMin(a.dur||(a.f||{}).dur||'')||0; }
+  return dayDurMin(a,p)||durMin((a.f||{}).dur||'')||0; }
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
 const fmtD=x=>x>=60?`${Math.floor(x/60)}h${x%60?String(x%60).padStart(2,'0'):''}`:`${x} min`;
 function planItems(iso){ const L=placements(iso); return L.filter(([,p])=>!optKid(p,L)&&p.ev!=='mid').map(([pid,p])=>{ const a=S.acts[p.act]; const st=hm(p.time||''); return {pid,p,a,st,dur:planDur(a,p),sug:tlOff(p),n:kidsIn(pid,L).length}; }); }
@@ -2730,17 +2731,17 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
     const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs" aria-label="Puxe para mudar a duração"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
-  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Segure o cartão e arraste para mudar o horário. Puxe a alça de baixo para mudar a duração.</div>`;
+  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Segure o cartão e arraste para mudar o horário. Puxe a alça para mudar a duração só neste dia.</div>`;
   return h; }
 function pcInner(x){ const end=x.st!=null&&x.dur?'–'+fmtM(x.st+x.dur):''; const t=x.st!=null?`${fmtM(x.st)}${end}`:'';
-  return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button><button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`; }
+  return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${x.p.dur>0?' · ajustada':''}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button><button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`; }
 function poptDlg(pid){ const p=S.plan[pid]; if(!p) return; const L=placements(p.day); const K=kidsIn(pid,L); const a=S.acts[p.act];
   const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[actDur(b)?'visita '+actDur(b):'',b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
     return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">Trocar</button></div>`; }).join('');
   openSheet(`<h3>Opções de ${esc(a.name)}</h3>${K.length?`<div class="obr">${cards}</div><div class="help">Trocar: a opção vira a principal${p.time?' às '+p.time:''}.</div>`:'<div class="help">Nenhuma opção ainda.</div>'}<div class="btns"><button class="btn" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button></div>`,true); }
 /* ===== Arrastar e duração no planejamento (v70) =====
-   Segurar 0,35 s e arrastar: muda o horário (passo de 5 min). Alça embaixo: muda a duração (mín. 15 min).
-   Transportes, hotel e carro não arrastam (o horário vem da passagem ou da reserva). Duração vale para a atividade em todos os dias. */
+   Segurar 0,35 s e arrastar: muda o horário (passo de 5 min). Alça embaixo: muda a duração só deste card neste dia (p.dur, v71); a padrão da atividade não muda.
+   Transportes, hotel e carro não arrastam (o horário vem da passagem ou da reserva). */
 const pDrag=a=>!TRANSP.includes(a.cat)&&!EVL[a.cat];
 const PSNAP=5;
 let PD=null, PDskip=0;
@@ -2761,7 +2762,7 @@ function pdClash(pid,st,du){ return planItems(S.plan[pid].day).some(x=>x.pid!==p
 function pdEnd(){ const o=PD; if(!o) return; clearTimeout(o.tm); PD=null; if(!o.on) return; PDskip=Date.now();
   const p=S.plan[o.pid], a=S.acts[p.act]; const upd={}, undo={}; let msg='';
   if(o.mode==='move'&&o.nst!=null&&o.nst!==o.st){ const t=fmtM(o.nst); upd['plan.'+o.pid+'.time']=t; upd['plan.'+o.pid+'.order']=computeOrder(p.day,{...p,time:t},o.pid); undo['plan.'+o.pid+'.time']=p.time||''; undo['plan.'+o.pid+'.order']=p.order||0; msg=`${a.name}: ${t}`; }
-  if(o.mode==='dur'&&o.ndur!=null&&o.ndur!==+o.el.dataset.dur){ const d=fmtD(o.ndur); upd['acts.'+a.id+'.dur']=d; undo['acts.'+a.id+'.dur']=a.dur||DEL; msg=`${a.name}: ${d}`+(actPlacements(a.id).length>1?' (em todos os dias)':''); }
+  if(o.mode==='dur'&&o.ndur!=null&&o.ndur!==+o.el.dataset.dur){ upd['plan.'+o.pid+'.dur']=o.ndur===defDurMin(a)?DEL:o.ndur; undo['plan.'+o.pid+'.dur']=p.dur||DEL; msg=`${a.name}: ${fmtD(o.ndur)} neste dia`; }
   if(!msg){ render(); return; }
   commit(upd); render(); toastUndo(msg,()=>{ commit(undo); render(); }); }
 function toastUndo(m,fn){ toast(m); const t=$('.toast'); const b=document.createElement('button'); b.className='tundo'; b.textContent='Desfazer'; b.onclick=()=>{ t.style.display='none'; fn(); }; t.appendChild(b); clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',5000); }
@@ -2797,7 +2798,7 @@ function cardHTML(pid,p,i,list){
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${ico(a.cat)}<span>${ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${p.role}">${ROLE[p.role]||''}</span>`}${p.time||evT?`<span class="time">${esc(p.time||evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main"><h3 class="cname">${esc(a.name)}</h3>${durHTML(a)}${subHTML(a,p)}${a.cat==='hotel'?roomInline(a):''}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main"><h3 class="cname">${esc(a.name)}</h3>${durHTML(a,p)}${subHTML(a,p)}${a.cat==='hotel'?roomInline(a):''}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
   <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
@@ -3319,7 +3320,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v70';
+const APP_VER='v71';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -3637,6 +3638,10 @@ function searchSheet(q){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=q||'';
 const SELO={fixo:'FIXA',sug:'SUGESTÃO',opc:'OPÇÃO'};
 const ASORT=[['durd','Duração ↓'],['dura','Duração ↑'],['next','Próxima data'],['days','Mais dias'],['az','Nome A–Z']];
 const actDur=a=>TRANSP.includes(a.cat)||a.cat==='hotel'?'':(a.dur||'');
+/* v71: duração padrão (a.dur, da atividade, persistente) × duração no dia (p.dur, minutos, só naquele card).
+   Faixa "1h a 1h30" conta pelo maior valor no planejamento. Sem p.dur, o dia segue a padrão (inclusive se ela mudar depois). */
+function defDurMin(a){ const raw=String(actDur(a)).trim(); if(!raw) return 0; const pts=raw.split(/\s+(?:a|até|-|–)\s+/).map(x=>durMin1(x)).filter(x=>x!=null); return pts.length?Math.max(...pts):(durMin(raw)||0); }
+const dayDurMin=(a,p)=>p&&p.dur>0?+p.dur:defDurMin(a);
 const actDurMin=a=>durMin(actDur(a))||0;
 function plOf(id){ return actPlacements(id).filter(([,p])=>DAYS.some(d=>d.iso===p.day)).sort(([,x],[,y])=>x.day.localeCompare(y.day)||String(x.time||'').localeCompare(String(y.time||''))); }
 function plShown(a){ const L=plOf(a.id); return EVL[a.cat]?L.filter(([pid,p])=>evOf(a,pid,p)!=='mid'):L; }
@@ -3789,7 +3794,7 @@ const durTxt=m=>m<60?m+'min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,
 function durMin1(t){ const m=String(t||'').trim().match(/^(\d{1,2})\s*h\s*(\d{1,2})?\s*(?:min)?$|^(\d{1,3})\s*min$/i); if(!m) return null; return m[3]?+m[3]:(+m[1])*60+(+(m[2]||0)); }
 function durRangeHTML(v){ const raw=String(v||'').trim(); const pts=raw.split(/\s+(?:a|até|-|–)\s+/); let a=durMin1(pts[0]), b=pts[1]?durMin1(pts[1]):null; const ok=raw===''||(a!=null&&(pts.length===1||b!=null));
   const opt=(sel)=>`<option value="">—</option>`+DURS.map(m=>`<option value="${m}" ${sel===m?'selected':''}>${durTxt(m)}</option>`).join('');
-  return `<div class="field" data-cats="atracao,outro"><label>Tempo de visita sugerido (opcional)</label><div class="trow"><select name="dur_a">${opt(a)}</select><span>a</span><select name="dur_b">${opt(b)}</select></div><div class="help">${ok?'Aparece logo abaixo do nome, no card fechado. O segundo campo é opcional.':'Antes estava escrito: '+esc(raw)+'. Escolha a faixa acima para trocar.'}</div><input type="hidden" name="dur_old" value="${esc(ok?'':raw)}"></div>`; }
+  return `<div class="field" data-cats="atracao,outro"><label>Duração padrão da atividade (opcional)</label><div class="trow"><select name="dur_a">${opt(a)}</select><span>a</span><select name="dur_b">${opt(b)}</select></div><div class="help">${ok?'Fica salva na atividade e vale para todos os dias. O segundo campo é opcional (faixa).':'Antes estava escrito: '+esc(raw)+'. Escolha a faixa acima para trocar.'}</div><input type="hidden" name="dur_old" value="${esc(ok?'':raw)}"></div>`; }
 /* Funcionamento no padrão do Google Maps: cada dia aberto com seu horário. a.openH = {"1":"09:00–17:00", ...} */
 function openHText(a){ const H=a&&a.openH; if(!H||!Object.keys(H).length) return ''; const ord=[1,2,3,4,5,6,0]; const val=i=>H[i]!=null?(H[i]||'aberto'):'fechado';
   const out=[]; let st=null, pv=null, last=null; ord.forEach(i=>{ const v=val(i); if(v===pv){ last=i; return; } if(st!=null) out.push([st,last,pv]); st=i; last=i; pv=v; }); out.push([st,last,pv]);
@@ -3831,6 +3836,7 @@ function editSheet(pid,newDay){ if(!canEdit()){ toast('Somente leitura nesta via
    <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
    ${durRangeHTML(a.dur)}
+   ${(()=>{ const dd=dayDurMin(a,p), def=defDurMin(a); const L=[...new Set([...DURS,dd].filter(Boolean))].sort((x,y)=>x-y); return `<div class="field" data-cats="atracao,refeicao,outro"><label>Duração neste dia</label><select name="pdur"><option value="">—</option>${L.map(m=>`<option value="${m}" ${dd===m?'selected':''}>${durTxt(m)}</option>`).join('')}</select><input type="hidden" name="pdur0" value="${def}"><div class="help">Começa com a duração padrão. Mudar aqui vale só para este card neste dia, sem alterar a padrão. Também muda ao puxar a alça no Planejamento.</div></div>`; })()}
    <div class="field" data-cats="atracao,refeicao,outro,hotel"><label>Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`,true)}
   ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
@@ -3892,6 +3898,7 @@ function saveEdit(){
   { const af=g('ageFree').trim(), ah=g('ageHalf').trim(); act.age=(af===''&&ah==='')?null:{free:af===''?null:+af,half:ah===''?null:+ah}; }
   const upd={};
   const pl={day,time:g('time'),slot:g('time')?'':((S.plan[pid]||{}).slot||''),role:g('role'),tag:g('tag').trim()};
+  { const pd=+g('pdur')||0, d0=+g('pdur0')||0, dn=defDurMin(act); pl.dur=(!pd||pd===d0||pd===dn)?undefined:pd; }
   if(isNew){
     act.id='x'+uid(); upd['acts.'+act.id]=act;
     const np=Object.assign({act:act.id,done:false,order:0},pl); np.order=computeOrder(day,np);
