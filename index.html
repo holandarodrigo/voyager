@@ -501,6 +501,35 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 /* Sugestão e opção: mesmo alinhamento, card esmaecido em relação à cor do tipo. */
 .tli.tsug .card{filter:saturate(.45);opacity:.9}
 .tli.tsug.open .card{filter:none;opacity:1}
+/* Seletor de identidade (v73, mockup Seletor refinado B) */
+.idh b{display:block;font-size:19px;font-weight:800}.idh small{font-size:12px;color:var(--muted)}
+.pvw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;color:var(--ink)}
+.pvp{border-radius:14px;background:var(--snow);border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden}
+.pvd{display:flex;align-items:flex-start;gap:4px}.pvd>div{flex:1;min-width:0;line-height:1.15}
+.pvd small,.pvg small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.1em;color:var(--gold)}.pvd small span{color:var(--muted);letter-spacing:0;font-weight:600}
+.pvd b,.pvg b{display:block;font-size:12.5px;font-weight:800}.pvd em,.pvg em{display:block;font-style:normal;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvm{font-size:9px;font-weight:800;padding:3px 6px;border-radius:6px;background:#F5F5F2;color:#111}
+[data-theme] .pvw[style*="--ink:#1C1A17"] .pvm{background:#1C1A17;color:#fff}
+.pva{height:20px;border-radius:7px;background:var(--gold);color:var(--ongold);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pvr{display:flex;gap:4px}.pvt{position:relative;width:26px;flex:none;font-size:8.5px;color:var(--muted);text-align:right;padding-top:4px}.pvt i{position:absolute;right:-6px;top:15px;width:6px;height:6px;border-radius:3px}
+.pvc{flex:1;min-width:0;margin-left:6px;border-radius:7px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--k);overflow:hidden}
+.pvh{display:flex;align-items:center;gap:3px;padding:2px 5px;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 30%,transparent),color-mix(in srgb,var(--k) 8%,transparent));font-size:8.5px;font-weight:800;color:var(--kt)}
+.pvh .ico,.pvh svg{width:10px;height:10px}.pvh span{flex:1}.pvh b{font-size:7.5px;padding:0 4px;border-radius:4px;background:#34D399;color:#0D1117}
+.pvb{display:flex;align-items:center;gap:4px;padding:3px 5px 4px}.pvb span{flex:1;min-width:0;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvb i{width:12px;height:12px;border-radius:6px;border:1.5px solid var(--k);flex:none}.pvb i.ok{background:var(--k)}
+.pvg{display:flex;align-items:center;gap:7px}.pvdn{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}.pvdn i{width:22px;height:22px;border-radius:50%;background:var(--snow)}
+.pvbt{display:grid;grid-template-columns:1fr 1fr;gap:4px}.pvbt span{height:20px;border-radius:7px;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ink)}
+.pvl{display:flex;align-items:center;gap:4px;font-size:9.5px}.pvl>i{width:7px;height:7px;border-radius:2px;flex:none}.pvl span{width:58px;flex:none;white-space:nowrap}.pvl u{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden;text-decoration:none}.pvl u b{display:block;height:100%}
+.pvsug{display:block;width:100%;text-align:center;font:inherit;font-size:12px;font-weight:700;color:var(--gold);background:transparent;border:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);border-radius:10px;padding:6px;cursor:pointer}.pvsug.on{border-style:solid;color:var(--muted);cursor:default}
+.idl{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 8px}.idl span{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--muted)}.idl b{font-size:12.5px}
+.lensg{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 0;justify-items:center}
+.lens{width:34px;height:34px;border-radius:50%;background:var(--tb);border:0;box-shadow:inset 0 0 0 1px rgba(127,127,127,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lens i{width:16px;height:16px;border-radius:50%;background:var(--ta);box-shadow:0 0 10px color-mix(in srgb,var(--ta) 45%,transparent)}
+.lens.on{outline:2px solid var(--ink);outline-offset:2px}
+.palg{display:flex;flex-direction:column;gap:6px}.palr{display:grid;grid-template-columns:66px 1fr 1fr;gap:6px;align-items:center}.palr small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.palp{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:12px;background:var(--soft);border:0;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.palp span{display:flex;padding-left:4px;flex:none}.palp span i{width:12px;height:12px;border-radius:50%;margin-left:-4px;box-shadow:0 0 0 2px var(--soft)}
+.palp b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.palp.on{box-shadow:inset 0 0 0 1.5px var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--soft))}
 /* Topo compacto (v72, mockup Topo 1) */
 .dhd{align-items:center;padding:10px 12px 4px}
 .dht{flex:1;min-width:0}
@@ -1221,12 +1250,26 @@ const TRANSP=['voo','carro','app','onibus','trem','maritimo','metro']; const ROU
 /* Transporte local (um ponto só na Linha do dia, sem reserva): metrô e app/táxi. */ const LOCALT=['metro','app'];
 /* Cores por tipo (v59): UMA tabela, para o app inteiro e os dois temas. A cor do card e a da despesa são a mesma.
    Tipos com card: chave igual à do card (maritimo usa barco). Subcategorias de despesa ligadas a um tipo herdam a cor dele (TYPE_X). */
-const TYPE_COLOR={voo:'#38BDF8',carro:'#34D399',app:'#FACC15',onibus:'#A3E635',trem:'#F87171',metro:'#F472B6',bonde:'#FB923C',telef:'#22D3EE',barco:'#818CF8',
-  hotel:'#CDAA1D',atracao:'#A21CAF',refeicao:'#CD1D1D',outro:'#475569',
-  refeic:'#A54A1D',lanche:'#F39668',mercado:'#E9C535',comb:'#1B7E2B',pedagio:'#4338CA',estac:'#64748B',passeio:'#F368F3',extra:'#FAA8FA',compras:'#1DCD3B',souvenir:'#A8FAB6',saude:'#F8FAFC',gorjeta:'#AFD1AE'};
+const TYPE_COLOR={'voo':'#38BDF8','carro':'#34D399','app':'#94A3B8','onibus':'#A3E635','trem':'#F87171','metro':'#818CF8','bonde':'#FB923C','telef':'#22D3EE','barco':'#14B8A6','hotel':'#E2E8F0','atracao':'#A21CAF','refeicao':'#E8B04B','outro':'#475569','refeic':'#E8B04B','lanche':'#FB923C','mercado':'#B45309','comb':'#0EA5E9','pedagio':'#6366F1','estac':'#94A3B8','passeio':'#C026D3','extra':'#F0ABFC','compras':'#22C55E','souvenir':'#86EFAC','saude':'#F8FAFC','gorjeta':'#CBD5E1'};
 const CARD_TYPE={voo:'voo',carro:'carro',app:'app',onibus:'onibus',trem:'trem',metro:'metro',bonde:'bonde',telef:'telef',maritimo:'barco',hotel:'hotel',atracao:'atracao',refeicao:'refeicao',outro:'outro'};
 const TYPE_X={aereo:'voo',carro:'carro',uber:'app',onibus:'onibus',trem:'trem',barco:'barco',publico:'metro',bonde:'bonde',telef:'telef',hosp:'hotel',ingresso:'atracao',rest:'refeicao',outros:'outro'};
 const typeColor=k=>TYPE_COLOR[k]||TYPE_COLOR.outro;
+/* v73: Paleta das atividades (8, em 4 famílias). A escolhida fica em meta.trip.paletteId e troca TYPE_COLOR. */
+const PALETTES={"vitral":{"n":"Vitral","f":"Vivas","c":{"voo":"#38BDF8","carro":"#34D399","app":"#94A3B8","onibus":"#A3E635","trem":"#F87171","metro":"#818CF8","bonde":"#FB923C","telef":"#22D3EE","barco":"#14B8A6","hotel":"#E2E8F0","atracao":"#A21CAF","refeicao":"#E8B04B","outro":"#475569","refeic":"#E8B04B","lanche":"#FB923C","mercado":"#B45309","comb":"#0EA5E9","pedagio":"#6366F1","estac":"#94A3B8","passeio":"#C026D3","extra":"#F0ABFC","compras":"#22C55E","souvenir":"#86EFAC","saude":"#F8FAFC","gorjeta":"#CBD5E1"}},"tropical":{"n":"Tropical","f":"Vivas","c":{"voo":"#2EC4F1","carro":"#06D6A0","app":"#B8C4CC","onibus":"#9BE564","trem":"#EF3E36","metro":"#4D6CFA","bonde":"#C77DFF","telef":"#4CE0D2","barco":"#118AB2","hotel":"#F7F3E8","atracao":"#FF5E8A","refeicao":"#FFB627","outro":"#5E6E78","refeic":"#FFB627","lanche":"#FF8C42","mercado":"#E06D10","comb":"#26A6D9","pedagio":"#5B5FE8","estac":"#90A0AC","passeio":"#FF8FAB","extra":"#FFC2D1","compras":"#3BB273","souvenir":"#A6E3B8","saude":"#FFFFFF","gorjeta":"#B7E4C7"}},"aquarela":{"n":"Aquarela","f":"Suaves","c":{"voo":"#9CCBF5","carro":"#9EE6C0","app":"#CBD5E1","onibus":"#D7EFA0","trem":"#F5A3A3","metro":"#A9B8F5","bonde":"#F5B8D0","telef":"#A6E8EE","barco":"#8FB8B0","hotel":"#F1EDE4","atracao":"#C4A7F5","refeicao":"#F6D27A","outro":"#B8C2CF","refeic":"#F6D27A","lanche":"#F9B88A","mercado":"#E8A06A","comb":"#9CC9E8","pedagio":"#B4B4F0","estac":"#CDD5DF","passeio":"#D8B4FE","extra":"#EBD5FF","compras":"#A8E6B4","souvenir":"#CFF2D6","saude":"#F8FAFC","gorjeta":"#DDEFE0"}},"fiorde":{"n":"Fiorde","f":"Suaves","c":{"voo":"#7FA8C9","carro":"#7FB5A0","app":"#A3AEBB","onibus":"#B4C48A","trem":"#C98A8A","metro":"#7C93D6","bonde":"#C9A0B6","telef":"#8CC2C7","barco":"#5E7F8F","hotel":"#D7DDE4","atracao":"#A982B8","refeicao":"#D9B26F","outro":"#7D8794","refeic":"#D9B26F","lanche":"#D99A7A","mercado":"#B8875A","comb":"#7AA0B8","pedagio":"#8A86B8","estac":"#9AA4AE","passeio":"#B3A2D6","extra":"#CFC4E6","compras":"#8FBF94","souvenir":"#B9D6BC","saude":"#E5E9EE","gorjeta":"#B7C9B9"}},"terra":{"n":"Terra","f":"Terrosas","c":{"voo":"#6E97B8","carro":"#6E9A63","app":"#9C9486","onibus":"#A8B07A","trem":"#B5524A","metro":"#7178A8","bonde":"#C98B77","telef":"#6FA3A0","barco":"#3F5F6E","hotel":"#E6DCC8","atracao":"#9A6A9E","refeicao":"#D4A13D","outro":"#6E6A60","refeic":"#D4A13D","lanche":"#C97B4A","mercado":"#A0612F","comb":"#5E8A9E","pedagio":"#5D5A8F","estac":"#8A877D","passeio":"#B07FB3","extra":"#CDA6CF","compras":"#7FA05A","souvenir":"#B5C79A","saude":"#E8E2D6","gorjeta":"#A9B79A"}},"cerrado":{"n":"Cerrado","f":"Terrosas","c":{"voo":"#5F9FB5","carro":"#3E8E7E","app":"#A39785","onibus":"#9E9AC8","trem":"#B8452E","metro":"#5A6FA8","bonde":"#C77B9B","telef":"#7FB7B0","barco":"#38617D","hotel":"#EADBC0","atracao":"#7C9A32","refeicao":"#E0A030","outro":"#6F675B","refeic":"#E0A030","lanche":"#D9783A","mercado":"#A8501F","comb":"#6A8FA0","pedagio":"#6A5F9E","estac":"#8E8778","passeio":"#9DB352","extra":"#C3D38A","compras":"#D0628E","souvenir":"#E9A6C2","saude":"#EFE7DA","gorjeta":"#B8C29A"}},"joias":{"n":"Joias","f":"Profundas","c":{"voo":"#2E7FD9","carro":"#129A6B","app":"#8E9AAB","onibus":"#7FB52E","trem":"#C8203C","metro":"#4B4FD1","bonde":"#D45D8C","telef":"#1FA7A7","barco":"#1D4F8F","hotel":"#E8E4DA","atracao":"#9B30D9","refeicao":"#E0A526","outro":"#5A6472","refeic":"#E0A526","lanche":"#D9762B","mercado":"#A65516","comb":"#2A8CC4","pedagio":"#5B3FC4","estac":"#6F7C8C","passeio":"#B65FE3","extra":"#D7A6F2","compras":"#2BB673","souvenir":"#8FD9B0","saude":"#F2F2F2","gorjeta":"#A9CDB8"}},"neon":{"n":"Neon","f":"Profundas","c":{"voo":"#00E5FF","carro":"#00E676","app":"#B0BEC5","onibus":"#C6FF00","trem":"#FF1744","metro":"#2979FF","bonde":"#FF80AB","telef":"#84FFFF","barco":"#7C4DFF","hotel":"#F5F5F5","atracao":"#D400FF","refeicao":"#FFC400","outro":"#607D8B","refeic":"#FFC400","lanche":"#FF9100","mercado":"#FF6D00","comb":"#00B8D4","pedagio":"#651FFF","estac":"#78909C","passeio":"#E040FB","extra":"#F3A6FF","compras":"#76FF03","souvenir":"#CCFF90","saude":"#FFFFFF","gorjeta":"#A7FFEB"}}};
+const PALFAM=['Vivas','Suaves','Terrosas','Profundas'];
+/* Vibe de cidade de cada paleta: exemplo do seletor (lugares reais) e tema sugerido. */
+const PALCITY={
+ vitral:{city:'Cidade do México',th:'tangerina',voo:'GRU → MEX',hotel:'Gran Hotel Ciudad de México',atr:'Museo Frida Kahlo',rest:'Pujol'},
+ tropical:{city:'Rio de Janeiro',th:'ceu',voo:'GRU → GIG',hotel:'Copacabana Palace',atr:'Cristo Redentor',rest:'Mocellin Steak'},
+ aquarela:{city:'Kyoto',th:'rosa',voo:'GRU → KIX',hotel:'The Ritz-Carlton Kyoto',atr:'Fushimi Inari Taisha',rest:'Kikunoi'},
+ fiorde:{city:'Oslo e fiordes',th:'prata',voo:'GRU → OSL',hotel:'The Thief',atr:'Geirangerfjord',rest:'Maaemo'},
+ terra:{city:'Marrakech',th:'bronze',voo:'GRU → RAK',hotel:'La Mamounia',atr:'Jardin Majorelle',rest:'Nomad'},
+ cerrado:{city:'Brasília',th:'musgo',voo:'GRU → BSB',hotel:'Brasília Palace',atr:'Catedral de Brasília',rest:'Mangai'},
+ joias:{city:'Istambul',th:'violeta',voo:'GRU → IST',hotel:'Çırağan Palace',atr:'Hagia Sophia',rest:'Mikla'},
+ neon:{city:'Tóquio',th:'indigo',voo:'GRU → HND',hotel:'Park Hyatt Tokyo',atr:'Shibuya Crossing',rest:'Ichiran Shibuya'}};
+const palOf=id=>PALETTES[id]?id:'vitral';
+let PAL_ON='vitral';
+function applyPalette(id){ id=palOf(id); if(PAL_ON===id) return; PAL_ON=id; Object.assign(TYPE_COLOR,PALETTES[id].c); const st=document.getElementById('typecolors'); if(st) st.textContent=typeColorCSS(); }
 function typeColorCSS(){ const oc=h=>onColor(h); let v='', r='';
   Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=typeColor(t); v+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; r+=`[style*="--c:var(--c-${c})"],.cat-${c}{--onc:var(--oc-${c})}`; });
   ['rest','refeic','lanche','mercado','aereo','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros'].forEach(k=>{ const h=typeColor(TYPE_X[k]||k); v+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
@@ -1335,6 +1378,7 @@ function themeVars(t){ let [,,a,b,,lt]=t; if(lt) a=darkTo(a,4.5); const mx=(c1,p
       '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
+  applyPalette((trip()||{}).paletteId);
   const t=themeOf(trip().themeId), th=t[5]?'light':'dark', r=document.documentElement;
   if(r.dataset.theme!==th) r.dataset.theme=th; retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
@@ -1342,8 +1386,18 @@ function applyTheme(){
   lsSet(LS_THEME+'last',th);
   return th;
 }
-function themeSheet(){ const cur=themeOf(trip().themeId)[0];
-  openSheet(`<h3>Identidade visual da viagem</h3><div class="help" style="margin-bottom:10px">Vale só para esta viagem e fica salva. As cores das categorias não mudam.</div><div class="thg">${THEMES.map(t=>`<button class="thc ${t[0]===cur?'on':''}" data-act="themeset" data-v="${t[0]}" style="--ta:${t[2]};--tb:${t[3]}" aria-label="${esc(t[1])}"><span class="ths"><i></i><b></b></span><span class="thn">${esc(t[1])}</span>${t[4]?`<small>parece ${t[4]}</small>`:''}</button>`).join('')}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
+function themeSheet(prevPal){ const T=trip(); const cur=themeOf(T.themeId), pid=palOf(prevPal||T.paletteId), P=PALETTES[pid], C=P.c, city=PALCITY[pid];
+  const lt=!!cur[5], tc=h=>lt?darkTo(h):lightTo(h); const V=themeVars(cur); const vs=Object.entries(V).map(([k,v])=>k+':'+v).join(';')+';--ink:'+(lt?'#1C1A17':'#E8EDF3')+';--muted:'+(lt?'#57514A':'#8B97A6');
+  const card=(t,k,lab,n,done)=>`<div class="pvr"><span class="pvt">${t}<i style="background:${C[k]}"></i></span><div class="pvc" style="--k:${C[k]};--kt:${tc(C[k])}"><div class="pvh">${ico(k==='hotel'?'hotel':k==='voo'?'voo':k)}<span>${lab}</span><b>Fixo</b></div><div class="pvb"><span>${esc(n)}</span><i class="${done?'ok':''}"></i></div></div></div>`;
+  const G=[['Refeição','refeic',35],['Passeio','passeio',24],['Compras','compras',18],['Combustível','comb',13],['Lanche','lanche',10]];
+  let a=0; const donut=G.map(([,k,v])=>{ const s0=a; a+=v; return `${C[k]} ${s0}% ${a}%`; }).join(',');
+  const rot=`<div class="pvp"><div class="pvd"><div><small>HOJE <span>· dia 3 de 7</span></small><b>Sábado, 12</b><em>${esc(city.city)}</em></div><span class="pvm">Viagem</span></div><div class="pva">+ Adicionar</div>${card('08:00','voo','Voo',city.voo,true)}${card('11:00','hotel','Hospedagem',city.hotel,true)}${card('14:00','atracao','Atração',city.atr)}${card('20:00','refeicao','Restaurante',city.rest)}</div>`;
+  const gas=`<div class="pvp"><div class="pvg"><span class="pvdn" style="background:conic-gradient(${donut})"><i></i></span><div><small>GASTOS DO DIA</small><b>R$ 1.240</b><em>${esc(city.city)}</em></div></div><div class="pvbt"><span>Despesa</span><span>Extrato</span></div>${G.map(([n,k,v])=>`<div class="pvl"><i style="background:${C[k]}"></i><span>${n}</span><u><b style="width:${v*2.6}%;background:${C[k]}"></b></u></div>`).join('')}</div>`;
+  const sug=city.th&&city.th!==cur[0]?`<button class="pvsug" data-act="thsug" data-v="${city.th}">Combina com o tema ${esc(themeOf(city.th)[1])} · aplicar</button>`:`<span class="pvsug on">Tema e paleta na vibe de ${esc(city.city)}</span>`;
+  const lens=THEMES.map(t=>`<button class="lens ${t[0]===cur[0]?'on':''}" data-act="themeset" data-v="${t[0]}" style="--tb:${t[3]};--ta:${t[2]}" aria-label="${esc(t[1])}"><i></i></button>`).join('');
+  const pill=k=>{ const x=PALETTES[k]; return `<button class="palp ${k===pid?'on':''}" data-act="palset" data-v="${k}"><span>${['atracao','refeicao','hotel','voo','carro','trem'].map(c=>`<i style="background:${x.c[c]}"></i>`).join('')}</span><b>${esc(x.n)}</b></button>`; };
+  const fams=PALFAM.map(f=>`<div class="palr"><small>${f}</small>${Object.keys(PALETTES).filter(k=>PALETTES[k].f===f).map(pill).join('')}</div>`).join('');
+  openSheet(`<div class="idh"><b>Identidade visual</b><small>Vale só para esta viagem e fica salva.</small></div><div class="pvw" style="${vs}">${rot}${gas}</div>${sug}<div class="idl"><span>TEMA DO APP</span><b>${esc(cur[1])}</b></div><div class="lensg">${lens}</div><div class="idl"><span>PALETA DAS ATIVIDADES</span><b>${esc(P.n)}</b></div><div class="palg">${fams}</div>`); }
 function setTheme(th){
   const k=themeKey(); lsSet(LS_THEME+k,th); lsSet(LS_THEME+'last',th);
   if(CLOUD.ready || !CFG.firebase) commit({['meta.prefs.'+k+'.theme']:th});
@@ -3348,7 +3402,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v72';
+const APP_VER='v73';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -3376,7 +3430,7 @@ function maisView(){
       const photo=`<div class="btns"><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${T.photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${T.avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 1800×1000 px (9:5), com os rostos no centro. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>`;
       const cities=`${places().map(x=>`<div class="trv"><div class="grow"><b>${esc(x.city)}</b><small>${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small></div><button class="btn" data-act="placeedit" data-id="${x.id}" aria-label="Editar ${esc(x.city)}">${icn('edit')}</button></div>`).join('')||`<div class="help">Nenhuma cidade cadastrada. Cadastre ao menos uma: ela define a previsão do tempo, a moeda e a busca no Maps.</div>`}<div class="btns" style="margin-top:6px"><button class="btn" data-act="placenew">＋ Cidade e período</button></div>`;
       const pl=places();
-      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1]),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?`${pl.length} ${pl.length>1?'cidades':'cidade'} · ${esc(pl.map(x=>x.city).join(', '))}`:'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
+      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?`${pl.length} ${pl.length>1?'cidades':'cidade'} · ${esc(pl.map(x=>x.city).join(', '))}`:'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
     }
   }
   if(tab==='ativ'){ h+=`<div class="alwrap">${actListHTML(true)}</div>`; }
@@ -4152,7 +4206,8 @@ document.addEventListener('click',e=>{
     case 'dayexp': dayExpSheet(day); break;
     case 'extrato': goExtrato(); break;
     case 'theme': themeSheet(); break;
-    case 'themeset': { if(!canEdit()){ toast('Só quem edita a viagem troca a identidade'); break; } closeSheet(); commit({'meta.trip.themeId':v}); toast('Identidade: '+themeOf(v)[1]+' · ↶ desfaz'); break; }
+    case 'themeset': case 'thsug': { if(!canEdit()){ toast('Só quem edita a viagem troca a identidade'); break; } commit({'meta.trip.themeId':v}); setTimeout(()=>{ if(sheetIsOpen()) themeSheet(); },30); break; }
+    case 'palset': { if(!canEdit()){ toast('Só quem edita a viagem troca a identidade'); break; } commit({'meta.trip.paletteId':v}); setTimeout(()=>{ if(sheetIsOpen()) themeSheet(); },30); break; }
     case 'organize': UI.organize=!UI.organize; render(); break;
     case 'up': case 'down': {
       const list=placements(UI.day); const i=list.findIndex(([k])=>k===pid); const j=act==='up'?i-1:i+1; if(i<0||j<0||j>=list.length) break;
