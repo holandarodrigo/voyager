@@ -928,6 +928,18 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .trv{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .trv .grow{flex:1;min-width:0}
 .trv small{display:block;color:var(--muted);font-size:12.5px}
+/* v78: foto do viajante */
+.ava{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:none;background:var(--field);border:1.5px solid var(--line);box-sizing:border-box;line-height:1}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.ini{color:var(--muted);font-family:var(--serif);font-weight:700}
+.tvph{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 14px;text-align:center}
+.tvph .btns{justify-content:center;margin:0;flex-wrap:wrap}
+.tvph .help{margin:0}
+.btn.gph{display:inline-flex;align-items:center;gap:8px}
+.pax .pxn{display:flex;align-items:center;gap:6px;min-width:0}
+.pax .pxn .pxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.detlist li.wpl{display:flex;align-items:center;gap:8px;list-style:none}
+.mi .grow{flex:1;min-width:0}
 .costt td:last-child{text-align:right;white-space:nowrap}
 .costt .tot td{font-weight:800;border-top:1.5px solid var(--line)}
 
@@ -1560,7 +1572,7 @@ function histLabel(ops){ const x=ops[0], k=x.p.split('.'), del=x.n==null, add=x.
   if(k[0]==='meta'){
     if(k[1]==='exp'){ const e=(k.length>=4?(getPath(S,k.slice(0,4).join('.'))||x.o||x.n):x.o||x.n)||{}; return (k.length===4?(del?'Excluir despesa':add?'Lançar despesa':'Alterar despesa'):'Alterar despesa')+(e.d?' “'+e.d+'”':'')+(e.v!=null&&isFinite(e.v)?' · '+fmtBRL(+e.v):''); }
     if(k[1]==='trip'){ if(k[2]==='status') return 'Mudar o status da viagem para “'+((TST[x.n]||[])[0]||x.n)+'”'; if(k[2]==='themeId') return 'Mudar a identidade visual para “'+themeOf(x.n)[1]+'”'; if(k[2]==='budget') return 'Alterar o orçamento da viagem'; if(/^(photo|thumb)/.test(k[2]||'')) return 'Alterar a foto ou o enquadramento'; if(k[2]==='places') return 'Alterar cidades por período'; return 'Alterar dados da viagem'; }
-    if(k[1]==='travelers') return k.length===3?(del?'Tirar viajante':add?'Incluir viajante':'Alterar viajante'):(k[3]==='docs'?(del&&k.length===5?'Excluir documento de viajante':'Alterar documento de viajante'):'Alterar viajante');
+    if(k[1]==='travelers') return k.length===3?(del?'Tirar viajante':add?'Incluir viajante':'Alterar viajante'):/^foto/.test(k[3]||'')?'Alterar a foto de viajante':(k[3]==='docs'?(del&&k.length===5?'Excluir documento de viajante':'Alterar documento de viajante'):'Alterar viajante');
     if(k[1]==='info') return k.length===3&&del?'Excluir seção da aba Info':'Alterar seção da aba Info';
     if(k[1]==='days') return 'Alterar título ou nota do dia';
     if(k[1]==='issues') return 'Alterar pendência';
@@ -1582,7 +1594,7 @@ function histDo(dir,n){ const from=HIST[dir], to=HIST[dir==='u'?'r':'u']; let do
       const clash=e.ops.filter(o=>jsq(getPath(S,o.p))!==jsq(o[want]));
       if(clash.length&&!confirm('“'+e.l+'” foi alterado de novo depois (talvez por outra pessoa). '+(dir==='u'?'Desfazer':'Refazer')+' mesmo assim?')) break;
       const upd={}; e.ops.forEach(o=>{ upd[o.p]=o[put]==null?DEL:o[put]; });
-      HIST_OFF++; try{ commit(normalizeUpd(upd)); }finally{ HIST_OFF--; } }
+      HIST_OFF++; try{ commit(normalizeUpd(upd)); }finally{ HIST_OFF--; } fotoAfterHist(e.ops); }
     from.pop(); to.push(e); done++; last=e.l; }
   histSave(); closeSheet(); render(); if(done) toast((dir==='u'?'Desfeito: ':'Refeito: ')+last+(done>1?' (e mais '+(done-1)+')':'')); }
 /* Lixeira: arquivo excluído some da lista, mas fica 30 dias no Storage para o desfazer funcionar. */
@@ -2039,7 +2051,7 @@ function paxHTML(a){
   const tv=travelers(); if(!tv.length) return ''; const fl=filesOf(a.files); const seat=a.seat||{}; const lbl=a.cat==='voo'?'Assento':'Poltrona';
   const mk=(t,k,ico,nm)=>{ const f=fl.find(x=>x.viajante===t.id&&x.tipo===k); const who=esc(t.nome.split(' ')[0]);
     return f?`<a class="pxm on" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Abrir ${nm} de ${who}" title="${nm}"><span>${ico}</span><i>↗</i></a>`:`<button class="pxm off" data-act="paxup" data-id="${a.id}" data-t="${t.id}" data-k="${k}" aria-label="Enviar ${nm} de ${who}" title="${nm}"><span>${ico}</span><i>＋</i></button>`; };
-  return `<div class="pax"><span class="pxh">Viajante</span><span class="pxh">Bilhete</span><span class="pxh">Embarque</span><span class="pxh">${lbl}</span>${tv.map(t=>`<button type="button" class="pxn" data-act="travedit" data-id="${t.id}">${esc(t.nome.split(' ')[0])}</button>${mk(t,'bilhete','🎫','Bilhete')}${mk(t,'embarque','📲','Cartão de embarque')}<input class="seat" data-id="${a.id}" data-t="${t.id}" value="${esc(seat[t.id]||'')}" maxlength="8" placeholder="—" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${lbl} de ${esc(t.nome.split(' ')[0])}">`).join('')}</div>`; }
+  return `<div class="pax"><span class="pxh">Viajante</span><span class="pxh">Bilhete</span><span class="pxh">Embarque</span><span class="pxh">${lbl}</span>${tv.map(t=>`<button type="button" class="pxn" data-act="travedit" data-id="${t.id}">${avaHTML(t,24)}<span class="pxt">${esc(t.nome.split(' ')[0])}</span></button>${mk(t,'bilhete','🎫','Bilhete')}${mk(t,'embarque','📲','Cartão de embarque')}<input class="seat" data-id="${a.id}" data-t="${t.id}" value="${esc(seat[t.id]||'')}" maxlength="8" placeholder="—" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${lbl} de ${esc(t.nome.split(' ')[0])}">`).join('')}</div>`; }
 /* Escalas: f.legs = "SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20 · LA 3001" */
 function legsStr(v){ if(v==null) return ''; if(typeof v==='string') return v; const L=Array.isArray(v)?v:typeof v==='object'?Object.values(v):[v];
   return L.map(x=>{ if(x==null) return ''; if(typeof x!=='object') return String(x); const g=k=>x[k]||''; const f=g('from')||g('origem')||g('de'), t=g('to')||g('destino')||g('para'), d=g('dep')||g('saida')||g('partida'), a=g('arr')||g('chegada');
@@ -3117,7 +3129,7 @@ function expandHTML(pid,p,a){
   h+=`<div class="prow"><label>Estimativa</label><input class="fi" type="text" inputmode="decimal" placeholder="R$ (para orçar)" data-bind="acts.${a.id}.est" value="${esc(a.est||'')}"></div>`;
   h+='</div></div>';
   const wp=whoPays(a,p.day);
-  if(wp.length) h+=`<div class="xsec"><h4>Quem paga neste dia</h4><ul class="detlist">${wp.map(x=>`<li><b>${esc(x.t.nome.split(' ')[0])}</b>${x.age!=null?' ('+x.age+')':''}: ${x.r?PAYL[x.r]:'sem data de nascimento'}</li>`).join('')}</ul></div>`;
+  if(wp.length) h+=`<div class="xsec"><h4>Quem paga neste dia</h4><ul class="detlist">${wp.map(x=>`<li class="wpl">${avaHTML(x.t,26)}<span><b>${esc(x.t.nome.split(' ')[0])}</b>${x.age!=null?' ('+x.age+')':''}: ${x.r?PAYL[x.r]:'sem data de nascimento'}</span></li>`).join('')}</ul></div>`;
   const fl=filesOf(a.files);
   h+=`<div class="xsec"><h4>Arquivos</h4>${fl.map(x=>fileRow(x,FTIPOS,'fdel',a.id)).join('')||'<div class="help" style="margin:0 0 6px">Nenhum arquivo. Envie o PDF ou a foto do ingresso, voucher ou reserva.</div>'}<div class="btns"><button class="btn" data-act="fadd" data-id="${a.id}">＋ Enviar arquivo</button></div></div>`;
   // 6. detalhes e observações
@@ -3301,7 +3313,7 @@ function accLabel(x){ const e=String(x.email||'').toLowerCase(); if(e&&OWNERS.in
 function travHTML(){
   const L=travelers(); UI.cpf=UI.cpf||{}; const own=isOwner();
   let h=L.map(x=>{ const age=ageAt(x.nasc,DAYS[0].iso); const show=UI.cpf[x.id];
-    return `<div class="trv"><div class="grow"><b>${esc(x.nome)}</b><small>${age!=null?age+' anos na viagem · ':''}${x.nasc?fmtDM(x.nasc)+'/'+x.nasc.slice(0,4):''}</small>${x.email?`<small>${esc(x.email)}</small>`:''}${own?`<small class="accl">${esc(accLabel(x))}</small>`:''}${filesOf(x.docs).length?`<small>🪪 ${filesOf(x.docs).length} documento${filesOf(x.docs).length>1?'s':''}</small>`:''}${x.cpf?`<small>CPF ${show?esc(fmtCPF(x.cpf)):esc(maskCPF(x.cpf))} <button class="ied" data-act="cpfshow" data-id="${x.id}" aria-label="${show?'Ocultar':'Mostrar'} CPF">${show?'🙈':'👁'}</button></small>`:''}</div>${own?`<button class="btn" data-act="travedit" data-id="${x.id}">✏️</button>`:''}</div>`; }).join('');
+    return `<div class="trv">${avaHTML(x,44)}<div class="grow"><b>${esc(x.nome)}</b><small>${age!=null?age+' anos na viagem · ':''}${x.nasc?fmtDM(x.nasc)+'/'+x.nasc.slice(0,4):''}</small>${x.email?`<small>${esc(x.email)}</small>`:''}${own?`<small class="accl">${esc(accLabel(x))}</small>`:''}${filesOf(x.docs).length?`<small>🪪 ${filesOf(x.docs).length} documento${filesOf(x.docs).length>1?'s':''}</small>`:''}${x.cpf?`<small>CPF ${show?esc(fmtCPF(x.cpf)):esc(maskCPF(x.cpf))} <button class="ied" data-act="cpfshow" data-id="${x.id}" aria-label="${show?'Ocultar':'Mostrar'} CPF">${show?'🙈':'👁'}</button></small>`:''}</div>${own?`<button class="btn" data-act="travedit" data-id="${x.id}">✏️</button>`:''}</div>`; }).join('');
   if(!L.length) h='<div class="help">Nenhum viajante cadastrado.</div>';
   return h+(own?`<div class="btns" style="margin-top:8px"><button class="btn" data-act="travpick">＋ Viajante</button></div><p class="help">Quem tem e-mail pode receber acesso a esta viagem (roteiro, gastos e edição). Sem e-mail = só viajante. Documentos ficam no ✏️ de cada um.</p>`:'');
 }
@@ -3314,7 +3326,7 @@ function accHTML(x){ const e=String(x.email||'').toLowerCase(); if(e&&OWNERS.inc
   <div class="help">Restrito: vê os gastos, menos os marcados como restritos. Quem não tem acesso continua na viagem como viajante.</div></div>`; }
 function travSheet(id,pre){
   const x=id? ((S.meta.travelers||{})[id]||{}) : (pre||{});
-  openSheet(`<h3>${id?'Editar viajante':'Novo viajante'}</h3><div id="travform" data-id="${id||''}" data-pid="${esc(x.pid||'')}">
+  openSheet(`<h3>${id?'Editar viajante':'Novo viajante'}</h3>${fotoBlock(id,x)}<div id="travform" data-id="${id||''}" data-pid="${esc(x.pid||'')}">
   <div class="field"><label>Nome completo</label><input type="text" name="nome" value="${esc(x.nome||'')}" autocomplete="off"></div>
   <div class="field"><label>E-mail da conta Google (só para quem vai usar o app)</label><input type="email" name="email" inputmode="email" value="${esc(x.email||'')}" autocomplete="off" placeholder="opcional" oninput="document.getElementById('accbox')&&(document.getElementById('accbox').hidden=!this.value.trim())"></div>
   ${accHTML(x)}
@@ -3332,12 +3344,68 @@ const personOf=x=>({nome:x.nome||'',email:String(x.email||'').toLowerCase(),cpf:
 /* Garante que os viajantes desta viagem estão no cadastro (uma vez por sessão). */
 async function peopleSync(){ if(!isOwner()||peopleSync.done) return; peopleSync.done=true; const P=await peopleLoad(); const up={};
   Object.entries((S.meta&&S.meta.travelers)||{}).forEach(([tid,x])=>{ if(!x||!x.nome) return; let pid=x.pid; if(!pid||!P[pid]){ const hit=Object.entries(P).find(([,y])=>(x.email&&y.email===String(x.email).toLowerCase())||nrm(y.nome)===nrm(x.nome)); pid=hit?hit[0]:'p'+uid(); }
-    if(!P[pid]) peopleSave(pid,personOf(x)); if(x.pid!==pid) up['meta.travelers.'+tid+'.pid']=pid; });
+    if(!P[pid]) peopleSave(pid,personOf(x)); if(x.pid!==pid) up['meta.travelers.'+tid+'.pid']=pid;
+    else if(P[pid]) FOTO_K.forEach(k=>{ const v=P[pid][k]; if(jsq(v)!==jsq(x[k])) up['meta.travelers.'+tid+'.'+k]=v==null?DEL:v; }); });
   if(Object.keys(up).length) commit(up,false,true); }
 async function travPick(){ const P=await peopleLoad(); const inTrip=new Set(Object.values((S.meta&&S.meta.travelers)||{}).map(x=>x&&x.pid).filter(Boolean));
   const L=Object.entries(P).filter(([pid,y])=>y&&y.nome&&!inTrip.has(pid)).sort((a,b)=>a[1].nome.localeCompare(b[1].nome));
-  openSheet(`<h3>Adicionar viajante</h3>${L.length?`<div class="lblg">Do cadastro</div>${L.map(([pid,y])=>`<button class="mi" data-act="travfrom" data-v="${pid}">${esc(y.nome)}<small>${y.email?esc(y.email):'sem e-mail · só viajante'}</small></button>`).join('')}`:'<div class="help">Ninguém no cadastro além de quem já está na viagem.</div>'}
+  openSheet(`<h3>Adicionar viajante</h3>${L.length?`<div class="lblg">Do cadastro</div>${L.map(([pid,y])=>`<button class="mi" data-act="travfrom" data-v="${pid}">${avaHTML(y,40)}<span class="grow">${esc(y.nome)}<small>${y.email?esc(y.email):'sem e-mail · só viajante'}</small></span></button>`).join('')}`:'<div class="help">Ninguém no cadastro além de quem já está na viagem.</div>'}
   <div class="btns"><button class="btn pri" data-act="travnew">＋ Pessoa nova</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
+/* ----- Foto do viajante (v78) -----
+   Fica no cadastro da pessoa (trips/_people) e é copiada para meta.travelers de cada viagem:
+   quem vê a viagem sem ser administrador lê a cópia. O peopleSync traz a foto do cadastro ao abrir a viagem.
+   O arquivo fica em trips/<viagem>/people/ e não vai para a lixeira: outras viagens e o desfazer podem usar o mesmo endereço. */
+const FOTO_K=['foto','fotoPath','fotoPos','fotoZoom'];
+function avaHTML(x,sz){ x=x||{}; const st=`width:${sz}px;height:${sz}px`;
+  if(x.foto){ const pos=xyOf(x.fotoPos,'50% 50%'); return `<span class="ava" style="${st}"><img src="${esc(x.foto)}" alt="" draggable="false" referrerpolicy="no-referrer" style="object-position:${pos};transform-origin:${pos};transform:scale(${zOk(x.fotoZoom)})"></span>`; }
+  const ini=(String(x.nome||'').trim()[0]||'?').toUpperCase(); return `<span class="ava ini" style="${st};font-size:${Math.round(sz*.42)}px" aria-hidden="true">${esc(ini)}</span>`; }
+const fotoNome=x=>String((x&&x.nome)||'').trim().split(' ')[0]||'esta pessoa';
+const googleFoto=()=>{ const u=UI.user&&UI.user.photoURL; return u?String(u).replace(/=s\d+(-c)?$/,'=s400-c'):''; };
+function fotoBlock(id,x){ x=x||{}; const nm=esc(fotoNome(x));
+  if(!id) return `<div class="tvph">${avaHTML(x,96)}<div class="help">${x.foto?`A foto vem do cadastro de ${nm}.`:'Salve o viajante para enviar a foto.'}</div></div>`;
+  const pick=l=>`<label class="btn${x.foto?'':' pri'}">${l}<input type="file" accept="image/*" id="fotofile" data-id="${esc(id)}" style="display:none"></label>`;
+  const btn=x.foto?`${pick('Trocar foto')}<button class="btn" data-act="fotocrop" data-id="${esc(id)}">Enquadrar</button><button class="btn danger" data-act="fotodel" data-id="${esc(id)}">Excluir foto</button>`:pick('Enviar foto');
+  const g=googleFoto(); const me=g&&x.email&&String(x.email).toLowerCase()===meEmail()&&x.foto!==g;
+  return `<div class="tvph">${avaHTML(x,96)}<div class="btns">${btn}</div>${me?`<button class="btn gph" data-act="fotogoogle" data-id="${esc(id)}">${avaHTML({foto:g},22)}Usar a foto da minha conta Google</button>`:''}<div class="help">A foto fica no cadastro de ${nm} e aparece em todas as viagens.</div></div>`; }
+/* Grava na viagem e no cadastro. Viajante sem pid ganha um agora, para a foto não se perder no próximo peopleSync. */
+function fotoSet(tid,f){ const x=((S.meta&&S.meta.travelers)||{})[tid]; if(!x) return; const up={};
+  if(!x.pid) up['meta.travelers.'+tid+'.pid']='p'+uid();
+  Object.entries(f).forEach(([k,v])=>{ up['meta.travelers.'+tid+'.'+k]=v; }); commit(up); fotoPush(tid); }
+async function fotoPush(tid){ const x=((S.meta&&S.meta.travelers)||{})[tid]; if(!x||!x.pid||!isOwner()) return; await peopleLoad();
+  const pid=x.pid; const p=Object.assign({},PEOPLE[pid]||{}); const d={};
+  if(!p.nome){ Object.assign(p,personOf(x)); Object.assign(d,personOf(x)); }
+  FOTO_K.forEach(k=>{ const v=x[k]; if(v!=null&&v!==''){ p[k]=v; d[k]=v; } else { delete p[k]; d[k]=null; } }); PEOPLE[pid]=p;
+  if(CLOUD.ready&&CLOUD.db){ const w={}; Object.entries(d).forEach(([k,v])=>{ w[k]=v==null?CLOUD.deleteField():v; }); CLOUD.setDoc(CLOUD.doc(CLOUD.db,'trips','_people'),{list:{[pid]:w}},{merge:true}).catch(e=>console.warn('pessoas',e)); }
+  else try{ localStorage.setItem('voyager_people',JSON.stringify(PEOPLE)); }catch(e){} }
+/* Desfazer/refazer uma mudança de foto também acerta o cadastro. */
+function fotoAfterHist(ops){ const s=new Set(); (ops||[]).forEach(o=>{ const m=/^meta\.travelers\.([^.]+)\.foto/.exec(o.p||''); if(m) s.add(m[1]); }); s.forEach(fotoPush); }
+function cropWire(c){ const els=[...document.querySelectorAll('#sheet .crp')];
+  const paint=()=>{ const p=Math.round(c.x)+'% '+Math.round(c.y)+'%'; els.forEach(e=>{ const im=e.querySelector('img'); im.style.objectPosition=p; im.style.transformOrigin=p; im.style.transform='scale('+c.z+')'; }); }; paint();
+  const zr=$('#cropz'); if(zr) zr.addEventListener('input',()=>{ c.z=zOk(zr.value); paint(); });
+  els.forEach(el=>{ let st=null;
+    el.addEventListener('pointerdown',e=>{ st={px:e.clientX,py:e.clientY,x:c.x,y:c.y,w:el.clientWidth,h:el.clientHeight}; try{ el.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
+    el.addEventListener('pointermove',e=>{ if(!st) return; const k=150/c.z; c.x=Math.max(0,Math.min(100,st.x-(e.clientX-st.px)/st.w*k)); c.y=Math.max(0,Math.min(100,st.y-(e.clientY-st.py)/st.h*k)); paint(); });
+    ['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,()=>{ st=null; })); }); }
+/* Enquadrar: com arquivo novo (file), o preview é local e o envio acontece no Salvar. */
+function fotoCrop(id,src,file){ const x=((S.meta&&S.meta.travelers)||{})[id]||{}; src=src||x.foto; if(!src){ toast('Envie uma foto primeiro'); return; }
+  const pos=file?'50% 50%':xyOf(x.fotoPos,'50% 50%'); const m=pos.match(/(\d+)% (\d+)%/);
+  UI.fcrop={id,file:file||null,x:+m[1],y:+m[2],z:file?1:zOk(x.fotoZoom)};
+  openSheet(`<h3>Enquadrar a foto de ${esc(fotoNome(x))}</h3>
+  <div class="help" style="margin-bottom:10px">Arraste para mover e use o zoom. A foto fica guardada em tamanho pequeno.</div>
+  <div class="crp" style="width:200px;height:200px;border-radius:100px;margin-left:auto;margin-right:auto">${pimg(src,pos,UI.fcrop.z)}</div>
+  <div class="field"><label>Zoom</label><input type="range" id="cropz" min="1" max="3" step="0.05" value="${UI.fcrop.z}"></div>
+  <div class="btns"><button class="btn pri" data-act="fotosave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`);
+  cropWire(UI.fcrop); }
+function fotoPick(id,file){ if(!file) return; if(!/^image\//.test(file.type||'image/')){ toast('Escolha uma imagem'); return; } if(!canUpload()){ toast('Precisa estar conectado à nuvem'); return; }
+  const r=new FileReader(); r.onload=()=>fotoCrop(id,r.result,file); r.onerror=()=>toast('Não foi possível ler a imagem'); r.readAsDataURL(file); }
+/* Reduz para 400 px no lado menor, JPEG 72%. O enquadramento fica em fotoPos e fotoZoom. */
+function fotoUpload(tid,file,xy,z){ if(!canUpload()){ toast('Precisa estar conectado à nuvem'); return; }
+  const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,400/Math.max(1,Math.min(img.width,img.height))); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k)); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(async bl=>{ if(!bl){ toast('Não foi possível ler a imagem'); return; } const x=((S.meta&&S.meta.travelers)||{})[tid]||{}; const path=`trips/${tripKey()}/people/${x.pid||tid}-${uid()}.jpg`;
+      try{ const url=await stPut(path,bl,pct=>toast('Enviando foto · '+pct+'%')); fotoSet(tid,{foto:url,fotoPath:path,fotoPos:xy,fotoZoom:z}); toast('Foto salva'); }catch(e){ toast(stErr(e)); } },'image/jpeg',.72); };
+    img.onerror=()=>toast('Não foi possível ler a imagem'); img.src=r.result; }; r.readAsDataURL(file); }
+function fotoDelDlg(id){ const x=((S.meta&&S.meta.travelers)||{})[id]; if(!x||!x.foto) return; const nm=esc(fotoNome(x));
+  openSheet(`<h3>Excluir a foto de ${nm}?</h3><div style="display:flex;justify-content:center;margin:4px 0 12px">${avaHTML(x,72)}</div><p class="help" style="margin:0 0 12px">A foto sai de todas as viagens e o círculo volta a mostrar a inicial. Dá para voltar atrás pelo ↶ desfazer.</p><div class="btns"><button class="btn danger" data-act="fotodelok" data-id="${esc(id)}">Excluir foto</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`,true); }
 /* ----- Viagem (título, datas, foto) ----- */
 /* Proporção real da capa (topo 2a): largura da moldura ÷ 200 px de altura. */
 function capaAR(){ const el=document.querySelector('.t2 .hph'); const w=el?el.clientWidth:Math.min(window.innerWidth,520)-28, h=el?el.clientHeight:200; return (Math.max(w,200)/Math.max(h,100)).toFixed(3); }
@@ -3351,13 +3419,7 @@ function cropSheet(target){ const t=trip(); target=target||'capa'; const av=targ
   ${av?`<div class="lblg">Círculo · topo das outras abas</div>${box('width:200px;height:200px;border-radius:100px;margin-left:auto;margin-right:auto')}`:ic?`<div class="lblg">Ícone · lista de viagens</div>${box('width:252px;height:138px')}`:`<div class="lblg">Capa · aba Dias</div>${box(`aspect-ratio:${capaAR()};border-radius:24px`).replace('</div>','<i class="crpov" title="Fica atrás do cartão"></i></div>')}<div class="help">A faixa escura embaixo fica atrás do cartão com o título.</div>`}
   <div class="field"><label>Zoom</label><input type="range" id="cropz" min="1" max="3" step="0.05" value="${UI.crop.z}"></div>
   <div class="btns"><button class="btn pri" data-act="cropsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`);
-  const els=[...document.querySelectorAll('#sheet .crp')];
-  const paint=()=>{ const p=Math.round(UI.crop.x)+'% '+Math.round(UI.crop.y)+'%'; els.forEach(e=>{ const im=e.querySelector('img'); im.style.objectPosition=p; im.style.transformOrigin=p; im.style.transform='scale('+UI.crop.z+')'; }); }; paint();
-  const zr=$('#cropz'); if(zr) zr.addEventListener('input',()=>{ UI.crop.z=zOk(zr.value); paint(); });
-  els.forEach(el=>{ let st=null;
-    el.addEventListener('pointerdown',e=>{ st={px:e.clientX,py:e.clientY,x:UI.crop.x,y:UI.crop.y,w:el.clientWidth,h:el.clientHeight}; try{ el.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
-    el.addEventListener('pointermove',e=>{ if(!st) return; const k=150/UI.crop.z; UI.crop.x=Math.max(0,Math.min(100,st.x-(e.clientX-st.px)/st.w*k)); UI.crop.y=Math.max(0,Math.min(100,st.y-(e.clientY-st.py)/st.h*k)); paint(); });
-    ['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,()=>{ st=null; })); }); }
+  cropWire(UI.crop); }
 function tripSheet(){
   const t=trip();
   openSheet(`<h3>Dados da viagem</h3><div id="tripform">
@@ -3613,7 +3675,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v77';
+const APP_VER='v78';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4292,6 +4354,11 @@ document.addEventListener('click',e=>{
     case 'issdel': if(confirm('Excluir este ponto?')){ closeSheet(); commit({['meta.issues.'+id]:DEL}); } break;
     case 'travnew': travSheet(null); break;
     case 'travedit': travSheet(id); break;
+    case 'fotocrop': fotoCrop(id); break;
+    case 'fotosave': { const c=UI.fcrop; closeSheet(); if(c){ const xy=Math.round(c.x)+'% '+Math.round(c.y)+'%', z=Math.round(c.z*100)/100; if(c.file) fotoUpload(c.id,c.file,xy,z); else { fotoSet(c.id,{fotoPos:xy,fotoZoom:z}); toast('Enquadramento salvo'); } UI.fcrop=null; setTimeout(()=>travSheet(c.id),400); } break; }
+    case 'fotodel': fotoDelDlg(id); break;
+    case 'fotodelok': { closeSheet(); fotoSet(id,{foto:DEL,fotoPath:DEL,fotoPos:DEL,fotoZoom:DEL}); toast('Foto excluída'); setTimeout(()=>travSheet(id),400); break; }
+    case 'fotogoogle': { const g=googleFoto(); if(g){ fotoSet(id,{foto:g,fotoPath:DEL,fotoPos:'50% 50%',fotoZoom:1}); toast('Foto da conta Google em uso'); travSheet(id); } break; }
     case 'travpick': travPick(); break;
     case 'travfrom': { const y=(PEOPLE||{})[v]; if(y) travSheet(null,Object.assign({pid:v},y)); break; }
     case 'accset': { const box=t.closest('.accs'); if(box) box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); break; }
@@ -4300,6 +4367,7 @@ document.addEventListener('click',e=>{
       const sv=k=>((r.querySelector(`.accs[data-k="${k}"] button.on`)||{}).dataset||{}).v; const acc=email&&!OWNERS.includes(email)?{r:sv('r')==='1',g:sv('g')||'n',e:sv('e')==='1'}:null;
       const cur=((S.meta.travelers||{})[tid])||{o:Date.now()}; const pid=r.dataset.pid||cur.pid||('p'+uid());
       const rec=Object.assign({},cur,{nome,cpf:q('cpf').replace(/\D/g,''),nasc:q('nasc'),email,pid}); if(acc) rec.acc=acc; else delete rec.acc; if(!email) delete rec.email;
+      const pp=(PEOPLE||{})[pid]; if(pp&&!r.dataset.id) FOTO_K.forEach(k=>{ if(pp[k]!=null) rec[k]=pp[k]; });
       const trv=Object.assign({},S.meta.travelers||{},{[tid]:rec}); closeSheet(); commit({['meta.travelers.'+tid]:rec,acl:aclOf(trv)}); peopleSave(pid,personOf(rec)); toast('Viajante salvo'); break; }
     case 'travdel': if(confirm('Tirar esta pessoa da viagem? Ela continua no cadastro para outras viagens. Os documentos enviados nesta viagem são apagados.')){ closeSheet(); const tu={}; filesOf(((S.meta.travelers||{})[id]||{}).docs).forEach(d=>Object.assign(tu,trashUpd(d.path))); const trv=Object.assign({},S.meta.travelers||{}); delete trv[id]; commit(Object.assign({['meta.travelers.'+id]:DEL,acl:aclOf(trv)},tu)); } break;
     case 'fadd': uploadSheet('act',id); break;
@@ -4548,6 +4616,7 @@ document.addEventListener('change',e=>{
   if(el.id==='importfile'){ const fl=el.files[0]; if(!fl) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.acts||!d.plan||typeof d.acts!=='object'||typeof d.plan!=='object') throw new Error('arquivo inválido'); const na=Object.keys(d.acts).length, np=Object.keys(d.plan).length; if(!na&&!np) throw new Error('o arquivo não tem atividades nem roteiro'); if(!confirm('Importar '+na+' atividades e '+np+' itens de roteiro? Isso substitui esta viagem inteira (a versão atual fica guardada como cópia neste aparelho).')){ el.value=''; return; } replaceAll(d); el.value=''; toast('Backup importado'); }catch(err){ toast('Não foi possível importar: '+err.message); } }; r.readAsText(fl); return; }
   if(el.id==='photofile'){ const fl=el.files[0]; if(fl) photoUpload(fl); return; }
   if(el.id==='avatarfile'){ const fl=el.files[0]; if(fl) avatarUpload(fl); el.value=''; return; }
+  if(el.id==='fotofile'){ const fl=el.files[0]; if(fl) fotoPick(el.dataset.id,fl); el.value=''; return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); $('#editform').querySelectorAll('input[name^="f_"],select[name^="f_"]').forEach(i=>{ if(i.value) EDF[i.name.slice(2)]=i.value; else delete EDF[i.name.slice(2)]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
   if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
