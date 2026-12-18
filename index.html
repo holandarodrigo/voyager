@@ -318,6 +318,10 @@ nav.nav .bdg{position:absolute;top:1px;left:calc(50% + 8px);background:var(--gol
 .login{min-height:70vh;display:grid;place-items:center;padding:30px 20px;text-align:center}
 .login h2{font-family:var(--serif);font-weight:var(--serifw);font-size:26px;margin-bottom:8px}
 .login p{color:var(--muted);margin-bottom:18px}
+.mdiag{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px}
+.mdiag div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.mdiag div span{color:var(--muted)}.mdiag div b{word-break:break-all;text-align:right}
+.mdiag p{margin:6px 0 0;font-size:13px}
+.mtrips{text-align:left;margin-top:14px}.mtrips>span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
 .search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field);margin-bottom:8px}
 .fchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;scrollbar-width:none}
 .fchips button{flex:0 0 auto;padding:6px 11px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper);font-size:13px;font-weight:700}
@@ -1747,14 +1751,25 @@ function render(){
 }
 document.addEventListener('focusout',()=>{ if(pendingRender) setTimeout(()=>{ if(pendingRender) render(); },500); });
 
-function missingHTML(){ const b=bakBest();
+function missingHTML(){ const b=bakBest(); const me=meEmail();
+  const dg=UI.missDiag||''; const dgT=dg==='srv-yes'?'O servidor tem esta viagem, mas a leitura ao vivo falhou. Toque em Tentar de novo.':dg==='srv-no'?'O servidor confirmou que este documento não existe.':dg.startsWith('srv-err')?'Não consegui confirmar no servidor ('+dg.slice(8)+').':dg==='busy'?'Conferindo no servidor…':'';
+  const L=(UI.missTrips||[]).filter(x=>x.id!==tripKey());
+  const row=x=>`<button class="trow" data-act="tripgo" data-v="${esc(x.id)}"><span class="grow"><b>${esc(x.title||x.id)}</b><small>${x.start?fmtDM(x.start)+' a '+fmtDM(x.end):'sem datas'}</small></span></button>`;
   return `<div class="login"><div><h2>Viagem não encontrada na nuvem</h2>
   <p>${UI.missingEmpty?'A nuvem devolveu esta viagem <b>vazia</b>, mas este aparelho tem uma cópia com dados.':'O documento desta viagem não existe mais no Firebase. Nada foi criado por cima: escolha como continuar.'}</p>
-  ${b?`<button class="btn pri" data-act="bakrestore">Restaurar a cópia deste aparelho<br><small>${esc(bakLabel(b))}</small></button>`:''}
+  <div class="mdiag"><div><span>Viagem procurada</span><b>${esc(tripKey())}</b></div><div><span>Conta</span><b>${esc(me||'sem conta')}</b></div>${dgT?`<p>${esc(dgT)}</p>`:''}</div>
+  <button class="btn pri" data-act="missretry">Tentar de novo</button>
+  ${b?`<button class="btn" style="margin-top:8px" data-act="bakrestore">Restaurar a cópia deste aparelho<br><small>${esc(bakLabel(b))}</small></button>`:''}
+  ${L.length?`<div class="mtrips"><span>Abrir outra viagem</span>${L.map(row).join('')}</div>`:''}
   <label class="btn" style="margin-top:8px">Importar backup (JSON)<input type="file" accept="application/json" id="importfile" style="display:none"></label>
   ${UI.missingEmpty?`<button class="btn" style="margin-top:8px" data-act="missingkeep">Continuar com a viagem vazia</button>`:`<button class="btn" style="margin-top:8px" data-act="missingnew">Começar esta viagem vazia</button>`}
   <p class="help" style="margin-top:12px">Se não tiver cópia, dá para voltar o banco no Console do Firebase (recuperação pontual, veja firebase/LEIA-ME.md, seção 9).</p>
   ${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`; }
+/* Na tela do aviso: confere no servidor (sem cache) e carrega a lista de viagens para abrir outra. */
+async function missProbe(){ if(!CLOUD.ref) return; UI.missDiag='busy'; render();
+  try{ const d=await CLOUD.getDocSrv(CLOUD.ref); UI.missDiag=d.exists()?'srv-yes':'srv-no'; }catch(e){ UI.missDiag='srv-err:'+(e.code||e.message||'erro'); }
+  try{ const ix=await CLOUD.getDoc(CLOUD.idx); const m=(ix.exists()&&ix.data().list)||{}; UI.missTrips=Object.entries(m).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(b.start||'').localeCompare(a.start||'')); }catch(e){ UI.missTrips=[]; }
+  if(UI.phase==='missing') render(); }
 function loginHTML(){
   return `<div class="login"><div><h2>${esc(CFG.title||'Voyager')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
   <button class="btn pri" data-act="signin">Entrar com Google</button>${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`;
@@ -3598,7 +3613,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v76';
+const APP_VER='v77';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4496,6 +4511,7 @@ document.addEventListener('click',e=>{
     case 'bakrestore': { const b=bakBest(); if(!b){ toast('Não há cópia neste aparelho'); break; }
       if(!confirm('Restaurar a cópia de '+bakLabel(b)+'? Ela substitui o que está na nuvem para esta viagem.')) break;
       replaceAll(b.data); toast('Cópia restaurada'); break; }
+    case 'missretry': location.reload(); break;
     case 'missingnew': if(confirm('Começar esta viagem vazia? Use só se tiver certeza de que não precisa dos dados antigos.')){ CLOUD.setDoc(CLOUD.ref,clean(window.buildSeed())).then(()=>{UI.phase='boot';render();}).catch(e=>toast('Não salvou: '+(e.message||e))); } break;
     case 'missingkeep': if(confirm('Continuar com a viagem vazia? A cópia deste aparelho fica guardada à parte (voyager_…_bak_old) e deixa de ser oferecida.')){ try{ [LS_BAK,LS_BAK2].forEach(k=>{ const v=localStorage.getItem(k); if(v){ localStorage.setItem(k+'_old',v); localStorage.removeItem(k); } }); }catch(e){} location.reload(); } break;
     case 'signin': if(CLOUD.signIn) CLOUD.signIn().catch(err=>{UI.err=err.message||String(err);render();}); break;
@@ -4654,7 +4670,7 @@ async function startCloud(){
     const ref=fsM.doc(db,'trips',tripKey());
     CLOUD.db=db; CLOUD.doc=fsM.doc; CLOUD.getDoc=fsM.getDoc; CLOUD.idx=fsM.doc(db,'trips','_index');
     try{ const stM=await import(base+'firebase-storage.js'); CLOUD.st={storage:stM.getStorage(app),ref:stM.ref,up:stM.uploadBytesResumable,url:stM.getDownloadURL,del:stM.deleteObject}; }catch(e){ CLOUD.st=null; }
-    CLOUD.ref=ref; CLOUD.coll=fsM.collection; CLOUD.getDocs=fsM.getDocs; CLOUD.delDoc=fsM.deleteDoc; CLOUD.updateDoc=fsM.updateDoc; CLOUD.setDoc=fsM.setDoc; CLOUD.deleteField=fsM.deleteField;
+    CLOUD.ref=ref; CLOUD.getDocSrv=fsM.getDocFromServer; CLOUD.coll=fsM.collection; CLOUD.getDocs=fsM.getDocs; CLOUD.delDoc=fsM.deleteDoc; CLOUD.updateDoc=fsM.updateDoc; CLOUD.setDoc=fsM.setDoc; CLOUD.deleteField=fsM.deleteField;
     CLOUD.signIn=async()=>{ const prov=new authM.GoogleAuthProvider(); try{ await authM.signInWithPopup(auth,prov); }catch(e){ if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)) await authM.signInWithRedirect(auth,prov); else throw e; } };
     CLOUD.signOut=()=>authM.signOut(auth);
     let unsub=null;
@@ -4674,10 +4690,10 @@ async function startCloud(){
         if(!snap.exists()){ if(!snap.metadata.fromCache&&isOwner()){
             /* Viagem conhecida (no índice, a inicial ou com cópia aqui) que sumiu: NÃO recria vazia por cima. */
             let known=IS_FIRST||!!bakBest(); if(!known){ try{ const ix=await fsM.getDoc(CLOUD.idx); known=!!(ix.exists()&&(ix.data().list||{})[tripKey()]); }catch(e){ known=true; } }
-            if(known){ UI.phase='missing'; UI.missingEmpty=false; render(); return; }
+            if(known){ UI.phase='missing'; UI.missingEmpty=false; render(); missProbe(); return; }
             fsM.setDoc(ref,clean(window.buildSeed())).catch(e=>{UI.err='Sem permissão para gravar: '+e.message;UI.phase='login';render();}); } return; }
         const d=snap.data();
-        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&!bakCount(d)&&bakBest()){ UI.phase='missing'; UI.missingEmpty=true; render(); return; }
+        if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&!bakCount(d)&&bakBest()){ UI.phase='missing'; UI.missingEmpty=true; render(); missProbe(); return; }
         S={acts:d.acts||{},plan:d.plan||{},meta:Object.assign({checks:{}},d.meta||{})}; if(!S.meta.checks) S.meta.checks={};
         if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites) bakSave();
         CLOUD.ready=true; UI.phase='app'; UI.sync= snap.metadata.hasPendingWrites?'saving':(snap.metadata.fromCache?'offline':'ok'); render(); if(!snap.metadata.fromCache) maybeMigrate();
