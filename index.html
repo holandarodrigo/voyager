@@ -1270,6 +1270,13 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .pax .sect{width:100%;height:40px;text-align:center;font-size:13.5px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;box-sizing:border-box;padding:0 4px}
 .clist{margin:4px 0 6px;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.45}
 .pill.task{background:var(--soft);color:var(--ink)}
+/* v80: leque da inclusão e famílias */
+.lqback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;margin:0 0 10px;cursor:pointer}
+.fgrid .ftile small{text-align:center;line-height:1.2}
+.lqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lqrow .opts{margin:0}.lqrow .btn{width:auto;flex:none;min-height:40px;padding:0 16px}
+#catleque{margin-top:10px}
+.alfam{display:flex;align-items:center;gap:8px;width:100%;margin:18px 0 2px;padding:6px 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:left}
+.alfam b{color:var(--ink);font-size:12px}.alfam .grow{flex:1}.alfam i{font-style:normal;font-size:16px}
 </style>
 </head>
 <body>
@@ -1431,6 +1438,21 @@ const CHIPF={
   wtype:{o:['Família e amigos','Reunião','Trabalho remoto','Outro']}
 };
 const CHKF=['class','rent'];
+/* v80: famílias dos 21 tipos (leque da inclusão, lista de atividades e filtro do dia). */
+const FAMS=[['transp','Transporte','voo',['voo','onibus','trem','maritimo','app','metro','carro']],['hosp','Hospedagem','hotel',['hotel']],['comer','Comer e beber','refeicao',['refeicao','noite']],['ver','Ver e passear','atracao',['atracao','passeio','evento','lazer']],['fazer','Fazer','esporte',['esporte','experiencia','bemestar','compras']],['tarefa','Tarefas e pessoas','logistica',['logistica','encontro','outro']]];
+const famOf=cat=>(FAMS.find(f=>f[3].includes(cat))||FAMS[5])[0];
+const famRow=k=>FAMS.find(f=>f[0]===k);
+const TDESC={voo:'Aeroporto',onibus:'Rodoviária',trem:'Estação',maritimo:'Balsa, ferry, cruzeiro',app:'Uber, táxi, transfer',metro:'Metrô, bonde, teleférico',carro:'Retirada e devolução',hotel:'Hotel, Airbnb',refeicao:'Almoço e jantar',noite:'Bar, pub, balada',atracao:'Com ingresso',passeio:'O trajeto é o programa',evento:'Show, teatro, jogo',lazer:'Praia, parque, sem ingresso',esporte:'Praticar',experiencia:'Aula ou degustação',bemestar:'Spa, termas',compras:'Lojas, feiras, outlet',logistica:'Câmbio, farmácia, chip',encontro:'Família ou trabalho',outro:'O que não cabe'};
+const TSHORT={app:'App ou táxi',metro:'Metrô e transporte',onibus:'Ônibus ou van'};
+const tLabel=k=>TSHORT[k]||(CAT[k]||CAT.outro).label;
+const lqTile=(c,icon,b,small,act,v)=>`<button type="button" class="ftile" style="--c:${c}" data-act="${act}" data-v="${v}"><span class="fic">${icon}</span><b>${esc(b)}</b><small>${esc(small)}</small></button>`;
+function lqFamsHTML(){ return `<div class="fgrid">${FAMS.map(([k,n,r,ts])=>lqTile(CAT[r].color,ico(r),n,ts.length+(ts.length>1?' tipos':' tipo'),'lqfam',k)).join('')}</div>`; }
+function lqTypesHTML(fk){ const f=famRow(fk); return `<button type="button" class="lqback" data-act="lqhome">‹ ${esc(f[1])}</button><div class="fgrid">${f[3].map(t=>lqTile(CAT[t].color,ico(t),tLabel(t),TDESC[t]||'','lqtype',t)).join('')}</div>`; }
+const lqNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function lqFindHTML(q){ const norm=lqNorm; const n=norm(q); if(!n) return lqFamsHTML(); const L=Object.keys(CAT).filter(t=>norm([CAT[t].label,tLabel(t),TDESC[t]||'',famRow(famOf(t))[1]].concat(TYPEK[t]?chipOpts(TYPEK[t]):[]).join(' ')).includes(n));
+  return L.length?`<div class="fgrid">${L.map(t=>lqTile(CAT[t].color,ico(t),tLabel(t),TDESC[t]||'','lqtype',t)).join('')}</div>`:'<div class="empty">Nenhum tipo com esse nome.</div>'; }
+/* Leque da inclusão: famílias, depois os tipos. Escolher o tipo abre o formulário com ele. */
+function lequeSheet(day){ UI.lqDay=day; openSheet(`<h3 data-back="leque">Nova atividade</h3><div class="help" style="margin:-4px 0 12px">O que vai ser?</div><div id="lqbox">${lqFamsHTML()}</div><input class="search" id="lqq" placeholder="Ou busque o tipo: show, praia, câmbio" autocomplete="off" style="margin-top:14px">`); }
 const TYPEK={passeio:'ptype',compras:'ctype',esporte:'sport',bemestar:'btype',evento:'etype',noite:'ntype',experiencia:'xtype',lazer:'ltype',logistica:'gtype',encontro:'wtype'};
 const SUGDUR={passeio:120,esporte:60,bemestar:90,evento:120,noite:120,experiencia:120,lazer:120,logistica:30,encontro:60};
 const sugDurCat=(cat,f)=>cat==='compras'?(String((f||{}).ctype||'')==='Outlet'?180:90):(SUGDUR[cat]||0);
@@ -1502,7 +1524,7 @@ const todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d
 /* ---------- Estado ---------- */
 let S = {acts:{},plan:{},meta:{checks:{}}};
 const UI = Object.assign({tab:null,day:'',rain:false,organize:false,open:new Set(),infoOpen:{},pendOpen:{},filter:'all',sync:'local',user:null,phase:'boot',err:''}, (()=>{try{return JSON.parse(localStorage.getItem(LS_UI)||'{}')}catch(e){return {}}})());
-UI.open=new Set(); if(!UI.cat) UI.cat='all'; UI.rain=false; UI.organize=false; UI.phase='boot';
+UI.open=new Set(); if(!UI.cat||UI.cat==='outro') UI.cat='all'; UI.rain=false; UI.organize=false; UI.phase='boot';
 /* ---------- Tema (claro: Postal de Inverno · escuro: Painel Noturno), por usuário ---------- */
 const LS_THEME='voyager_theme_'; try{ if(!localStorage.getItem('voyager_theme_last')&&localStorage.getItem('guia_gramado_2026_theme_last')) localStorage.setItem('voyager_theme_last',localStorage.getItem('guia_gramado_2026_theme_last')); }catch(e){}
 const SVG_SUN='M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4', SVG_MOON='M12 3a6 6 0 0 0 9 9a9 9 0 1 1-9-9Z';
@@ -1965,12 +1987,12 @@ function navHTML(){
   return `<nav class="nav">${A.r?t('dias',icn('cal'),'Dias'):''}${A.r?t('pend',icn('pend'),'Pendências',n?`<i class="bdg">${n}</i>`:''):''}${fab}${t('info',icn('info'),'Info')}${t('mais',icn('mais'),'Mais')}</nav>`;
 }
 /* v72: filtro por categoria em janela (grade 3×2, todos do mesmo tamanho). */
-function filtroDlg(){ const ds=selDays(); const cnt=k=>{ let n=0; ds.forEach(iso=>placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(k==='all'||(k==='transp'?TRANSP.includes(a.cat):(FGRP[a.cat]||a.cat)===k)) n++; })); return n; };
+function filtroDlg(){ const ds=selDays(); const cnt=k=>{ let n=0; ds.forEach(iso=>placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(k==='all'||catIn(a.cat,k)) n++; })); return n; };
   const cur=UI.cat||'all';
   openSheet(`<h3>Filtrar o dia</h3><div class="fgrid">${CATF.map(([k,l,ic])=>{ const n=cnt(k), c=ic?(CAT[ic]||CAT.outro).color:'var(--pri)'; return `<button class="ftile ${cur===k?'on':''} ${n?'':'zero'}" style="--c:${c}" data-act="catf" data-v="${k}" ${n||cur===k?'':'disabled'}><span class="fic">${ic?ico(ic):icn('grid')}</span><b>${l}</b><small>${n} ${n===1?'item':'itens'}</small></button>`; }).join('')}</div>`,true); }
-const FGRP={passeio:'atracao',esporte:'atracao',evento:'atracao',experiencia:'atracao',lazer:'atracao',bemestar:'atracao',noite:'refeicao',compras:'outro',logistica:'outro',encontro:'outro'};
-const CATF=[['all','Tudo',''],['atracao','Atração','atracao'],['hotel','Hospedagem','hotel'],['refeicao','Restaurante','refeicao'],['transp','Transporte','voo'],['outro','Outro','outro']];
-function catMatch(a){ const c=UI.cat||'all'; return c==='all'||(c==='transp'?TRANSP.includes(a.cat):(FGRP[a.cat]||a.cat)===c); }
+const CATF=[['all','Tudo','']].concat(FAMS.map(([k,n,r])=>[k,n,r]));
+const catIn=(cat,c)=>c==='all'||(famRow(c)?famOf(cat)===c:cat===c);
+function catMatch(a){ return catIn(a.cat,UI.cat||'all'); }
 function selDays(){ return UI.multi? DAYS.filter(d=>UI.sel.includes(d.iso)).map(d=>d.iso) : [UI.day]; }
 function daysBar(){
   const t=todayISO(); const all=UI.multi&&UI.sel.length===DAYS.length;
@@ -1986,7 +2008,7 @@ function daysBar(){
     const on=UI.multi? UI.sel.includes(d.iso) : UI.day===d.iso;
     return `<button class="dchip ${on?'on':''} ${t===d.iso?'today':''} ${d.iso<t?'past':''}" data-act="day" data-v="${d.iso}" aria-pressed="${on}"><small>${WD[d.wd]}</small><b>${d.n}</b>${(()=>{const x=wxDay(d.iso);return x&&x.w&&x.w.pp>=60?'<i class="wd">💧</i>':'';})()}${alld?'<i class="dot g"></i>':pend?'<i class="dot"></i>':''}</button>`;
   }).join('')+`<button class="dchip dmulti ${UI.multi?'on':''}" data-act="daymulti" aria-pressed="${!!UI.multi}"><small>Vários</small><b>☑</b></button></div>`;
-  const ds=selDays(); const cnt=k=>{ let n=0; ds.forEach(iso=>placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(k==='all'||(k==='transp'?TRANSP.includes(a.cat):(FGRP[a.cat]||a.cat)===k)) n++; })); return n; };
+  const ds=selDays(); const cnt=k=>{ let n=0; ds.forEach(iso=>placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(k==='all'||catIn(a.cat,k)) n++; })); return n; };
   if(!UI.multi) h+=`<div class="qtools"><button class="qb ${UI.rain?'on':''}" data-act="rain" aria-pressed="${!!UI.rain}">${icn('rain')}Chuva</button><button class="qb" data-act="search">${icn('search')}Buscar</button>${UI.pmode?'':`<button class="qb qf ${UI.cat&&UI.cat!=='all'?'on':''}" data-act="filtro" aria-label="Filtrar por categoria">${icn('filter')}Filtro${UI.cat&&UI.cat!=='all'?'<i class="qbn">1</i>':''}</button>`}<button class="qb pri" data-act="openadd" data-day="${UI.day}">${icn('plus')}Adicionar</button></div>`;
   if(UI.pmode) return h+'</div>';
   if(UI.multi) h+='<div class="cats">'+CATF.map(([k,l,ic])=>{ const n=cnt(k); if(k!=='all'&&!n&&UI.cat!==k) return ''; const c=ic?(CAT[ic]||CAT.outro).color:'var(--pri)';
@@ -2891,7 +2913,7 @@ function multiView(){
   ds.forEach(iso=>{ const d=DAYS.find(x=>x.iso===iso); const list=placements(iso); const shown=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list)); if(!shown.length) return; total+=shown.length;
     h+=`<section class="mday"><h3><button data-act="day1" data-v="${iso}">${WD[d.wd]} ${d.n}${dayTitle(d)?' · '+esc(dayTitle(d)):''}</button><small>${shown.length}</small></h3><ol class="tl">`+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid); const c=(CAT[S.acts[p.act].cat]||CAT.outro).color;
       return tlLi(pid,p,i,list,c); }).join('')+'</ol></section>'; });
-  const cl=(CATF.find(x=>x[0]===(UI.cat||'all'))||CATF[0])[1];
+  const cl=(CATF.find(x=>x[0]===(UI.cat||'all'))||[0,(CAT[UI.cat]||{}).label||'Tudo'])[1];
   return `<div class="msum">${ds.length} dia(s) · ${total} item(ns)${(UI.cat||'all')!=='all'?' · '+esc(cl):''}</div>`+(h||'<div class="empty">Nada desta categoria nos dias selecionados.</div>');
 }
 function nextHTML(iso,list){
@@ -3762,7 +3784,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v79';
+const APP_VER='v80';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4120,11 +4142,12 @@ function actListHTML(inline){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; const O=U
   let L=all.filter(a=>(!fit||(actDurMin(a)>0&&actDurMin(a)<=fit.e-fit.s&&!TRANSP.includes(a.cat)&&!EVL[a.cat]))&&(O.f==='all'||(O.f==='in')===inR(a))&&(!nq||norm(a.name+' '+Object.values(a.f||{}).join(' ')).includes(nq)));
   const nk=a=>{ const f=(plOf(a.id)[0]||[])[1]; return f?f.day+(f.time||'99:99'):'9999'; }; const srt={durd:(x,y)=>actDurMin(y)-actDurMin(x),dura:(x,y)=>(actDurMin(x)||1e9)-(actDurMin(y)||1e9),next:(x,y)=>nk(x).localeCompare(nk(y)),days:(x,y)=>plOf(y.id).length-plOf(x.id).length,az:()=>0}[O.sort]||(()=>0);
   L.sort((x,y)=>srt(x,y)||x.name.localeCompare(y.name));
-  const groups=Object.keys(CAT).map(k=>[k,L.filter(a=>a.cat===k)]).filter(([,g])=>g.length);
+  const groups=Object.keys(CAT).map(k=>[k,L.filter(a=>a.cat===k)]).filter(([,g])=>g.length); const shut=UI.alShut||{};
   const chips=[['all','Todas',all.length],['in','No roteiro',nIn],['out','Fora',all.length-nIn]].map(([k,l,n])=>`<button class="${O.f===k?'on':''}" data-act="alf" data-v="${k}">${l} <b>${n}</b></button>`).join('');
   const so=ASORT.find(x=>x[0]===O.sort)||ASORT[0];
   const head=`<input class="search" id="${inline?'alqi':'sq'}" placeholder="Buscar atividade da viagem" value="${esc(O.q)}" autocomplete="off"><div class="two" style="margin:8px 0"><button class="btn pri" data-act="create" data-day="${UI.day}">＋ Criar nova atividade</button><button class="btn" data-act="ainew" data-day="${UI.day}">✨ Criar com IA</button></div><div class="alch">${chips}<button class="alsort" data-act="alsort">${icn('sort')}${so[1]}</button></div>`;
-  const body=groups.map(([k,g])=>`<div class="alg" style="--c:${CAT[k].color}">${ico(k)}${esc(CAT[k].label)} <span>${g.length}</span></div>${g.map(alRow).join('')}`).join('')||'<div class="empty">Nada encontrado.</div>';
+  const body=FAMS.map(([fk,fn,,ts])=>{ const G=groups.filter(([k])=>ts.includes(k)); if(!G.length) return ''; const n=G.reduce((s,[,g])=>s+g.length,0); const op=nq||!shut[fk];
+    return `<button type="button" class="alfam" data-act="alfam" data-v="${fk}" aria-expanded="${op}"><b>${esc(fn)}</b><span>${n}</span><span class="grow"></span><i>${op?'⌄':'›'}</i></button>`+(op?G.map(([k,g])=>`<div class="alg" style="--c:${CAT[k].color}">${ico(k)}${esc(CAT[k].label)} <span>${g.length}</span></div>${g.map(alRow).join('')}`).join(''):''); }).join('')||'<div class="empty">Nada encontrado.</div>';
   return head+body; }
 /* Volta um passo para a lista (sem fechar e reabrir: mexer no histórico duas vezes saía do app). */
 function backToList(){ const has=SHSTK.some(x=>/data-back="acts"/.test(x.html)); if(!has){ closeSheet(); render(); return; } UI.relist=true; SHSKIP=true; try{ history.back(); }catch(e){ SHSKIP=false; UI.relist=false; SHSTK.pop(); SHDEPTH=Math.max(0,SHDEPTH-1); actsSheet(); } }
@@ -4317,14 +4340,14 @@ function editSync(){ const r=$('#editform'); if(!r) return; const g=n=>((r.query
   const hd=r.querySelector('#hdur'); const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const dv=hhmmMin(g('pdur')), tv=hhmmMin(g('time'));
   if(hd&&!EVL[c]) hd.textContent=durHelp(c,EDEV)+(dv&&tv!=null?` Termina às ${hhmm((tv+dv)%1440)}.`:'');
   if(hd&&c==='hotel'&&EDEV!=='end') hd.textContent=durHelp(c,EDEV)+(dv&&tv!=null?` Livre a partir de ${hhmm((tv+dv)%1440)}.`:''); }
-function editSheet(pid,newDay){ if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
-  const isNew=!pid; const p=isNew?{day:newDay,role:'opc',slot:'',time:'',tag:'',done:false}:S.plan[pid]; const a=isNew?defaultAct('atracao'):S.acts[p.act];
+function editSheet(pid,newDay,newCat){ if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
+  const isNew=!pid; const p=isNew?{day:newDay,role:'opc',slot:'',time:'',tag:'',done:false}:S.plan[pid]; const a=isNew?defaultAct(CAT[newCat]?newCat:'atracao'):S.acts[p.act];
   const sel=(name,val,opts)=>`<select name="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const optc=(name,val,opts)=>`<div class="opts">${opts.map(([v,l,c])=>`<label${c?` style="--c:${c}"`:''}><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}>${l}</label>`).join('')}</div>`;
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
   openSheet(`<h3>${isNew?'Nova atividade':'Editar'}</h3><div id="editform" data-pid="${pid||''}" data-newday="${newDay||''}">
   ${grp('Básico',`
-   <div class="field"><label>Categoria</label>${optc('cat',a.cat,Object.entries(CAT).map(([k,v])=>[k,ico(k)+' '+v.label,v.color]))}</div>
+   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div></div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
    ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
    <div class="two"><div class="field"><label>Dia</label>${sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]))}</div><div class="field"><label id="ltday">${timeLabel(a.cat,EDEV)}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="time" value="${esc(p.time||timeOf(a,EDEV,p))}"></div></div>
@@ -4680,7 +4703,18 @@ document.addEventListener('click',e=>{
     case 'search': UI.optFor=null; UI.fit=null; searchSheet(''); setTimeout(()=>{const i=$('#sq'); if(i) i.focus();},300); break;
     case 'addfilter': addSheet(day,v,($('#addq')||{}).value); break;
     case 'addplace': { closeSheet(); UI.day=day; saveUI(); if(UI.tab!=='dias'){UI.tab='dias';} addPlace(id,day); toast('Adicionado a '+dayShort(day)); break; }
-    case 'create': editSheet(null,day); break;
+    case 'create': lequeSheet(day); break;
+    case 'cattrocar': { const b=$('#catleque'); if(!b) break; b.hidden=!b.hidden; if(!b.hidden){ b.innerHTML=lqTypesHTML(famOf(($('#editform [name="cat"]')||{}).value)).replace('data-act="lqhome"','data-act="lqfams"'); } break; }
+    case 'lqfams': { const b=$('#catleque')||$('#lqbox'); if(b) b.innerHTML=lqFamsHTML(); break; }
+    case 'lqhome': { const b=$('#catleque')||$('#lqbox'); if(b) b.innerHTML=lqFamsHTML(); const q=$('#lqq'); if(q) q.value=''; break; }
+    case 'lqfam': { const f=famRow(v); if(!f) break; const inForm=!!t.closest('#catleque');
+      if(f[3].length===1&&!inForm){ editSheet(null,UI.lqDay||UI.day,f[3][0]); break; }
+      const b=inForm?$('#catleque'):$('#lqbox'); if(b) b.innerHTML=lqTypesHTML(v); break; }
+    case 'lqtype': { if(!CAT[v]) break; if(t.closest('#catleque')){ const r=$('#editform'); const inp=r&&r.querySelector('[name="cat"]'); if(!inp) break; const lb=inp.closest('label');
+        lb.style.setProperty('--c',CAT[v].color); lb.innerHTML=`<input type="radio" name="cat" value="${v}" checked>${ico(v)} ${esc(CAT[v].label)}`; const fm=$('#catfam'); if(fm) fm.textContent=famRow(famOf(v))[1]; $('#catleque').hidden=true;
+        lb.querySelector('input').dispatchEvent(new Event('change',{bubbles:true})); break; }
+      editSheet(null,UI.lqDay||UI.day,v); break; }
+    case 'alfam': { UI.alShut=UI.alShut||{}; UI.alShut[v]=!UI.alShut[v]; alRefresh(); break; }
     case 'bakrestore': { const b=bakBest(); if(!b){ toast('Não há cópia neste aparelho'); break; }
       if(!confirm('Restaurar a cópia de '+bakLabel(b)+'? Ela substitui o que está na nuvem para esta viagem.')) break;
       replaceAll(b.data); toast('Cópia restaurada'); break; }
@@ -4742,7 +4776,7 @@ document.addEventListener('change',e=>{
   commit({[b]:val},true);
 });
 document.addEventListener('paste',e=>{ const t=e.target; if(!(t.classList&&t.classList.contains('cpn'))) return; const txt=(e.clipboardData||window.clipboardData).getData('text'); if(/[\n;]/.test(txt.trim())){ e.preventDefault(); t.value=txt; cpAdd(t.dataset.id); } });
-document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='leitq'){ const q=e.target.value; clearTimeout(window.__lq); window.__lq=setTimeout(()=>leitFind(q),200); return; } if(e.target.id==='alqi'){ const q=e.target.value; UI.al.q=q; clearTimeout(window.__sqi); window.__sqi=setTimeout(()=>{ render(); const i=$('#alqi'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='inct'&&UI.inc){ UI.inc.time=e.target.value||''; clearTimeout(window.__it); window.__it=setTimeout(()=>{ const y=$('#sheet').scrollTop; incRender(); $('#sheet').scrollTop=y; },700); return; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ UI.al.q=q; actsSheet(); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
+document.addEventListener('input',e=>{ if(e.target.id==='lqq'){ const b=$('#lqbox'); if(b) b.innerHTML=lqFindHTML(e.target.value); return; } if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='leitq'){ const q=e.target.value; clearTimeout(window.__lq); window.__lq=setTimeout(()=>leitFind(q),200); return; } if(e.target.id==='alqi'){ const q=e.target.value; UI.al.q=q; clearTimeout(window.__sqi); window.__sqi=setTimeout(()=>{ render(); const i=$('#alqi'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='inct'&&UI.inc){ UI.inc.time=e.target.value||''; clearTimeout(window.__it); window.__it=setTimeout(()=>{ const y=$('#sheet').scrollTop; incRender(); $('#sheet').scrollTop=y; },700); return; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ UI.al.q=q; actsSheet(); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
 document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- Atualização de roteiro (v2) ---------- */
