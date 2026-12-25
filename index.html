@@ -570,7 +570,25 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .pc.pdrag{z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.35);outline:2px solid var(--gold);transition:none}
 .pc.pclash{outline-color:var(--must)}
 .pc.drg{min-height:40px}
-.prs{position:absolute;right:2px;bottom:0;width:48px;height:16px;touch-action:none;cursor:ns-resize}
+.prs{position:absolute;right:0;width:46px;height:16px;touch-action:none;cursor:ns-resize;z-index:2}
+.prs.t{top:0}.prs.b{bottom:0}
+.prs::after{content:'';position:absolute;right:7px;width:24px;height:4px;border-radius:2px;background:var(--muted);opacity:.8}
+.prs.t::after{top:3px}.prs.b::after{bottom:3px}
+.pc.pdrag .prs::after{background:var(--gold);opacity:1}
+.pmk{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--soft);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.pmk svg,.cmk svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plim{position:absolute;left:58px;right:0;height:0;border-top:2px solid var(--gold);z-index:4;pointer-events:none}
+.plim span{position:absolute;right:0;top:-9px;font-size:10.5px;font-weight:800;color:var(--ongold);background:var(--gold);padding:0 6px;border-radius:4px;line-height:16px}
+.cnrow{display:flex;align-items:flex-start;gap:8px}.cnrow .cname{flex:1;min-width:0}
+.cmk{display:inline-flex;align-items:center;gap:4px;flex:none;margin-top:2px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--soft);padding:3px 8px;border-radius:8px}
+.chpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-basis:100%}
+.chpair .chip{justify-content:center;text-align:center;min-height:26px}
+.tpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tpills button{min-height:34px;padding:0 13px;border-radius:17px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
+.tpills button.on{background:#FFFFFF;color:#12262A}
+.cadd .tpills{flex-basis:100%;margin:0}
+.pcsheet .card{margin:0}
+.mknote{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45;color:var(--ink)}
 .prs:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 35%,transparent)}
 .phelp{font-size:10.5px;color:var(--muted);margin:-6px 2px 12px}
 .toast .tundo{margin-left:12px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--onpri) 18%,transparent);color:var(--onpri);font-weight:800;font-size:13px}
@@ -849,9 +867,10 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .tkchip.grp{border-style:dashed}
 .tkchip i{font-style:normal;opacity:.7}
 .cpill .cpc{border:0;border-left:1.5px solid var(--line);background:none;padding:0 8px;font-size:14px}
-.cadd{display:flex;gap:6px;margin-top:6px}
+.cadd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cadd input{flex:1;min-width:0;border:1.5px dashed var(--line);border-radius:10px;padding:7px 9px;background:var(--field);font-size:16px}
-.cadd .cpt{flex:.9}
+.cadd .cpt{flex:1 1 100%}
+.cadd .cpn{flex:1 1 0}
 .cadd .btn{padding:6px 12px}
 .isscard{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--issue);border-radius:14px;padding:4px 12px;margin-bottom:10px}
 .isscard .iss:first-child{border-top:0}
@@ -1813,6 +1832,7 @@ function openSheet(html,dlg){
 }
 /* Sai de verdade: fecha tudo e devolve o histórico do navegador ao estado anterior */
 function closeSheet(){
+  UI.pcard=null;
   if(UI.pmv){ UI.pmv=null; setTimeout(render,0); }
   UI.enc=null;
   $('#backdrop').classList.remove('on'); $('#sheet').classList.remove('on'); SHSTK=[]; SHCUR=null;
@@ -1865,6 +1885,7 @@ function render(){
   const dd=$('.days'), cc=$('.cats'), qq=$('.quick'); if(dd) dd.scrollLeft=sx.d; if(cc) cc.scrollLeft=sx.c; if(qq) qq.scrollLeft=sx.q;
   if(UI.centerDay&&dd){ UI.centerDay=false; const on=dd.querySelector('.dchip.on[data-act="day"]'); if(on){ const l=on.offsetLeft-(dd.clientWidth-on.offsetWidth)/2; if(on.offsetLeft<dd.scrollLeft||on.offsetLeft+on.offsetWidth>dd.scrollLeft+dd.clientWidth) dd.scrollLeft=Math.max(0,l); } }
   window.scrollTo(0,y);
+  if(UI.pcard) cardSheetRefresh();
 }
 document.addEventListener('focusout',()=>{ if(pendingRender) setTimeout(()=>{ if(pendingRender) render(); },500); });
 
@@ -2950,7 +2971,8 @@ function arrTime(a,p){ const t=hm(p&&p.time); if(t==null) return (p&&p.time)||''
 function headTime(a,p,ev,evT){ const t=p.time||'';
   if(a.cat==='evento'&&t&&(a.f||{}).gates) return `Portões ${esc(a.f.gates)} · Início ${esc(t)}`;
   if(a.cat==='hotel'&&ev==='start'&&t){ const ci=evTime(a,'start'); return ci&&ci!==t?`Chegar ${esc(t)} · Check-in ${esc(ci)}`:esc(t); }
-  if(t&&earlyMin(a,p)) return `Chegar ${esc(arrTime(a,p))} · ${markLbl(a)} ${esc(t)}`;
+  if(t&&earlyMin(a,p)) return markOf(a,p)?`Chegar ${esc(arrTime(a,p))}`:`Chegar ${esc(arrTime(a,p))} · ${markLbl(a)} ${esc(t)}`;
+  if(t&&markOf(a,p)) return '';
   return esc(t||evT||''); }
 const earlyCI=(a,p,ev)=>{ if(a.cat!=='hotel'||ev!=='start') return ''; const t=hm(p.time), ci=evTime(a,'start'); return t!=null&&ci&&t<hm(ci)?ci:''; };
 function cardStatus(a,p){
@@ -2966,7 +2988,7 @@ function chipsHTML(a,p){
   const c=[];
   if(a.cover && (a.cat==='atracao'||a.cat==='outro')){ const cv=COVER[a.cover]; c.push(`<span class="chip ${cv[2]}">${cv[0]} ${cv[1]}</span>`); }
   if(a.cost && a.cat==='atracao') c.push(a.cost==='free'?'<span class="chip free">🆓 Grátis</span>':'<span class="chip paid">💰 Pago</span>');
-  badges(a,p).forEach(b=>c.push(`<span class="chip ${b.c}">${esc(b.t)}</span>`));
+  { const B=badges(a,p).map(b=>`<span class="chip ${b.c}">${esc(b.t)}</span>`); if(B.length>=2) c.push(`<div class="chpair">${B.slice(0,2).join('')}</div>`+B.slice(2).join('')); else B.forEach(x=>c.push(x)); }
   { const ci=earlyCI(a,p,evOf(a,pidOf(p),p)); if(ci) c.push(`<span class="chip maybe">Antes das ${ci}: confirme check-in antecipado</span>`); }
   const av=avail(a,p.day);
   if(av==='closed') c.push('<span class="chip bad">⛔ Fechado neste dia</span>');
@@ -3007,20 +3029,22 @@ function codeHTML(a){
   return `<div class="codeline" data-noexp><label>${lbl}${L.length>1?` · ${L.length}`:''}</label>${isBooked(a)?pnrHTML(a):''}${isBooked(a)?paxHTML(a):''}
    ${groups.map(g=>`<div class="cg">${g.t?`<div class="cgt">${esc(g.t)} · ${g.L.length}</div>`:''}<div class="cpills">${g.L.map(x=>`<span class="cpill"><button class="cpv" data-act="cpedit" data-id="${a.id}" data-v="${esc(x.id)}">${codeWho(x)?`<small>${esc(codeWho(x))}</small>`:''}<code>${esc(x.v)}</code></button>${(()=>{ const ff=ROUTE.includes(a.cat)?null:fileOfCode(a,x); return ff?`<a class="cpo" href="${esc(ff.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(tipoInfo(FTIPOS,ff.tipo)[2])}">${tipoInfo(FTIPOS,ff.tipo)[1]}</a>`:''; })()}<button class="cpc" data-act="copytxt" data-v="${esc(x.v)}" aria-label="Copiar">📋</button></span>`).join('')}</div></div>`).join('')}
    ${ticketChipsHTML(a)}
-   <div class="cadd"><input class="cpt" data-id="${a.id}" list="cptl-${a.id}" value="${esc(curT)}" placeholder="Título (ex.: Planetário)" autocomplete="off"><input class="cpn" data-id="${a.id}" placeholder="${a.cat==='voo'?'Localizador':'Nº'} e Enter" autocomplete="off" spellcheck="false" enterkeyhint="enter"><button class="btn" data-act="cpadd" data-id="${a.id}" aria-label="Adicionar">＋</button><datalist id="cptl-${a.id}">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div></div>`;
+   <div class="cadd">${titles.length?`<div class="tpills">${titles.map(t=>`<button type="button" class="${!(UI.cptNew||{})[a.id]&&t===curT?'on':''}" data-act="cptpick" data-id="${a.id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="${(UI.cptNew||{})[a.id]?'on':''}" data-act="cptnew" data-id="${a.id}">+ Novo título</button></div>`:''}<input class="cpt" data-id="${a.id}" list="cptl-${a.id}" value="${esc((UI.cptNew||{})[a.id]?'':curT)}" placeholder="Título (ex.: Planetário)" autocomplete="off"${titles.length&&!(UI.cptNew||{})[a.id]?' hidden':''}><input class="cpn" data-id="${a.id}" placeholder="${a.cat==='voo'?'Localizador':'Nº'} e Enter" autocomplete="off" spellcheck="false" enterkeyhint="enter"><button class="btn" data-act="cpadd" data-id="${a.id}" aria-label="Adicionar">＋</button><datalist id="cptl-${a.id}">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div></div>`;
 }
 function cpAdd(aid){
   const a=S.acts[aid]; if(!a) return; const n=document.querySelector(`.cpn[data-id="${aid}"]`), t=document.querySelector(`.cpt[data-id="${aid}"]`);
   const vals=String(n&&n.value||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean); if(!vals.length){ toast('Digite o número'); return; }
-  const title=(t&&t.value||'').trim(); UI.cpt=UI.cpt||{}; UI.cpt[aid]=title;
+  const title=titleMatch(a,(t&&t.value||'').trim()); UI.cpt=UI.cpt||{}; UI.cpt[aid]=title; if(UI.cptNew) delete UI.cptNew[aid];
   const L=getCodes(a).concat(vals.map(v=>({id:'',t:title,v,who:''})));
   const ae=document.activeElement; const refocus=ae&&ae.classList&&ae.classList.contains('cpn'); if(ae&&ae.blur) ae.blur();
   codesCommit(a,L); if(refocus) setTimeout(()=>{ const nn=document.querySelector(`.cpn[data-id="${aid}"]`); if(nn) nn.focus({preventScroll:true}); },60);
 }
+/* v82: título digitado que já existe (sem acento, sem maiúsculas) vira o que já existe, para não criar outro grupo. */
+function titleMatch(a,t){ if(!t) return t; const n=x=>lqNorm(x).replace(/\s+/g,' ').trim(); const hit=[...new Set(getCodes(a).map(x=>x.t).filter(Boolean))].find(x=>n(x)===n(t)); return hit||t; }
 function cpSheet(aid,cid){
   const a=S.acts[aid]; const x=getCodes(a).find(y=>y.id===cid); if(!x) return; const tv=travelers();
   openSheet(`<h3>${esc(CODELBL[a.cat]||'Código')} · ${esc(a.name)}</h3><div id="cpform" data-id="${aid}" data-v="${esc(cid)}">
-   <div class="field"><label>Título (agrupa os códigos)</label><input type="text" name="t" value="${esc(x.t||'')}" placeholder="Ex.: Planetário, Admissão geral"></div>
+   <div class="field"><label>Título (agrupa os códigos)</label><input type="text" name="t" value="${esc(x.t||'')}" placeholder="Ex.: Planetário, Admissão geral">${(()=>{ const T=[...new Set(getCodes(a).map(y=>y.t).filter(Boolean))]; return T.length?`<div class="tpills" id="cptpills">${T.map(t=>`<button type="button" class="${t===x.t?'on':''}" data-act="cpsett" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''; })()}</div>
    <div class="field"><label>Número</label><input type="text" name="v" value="${esc(x.v)}" spellcheck="false" autocomplete="off"></div>
    ${tv.length?`<div class="field"><label>De qual viajante</label><select name="who"><option value="">—</option>${tv.map(t=>`<option value="${t.id}" ${x.who===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></div>`:''}
    <div class="btns"><button class="btn pri" data-act="cpsave">Salvar</button><button class="btn" data-act="copytxt" data-v="${esc(x.v)}">📋 Copiar</button><button class="btn danger" data-act="cpdel">Excluir</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
@@ -3047,13 +3071,21 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   h+=`<div class="prail"></div>`;
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
-    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs" aria-label="Puxe para mudar a duração"></span>':''}</div>`; });
+    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
-  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Segure o cartão e arraste para mudar o horário. Puxe a alça para mudar a duração só neste dia.</div>`;
+  h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Toque para abrir o card. Segure e arraste para mudar o horário. Puxe a alça de cima para mudar o início e a de baixo para mudar o fim.</div>`;
   return h; }
 function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; const t=x.st!=null?`${x.early?'Chegar ':''}${fmtM(x.st)}${end}`:'';
-  return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${x.p.dur>0?' · ajustada':''}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button><button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`; }
+  return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${x.p.dur>0?' · ajustada':''}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button>${markOf(x.a,x.p)?`<span class="pmk">${CLOCKSVG}${esc(markOf(x.a,x.p))}</span>`:''}<button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`; }
+/* v82: no planejador, tocar no bloco abre o card por cima, sem sair do planejador. */
+function cardSheetHTML(pid){ const p=S.plan[pid]; if(!p||!S.acts[p.act]) return ''; const a=S.acts[p.act];
+  return `<h3 data-back="pcard">${esc(a.name)} · ${dayShort(p.day)}</h3><div class="pcsheet tli open" style="--c:${(CAT[a.cat]||CAT.outro).color};display:block"><div class="tlc">${cardHTML(pid,p,0,placements(p.day))}</div></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="pgoviagem" data-pid="${pid}">Ver no modo viagem</button><button class="btn pri" data-act="sheetclose">Voltar ao planejador</button></div>`; }
+function cardSheet(pid){ if(!S.plan[pid]) return; UI.pcard=pid; UI.open.add(pid); openSheet(cardSheetHTML(pid)); }
+function cardSheetRefresh(){ if(!UI.pcard||typeof sheetIsOpen!=='function'||!sheetIsOpen()||!SHCUR||!/data-back="pcard"/.test(SHCUR.html)) return;
+  const ae=document.activeElement; if(ae&&ae.closest&&ae.closest('#sheet')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  if(!S.plan[UI.pcard]){ closeSheet(); UI.pcard=null; return; } const sh=$('#sheet'); const y=sh.scrollTop; sheetPaint(cardSheetHTML(UI.pcard),false); sh.scrollTop=y; }
 function poptDlg(pid){ const p=S.plan[pid]; if(!p) return; const L=placements(p.day); const K=kidsIn(pid,L); const a=S.acts[p.act];
   const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[actDur(b)?'visita '+actDur(b):'',b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
     return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">Trocar</button></div>`; }).join('');
@@ -3144,34 +3176,52 @@ const PSNAP=5;
 let PD=null, PDskip=0;
 function pdXY(e){ const t=e.touches?e.touches[0]||e.changedTouches[0]:e; return t.clientY; }
 function pdStart(e){ if(!UI.pmode||PD) return; const h=e.target.closest('.prs'), c=e.target.closest('.pc.drg'); if(!c||e.target.closest('.popt')) return;
-  const pid=c.dataset.pc; const o={pid,el:c,y0:pdXY(e),st:+c.dataset.st,dur:+c.dataset.dur,early:+c.dataset.early||0,mode:h?'dur':'wait',on:false};
-  if(h){ o.on=true; o.dur=o.dur>o.early?o.dur:o.early+60; c.classList.add('pdrag'); if(e.cancelable) e.preventDefault(); }
+  const pid=c.dataset.pc; const o={pid,el:c,y0:pdXY(e),st:+c.dataset.st,dur:+c.dataset.dur,early:+c.dataset.early||0,mode:h?(h.classList.contains('t')?'top':'dur'):'wait',on:false};
+  if(h){ o.on=true; o.dur=o.dur>o.early?o.dur:o.early+60; c.classList.add('pdrag'); if(e.cancelable) e.preventDefault();
+    /* v82: limites pela atividade vizinha (sem trajeto ainda). */
+    const p=S.plan[pid], a=S.acts[p.act]; o.mark=!!markOf(a,p); o.mk0=o.st+o.early; const end=o.st+o.dur;
+    const F=planItems(p.day).filter(x=>x.pid!==pid&&!x.sug&&x.st!=null);
+    const prevs=F.filter(x=>x.st<o.st).map(x=>x.st+(x.dur||0)); o.lo=prevs.length?Math.min(o.st,Math.max(...prevs)):0;
+    const nexts=F.filter(x=>x.st>=o.st).map(x=>x.st); o.hi=nexts.length?Math.max(end,Math.min(...nexts)):1440;
+    o.loName=''; if(prevs.length){ const pv=F.filter(x=>x.st<o.st).sort((x,y)=>(y.st+(y.dur||0))-(x.st+(x.dur||0)))[0]; o.loName=pv.a.name; } }
   else o.tm=setTimeout(()=>{ o.on=true; o.mode='move'; c.classList.add('pdrag'); try{navigator.vibrate&&navigator.vibrate(12);}catch(_){} },350);
   PD=o; }
 function pdMove(e){ const o=PD; if(!o) return; const dy=pdXY(e)-o.y0;
   if(!o.on){ if(Math.abs(dy)>8){ clearTimeout(o.tm); PD=null; } return; }
   if(e.cancelable) e.preventDefault(); const {T0,PX}=UI.psc; const dm=Math.round(dy/PX/PSNAP)*PSNAP;
   if(o.mode==='move'){ o.nst=Math.max(0,Math.min(1435,o.st+dm)); o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.top=o.el.style.top; }
-  else { o.ndur=Math.max(o.early+5,Math.min(720,o.dur+dm)); const hh=Math.max(36,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
-  const st=o.nst!=null?o.nst:o.st, du=o.ndur!=null?o.ndur:o.dur; const sm=o.el.querySelector('.pcn small'); if(sm){ sm.textContent=fmtM(st)+(du?'–'+fmtM(st+du):'')+(o.mode==='dur'?' · '+fmtD(du):''); sm.className=''; }
+  else if(o.mode==='top'){ const end=o.st+o.dur; const up=o.mark?Math.min(o.mk0,end-5):end-5; o.nst=Math.max(o.lo,Math.min(up,o.st+dm)); o.ndur=end-o.nst;
+    o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; o.el.style.height=Math.max(36,Math.round(o.ndur*PX))+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b){ b.style.top=o.el.style.top; b.style.height=Math.round(o.ndur*PX)+'px'; }
+    pdLim(o.lo,o.loName); }
+  else { o.ndur=Math.max(o.early+5,Math.min(720,o.hi-o.st,o.dur+dm)); const hh=Math.max(36,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
+  const st=o.nst!=null?o.nst:o.st, du=o.ndur!=null?o.ndur:o.dur; const sm=o.el.querySelector('.pcn small'); if(sm){ sm.textContent=(o.mode==='top'&&o.mark?'Chegar ':'')+fmtM(st)+(du?'–'+fmtM(st+du):'')+(o.mode!=='move'?' · '+fmtD(du):''); sm.className=''; }
   pdEdges(o.el,st,du); o.el.classList.toggle('pclash',pdClash(o.pid,st,du)); }
+/* v82: linha do limite de cima (fim da atividade anterior) enquanto puxa a borda de cima. */
+function pdLim(m,name){ const sc=$('.pscale'); if(!sc||!UI.psc||!m) return; let l=sc.querySelector('.plim'); if(!l){ l=document.createElement('div'); l.className='plim'; l.innerHTML='<span></span>'; sc.appendChild(l); }
+  l.style.top=Math.round((m-UI.psc.T0)*UI.psc.PX)+'px'; l.querySelector('span').textContent='limite '+fmtM(m)+(name?' · fim de '+name:''); }
 /* v76: início e fim nas bordas do bloco enquanto arrasta. */
 function pdEdges(el,st,du){ let a=el.querySelector('.pe1'), b=el.querySelector('.pe2'); if(!a){ a=document.createElement('em'); a.className='pe pe1'; el.appendChild(a); } if(!b){ b=document.createElement('em'); b.className='pe pe2'; el.appendChild(b); } a.textContent=fmtM(st); b.textContent=du?fmtM(st+du):''; b.style.display=du?'':'none'; }
 function pdClash(pid,st,du){ return planItems(S.plan[pid].day).some(x=>x.pid!==pid&&!x.sug&&x.st!=null&&x.dur&&st<x.st+x.dur&&x.st<st+(du||1)); }
 function pdEnd(){ const o=PD; if(!o) return; clearTimeout(o.tm); PD=null; if(!o.on) return; PDskip=Date.now();
   const p=S.plan[o.pid]; const nst=o.nst!=null?o.nst:o.st, ndur=o.ndur!=null?o.ndur:o.dur;
-  if(nst===o.st&&ndur===o.dur){ render(); return; }
-  UI.pmv={pid:o.pid,mk:nst+o.early,dur:Math.max(0,ndur-o.early),early:o.early}; pmvDlg(); }
+  if(nst===o.st&&ndur===o.dur&&+o.el.dataset.dur>o.early){ render(); return; }
+  if(o.mode==='top'&&o.mark){ const end=nst+ndur; UI.pmv={pid:o.pid,mk:o.mk0,dur:Math.max(0,end-o.mk0),early:Math.max(0,o.mk0-nst),top:true,mark:true}; }
+  else UI.pmv={pid:o.pid,mk:nst+o.early,dur:Math.max(0,ndur-o.early),early:o.early,top:o.mode==='top',from:o.st+o.early};
+  pmvDlg(); }
 /* v76: soltar o bloco pede confirmação. Só a duração muda aqui; o início fica onde foi solto. */
 function pmvDlg(){ const m=UI.pmv; if(!m) return; const p=S.plan[m.pid], a=S.acts[p.act]; const st=m.mk-m.early, en=m.mk+m.dur;
-  openSheet(`<h3>Mover ${esc(a.name)}?</h3><div class="encok" style="margin:0;padding:0;border:0"><b>${m.early?'Chegar às '+fmtM(st)+', ':''}Das ${fmtM(m.mk)} às ${fmtM(en)}</b></div>
-  <div class="field" style="margin-top:12px"><label>Duração</label><input type="text" inputmode="none" readonly class="tin" placeholder="—" autocomplete="off" id="mvdur" name="mvdur" value="${m.dur?hhmm(m.dur):''}"><div class="help">Mudar a duração ajusta só o fim. O início fica ${fmtM(m.mk)}.</div></div>
+  const ttl=m.mark?`Chegar mais cedo a ${esc(a.name)}?`:m.top?`Mudar ${esc(a.name)}?`:`Mover ${esc(a.name)}?`;
+  const line=m.mark?`Chegar ${fmtM(st)} · Início ${fmtM(m.mk)} · Fim ${fmtM(en)}`:`${m.early?'Chegar às '+fmtM(st)+', ':''}Das ${fmtM(m.mk)} às ${fmtM(en)}`;
+  const note=m.mark?`<div class="mknote"><span class="cmk">${CLOCKSVG}${fmtM(m.mk)}</span><span>Tem hora marcada. Puxar para cima não muda o horário marcado: vira chegar antes de ${hhmm(m.early)}.</span></div>`:m.top?`<div class="help">Você puxou a borda de cima: o início foi de ${fmtM(m.from)} para ${fmtM(m.mk)}. O fim continua ${fmtM(en)}.</div>`:'';
+  openSheet(`<h3>${ttl}</h3><div class="encok" style="margin:0;padding:0;border:0"><b>${line}</b></div>${note}
+  <div class="field" style="margin-top:12px"><label>Duração neste dia</label><input type="text" inputmode="none" readonly class="tin" placeholder="—" autocomplete="off" id="mvdur" name="mvdur" value="${m.dur?hhmm(m.dur):''}"><div class="help">Mudar a duração ajusta só o fim. O início fica ${fmtM(m.mk)}.</div></div>
   <div class="btns"><button class="btn pri" data-act="pmvok">Sim</button><button class="btn" data-act="pmvno">Não</button></div>`,true); }
 function pmvOk(){ const m=UI.pmv; if(!m) return; const p=S.plan[m.pid], a=S.acts[p.act]; const dv=hhmmMin(($('#mvdur')||{}).value); const t=fmtM(m.mk); const upd={}, undo={};
   if(t!==p.time){ upd['plan.'+m.pid+'.time']=t; upd['plan.'+m.pid+'.order']=computeOrder(p.day,{...p,time:t},m.pid); undo['plan.'+m.pid+'.time']=p.time||DEL; undo['plan.'+m.pid+'.order']=p.order||0; }
-  const old=dayDurMin(a,p); const nd=dv==null?0:dv; if(nd!==old){ upd['plan.'+m.pid+'.dur']=nd; undo['plan.'+m.pid+'.dur']=p.dur!=null?p.dur:DEL; }
+  const old=dayDurMin(a,p); const nd=dv==null?0:dv; if(nd!==old||(nd>0&&!(p.dur>0))){ upd['plan.'+m.pid+'.dur']=nd; undo['plan.'+m.pid+'.dur']=p.dur!=null?p.dur:DEL; }
+  if(earlyOn(a)&&m.early!==earlyMin(a,p)){ upd['plan.'+m.pid+'.early']=m.early; undo['plan.'+m.pid+'.early']=p.early!=null?p.early:DEL; }
   UI.pmv=null; closeSheet(); if(!Object.keys(upd).length){ render(); return; }
-  commit(upd); render(); toastUndo(`${a.name}: ${t}${nd?'–'+fmtM(m.mk+nd):''}`,()=>{ commit(undo); render(); }); }
+  commit(upd); render(); toastUndo(`${a.name}: ${m.early?'chegar '+fmtM(m.mk-m.early)+', ':''}${t}${nd?'–'+fmtM(m.mk+nd)+'. Duração neste dia gravada.':''}`,()=>{ commit(undo); render(); }); }
 function toastUndo(m,fn){ toast(m); const t=$('.toast'); const b=document.createElement('button'); b.className='tundo'; b.textContent='Desfazer'; b.onclick=()=>{ t.style.display='none'; fn(); }; t.appendChild(b); clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',5000); }
 document.addEventListener('touchstart',pdStart,{passive:false}); document.addEventListener('touchmove',pdMove,{passive:false}); document.addEventListener('touchend',pdEnd); document.addEventListener('touchcancel',pdEnd);
 document.addEventListener('mousedown',e=>{ if(e.button===0) pdStart(e); }); document.addEventListener('mousemove',e=>{ if(PD) pdMove(e); }); document.addEventListener('mouseup',pdEnd);
@@ -3204,8 +3254,8 @@ function cardHTML(pid,p,i,list){
   const rainA = UI.rain && !p.done && a.cat==='atracao' && a.cover==='a';
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
-  <div class="chead" data-act="toggle" data-pid="${pid}">${ico(a.cat)}<span>${ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${p.time||evT?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main"><h3 class="cname">${esc(a.name)}</h3>${durHTML(a,p)}${subHTML(a,p)}${a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
+  <div class="chead" data-act="toggle" data-pid="${pid}">${ico(a.cat)}<span>${ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${subHTML(a,p)}${a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
   <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
@@ -3784,7 +3834,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v81';
+const APP_VER='v82';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4121,6 +4171,10 @@ function earlyMin(a,p){ if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=
 const EVDUR={hotel:{start:60},carro:{start:40,end:30}};
 function evDurMin(a,p,ev){ ev=ev||evOf(a,pidOf(p),p); if(ev==='mid') return 0; if(p&&p.dur>0) return +p.dur; if(p&&p.dur===0) return 0; return (EVDUR[a.cat]||{})[ev]||0; }
 /* Rótulo do horário marcado no card ("Chegar 08:00 · Voo 10:00") */
+/* v82: hora marcada do agendamento (Horário marcado e já marcado). Aparece à direita do título; a linha do tempo mostra a chegada. */
+function markOf(a,p){ if(!a||a.sched!=='time'||!a.schedDone) return ''; if(a.schedDate&&p&&p.day&&a.schedDate!==p.day) return ''; return a.schedTime||(p&&p.time)||''; }
+const CLOCKSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2"></path></svg>';
+function cnameHTML(a,p){ const m=markOf(a,p); const h=`<h3 class="cname">${esc(a.name)}</h3>`; return m?`<div class="cnrow">${h}<span class="cmk" aria-label="Hora marcada ${esc(m)}">${CLOCKSVG}${esc(m)}</span></div>`:h; }
 const markLbl=a=>a.cat==='voo'?'Voo':ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)?'Saída':'Início';
 const actDurMin=a=>durMin(actDur(a))||0;
 function plOf(id){ return actPlacements(id).filter(([,p])=>DAYS.some(d=>d.iso===p.day)).sort(([,x],[,y])=>x.day.localeCompare(y.day)||String(x.time||'').localeCompare(String(y.time||''))); }
@@ -4542,8 +4596,11 @@ document.addEventListener('click',e=>{
     case 'aiapply': aiApply(); break;
     case 'cpadd': cpAdd(id); break;
     case 'cpedit': cpSheet(id,v); break;
+    case 'cptpick': { UI.cpt=UI.cpt||{}; UI.cpt[id]=v; UI.cptNew=UI.cptNew||{}; delete UI.cptNew[id]; render(); cardSheetRefresh(); break; }
+    case 'cptnew': { UI.cptNew=UI.cptNew||{}; UI.cptNew[id]=true; render(); cardSheetRefresh(); setTimeout(()=>{ const i=document.querySelector(`#sheet .cpt[data-id="${id}"]`)||document.querySelector(`.cpt[data-id="${id}"]`); if(i) i.focus(); },60); break; }
+    case 'cpsett': { const i=$('#cpform [name="t"]'); if(i) i.value=v; document.querySelectorAll('#cptpills button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); break; }
     case 'cpsave': { const r=$('#cpform'); const a=S.acts[r.dataset.id]; const cid=r.dataset.v; const q=n=>{ const e=r.querySelector(`[name="${n}"]`); return e?e.value.trim():''; }; if(!q('v')){ toast('Informe o número'); break; }
-      const L=getCodes(a).map(x=>x.id===cid?Object.assign({},x,{t:q('t'),v:q('v'),who:q('who')}):x); closeSheet(); codesCommit(a,L); toast('Salvo'); break; }
+      const L=getCodes(a).map(x=>x.id===cid?Object.assign({},x,{t:titleMatch(a,q('t')),v:q('v'),who:q('who')}):x); closeSheet(); codesCommit(a,L); toast('Salvo'); break; }
     case 'cpdel': { const r=$('#cpform'); const a=S.acts[r.dataset.id]; const cid=r.dataset.v; closeSheet(); codesCommit(a,getCodes(a).filter(x=>x.id!==cid)); toast('Número excluído'); break; }
     case 'issign': { const x=(S.meta.issues||{})[id]||{}; commit({['meta.issues.'+id+'.ign']:x.ign?DEL:true}); toast(x.ign?'Voltou para a lista':'Ignorado'); break; }
     case 'cpfshow': UI.cpf=UI.cpf||{}; UI.cpf[id]=!UI.cpf[id]; render(); break;
@@ -4616,7 +4673,8 @@ document.addEventListener('click',e=>{
     case 'pmode': UI.pmode=v||''; saveUI(); render(); break;
     case 'popt': poptDlg(pid); break;
     case 'poptswap': closeSheet(); optSwap(pid); break;
-    case 'pgo': UI.pmode=''; saveUI(); { const p=S.plan[pid]; UI.day=p.day; UI.open.add(pid); render(); setTimeout(()=>{ const el=document.querySelector(`[data-pid="${pid}"].card`); if(el) el.scrollIntoView({block:'center'}); },60); } break;
+    case 'pgo': cardSheet(pid); break;
+    case 'pgoviagem': closeSheet(); UI.pcard=null; UI.pmode=''; saveUI(); { const p=S.plan[pid]; UI.day=p.day; UI.open.add(pid); render(); setTimeout(()=>{ const el=document.querySelector(`[data-pid="${pid}"].card`); if(el) el.scrollIntoView({block:'center'}); },60); } break;
     case 'pfit': { const [a,b]=String(v).split('-').map(Number); UI.fit={day,s:a,e:b}; UI.optFor=null; UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=''; openSheet(`<h3 data-back="acts">Encaixar: ${fmtM(a)} a ${fmtM(b)} (${fmtD(b-a)})</h3><div class="help">Mostra só o que cabe nesse tempo (pela duração). INCLUIR já vem com o dia e o horário ${fmtM(a)}.</div>${actListHTML(false)}`); break; }
     case 'optadd': { const p=S.plan[pid]; UI.optFor={pid,day:p.day}; UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=''; openSheet(`<h3 data-back="acts">Opção de ${esc(S.acts[p.act].name)}</h3><div class="help">Toque em INCLUIR na atividade que será opção dela em ${dayShort(p.day)}.</div>${actListHTML(false)}`); break; }
     case 'unplace': closeSheet(); commit({['plan.'+pid]:DEL}); toast('Tirado do dia. Continua na biblioteca.'); break;
