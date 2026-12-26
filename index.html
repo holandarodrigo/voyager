@@ -3069,6 +3069,7 @@ function cpSheet(aid,cid){
 /* ===== Modo planejamento (v69, mockup Planejamento 1) =====
    Um dia por tela, escala de horas proporcional. A escala vai de 8h a 22h e se adapta (amplia) se houver atividade antes ou depois.
    Barra grossa: duração das fixas; sem duração = ponto "sem duração". Lacunas ≥ 45 min entre fixas, com Encaixar. */
+const PCMIN=50;
 function planDur(a,p){ if(EVL[a.cat]) return evDurMin(a,p); if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)){ const f=a.f||{}; const d=hm(f.dep||p.time||''), o=arrOf(f); const r=o&&hm(o.t); if(d!=null&&r!=null) return (r-d+1440)%1440; return 0; }
   return dayDurMin(a,p)||durMin((a.f||{}).dur||'')||0; }
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
@@ -3078,8 +3079,10 @@ function planGaps(it){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st
   for(let i=1;i<F.length;i++){ const e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
   let T0=480, T1=1320; T.forEach(x=>{ T0=Math.min(T0,Math.floor(x.st/60)*60); T1=Math.max(T1,Math.ceil((x.st+(x.dur||30))/60)*60); }); T1=Math.min(T1,1440+120);
-  const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0)); const PX=Math.max(.42,Math.min(1.1,avail/(T1-T0)));
-  const y=m=>Math.round((m-T0)*PX); const H=y(T1); UI.psc={T0,T1,PX};
+  const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0));
+  /* v85: no mínimo 48 px por hora, e a escala cresce até o bloco mais curto (com duração) ter altura para o nome e o horário. A tela rola. */
+  const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
+  const y=m=>Math.round((m-T0)*PX); const H=Math.max(y(T1),...T.map(x=>y(x.st)+Math.max(PCMIN,Math.round((x.dur||0)*PX))))+12; UI.psc={T0,T1,PX};
   const G=planGaps(it); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
   const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
   let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
@@ -3088,7 +3091,7 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   h+=`<div class="prail"></div>`;
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
-    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
+    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
   h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Toque para abrir o card. Segure e arraste para mudar o horário. Puxe a alça de cima para mudar o início e a de baixo para mudar o fim.</div>`;
@@ -3208,9 +3211,9 @@ function pdMove(e){ const o=PD; if(!o) return; const dy=pdXY(e)-o.y0;
   if(e.cancelable) e.preventDefault(); const {T0,PX}=UI.psc; const dm=Math.round(dy/PX/PSNAP)*PSNAP;
   if(o.mode==='move'){ o.nst=Math.max(0,Math.min(1435,o.st+dm)); o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.top=o.el.style.top; }
   else if(o.mode==='top'){ const end=o.st+o.dur; const up=o.mark?Math.min(o.mk0,end-5):end-5; o.nst=Math.max(o.lo,Math.min(up,o.st+dm)); o.ndur=end-o.nst;
-    o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; o.el.style.height=Math.max(36,Math.round(o.ndur*PX))+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b){ b.style.top=o.el.style.top; b.style.height=Math.round(o.ndur*PX)+'px'; }
+    o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; o.el.style.height=Math.max(PCMIN,Math.round(o.ndur*PX))+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b){ b.style.top=o.el.style.top; b.style.height=Math.round(o.ndur*PX)+'px'; }
     pdLim(o.lo,o.loName); }
-  else { o.ndur=Math.max(o.early+5,Math.min(720,o.hi-o.st,o.dur+dm)); const hh=Math.max(36,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
+  else { o.ndur=Math.max(o.early+5,Math.min(720,o.hi-o.st,o.dur+dm)); const hh=Math.max(PCMIN,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
   const st=o.nst!=null?o.nst:o.st, du=o.ndur!=null?o.ndur:o.dur; const sm=o.el.querySelector('.pcn small'); if(sm){ sm.textContent=(o.mode==='top'&&o.mark?'Chegar ':'')+fmtM(st)+(du?'–'+fmtM(st+du):'')+(o.mode!=='move'?' · '+fmtD(du):''); sm.className=''; }
   pdEdges(o.el,st,du); o.el.classList.toggle('pclash',pdClash(o.pid,st,du)); }
 /* v82: linha do limite de cima (fim da atividade anterior) enquanto puxa a borda de cima. */
@@ -3857,7 +3860,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v84';
+const APP_VER='v85';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
