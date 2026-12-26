@@ -742,6 +742,8 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .mtt{flex:1;min-width:0;text-align:left;background:none;color:var(--ink);padding:0}.mtt b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtt small{color:var(--muted);font-size:12px}
 .t2.mini .tr{display:flex;gap:6px}
 .dexp .cota{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.ohaib{margin:0 0 10px}.ohaib .help{margin:6px 0 0}
+.ohr.aifill,.oxr.aifill{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 70%,transparent);border-radius:10px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
 .dexp .db.docs{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 .dexp .db.docs small{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--onpri) 22%,transparent);font-size:11.5px;font-weight:800;line-height:18px}
 .dexp.only{padding:6px}.dexp.only .db.docs{flex:1}
@@ -2371,7 +2373,8 @@ function fileRow(x,L,delAct,delId){
   const ti=tipoInfo(L,x.tipo); const who=x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):''; const kind=delAct==='ddel'?'doc':'act';
   const tipo=x.tipo==='outro'&&(x.rotulo||x.rotuloIA)?(x.rotulo||x.rotuloIA):(FTIPO_CURTO[x.tipo]||ti[2]); const sub=who||(kind==='act'?'Grupo':friendlyName(x,kind,delId));
   const B=(act,lbl,txt,cls)=>`<button class="fb ${cls||''}" data-act="${act}" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="${lbl}" title="${lbl}">${txt}</button>`;
-  const ai=kind==='act'?(x.leit?B('leit','Ver texto lido pela IA','Texto','tx'):(CFG.firebase&&(CFG.ai||{}).recaptchaSiteKey&&/pdf|image/.test(x.mime||'pdf')?B('leitread','Ler com IA','Ler','tx off'):'')):'';
+  /* v100: a leitura acontece sozinha ao enviar; o botão por arquivo só mostra o texto lido. */
+  const ai=kind==='act'&&x.leit?B('leit','Ver texto lido pela IA','Texto','tx'):'';
   return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,kind,delId))}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(tipo)}</b><small>${esc(sub)}</small></span><span class="go">Abrir ↗</span></a><div class="fbar">${ai}${B('fdl','Baixar com nome amigável','⤓ Baixar')}${B('fren','Renomear','✎ Nome')}${B(delAct,'Excluir arquivo','✕','del')}</div></div>`;
 }
 function fileRec(kind,id,fid){ return kind==='doc'?((((S.meta.travelers||{})[id]||{}).docs||{})[fid]):(((S.acts[id]||{}).files||{})[fid]); }
@@ -2382,6 +2385,9 @@ async function fileDownload(kind,id,fid){ const x=fileRec(kind,id,fid); if(!x) r
     if(!r){ if(!navigator.onLine) throw new Error('sem internet e o arquivo não está guardado neste aparelho'); toast('Baixando…'); r=await fetch(x.url,{mode:'cors'}); if(!r.ok) throw new Error('HTTP '+r.status); }
     const b=await r.blob(); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); toast('Salvo como "'+nm+'"');
   }catch(e){ toast('Não foi possível baixar: '+((e&&e.message)||e)); } }
+/* v100: leitura automática ao enviar (PDF ou imagem). Guarda só a transcrição; o card não muda. Silenciosa: se falhar, o arquivo entra em "Ler os que faltam". */
+async function leitAuto(actId,fid,blob){ try{ if(!CFG.firebase||!(CFG.ai||{}).recaptchaSiteKey||!/pdf|image/.test((blob&&blob.type)||'')) return; await aiInit(); const a=S.acts[actId]; if(!a) return;
+    const doc=jsonFrom(await AIX.read([{text:aiReadPrompt(a.cat,JSON.stringify({name:a.name,cat:a.cat}))},{inlineData:{mimeType:blob.type,data:await fileB64(blob)}}])); await leitSave(actId,fid,doc); }catch(e){ console.warn('leitura automática',e); } }
 /* Tipo "Outro": a IA lê o arquivo e sugere um título curto. Silencioso: se falhar, fica o nome derivado do original. */
 async function fileAiTitle(kind,id,fid,blob){ try{ if(!CFG.firebase||!(CFG.ai||{}).recaptchaSiteKey) return; await aiInit();
     const t=jsonFrom(await AIX.read([{text:'Este é um documento de viagem. Responda só JSON {"titulo":"..."} com um título curto em português (2 a 5 palavras) que diga do que se trata, sem datas nem nomes de pessoas. Exemplos: "Seguro viagem", "Voucher do hotel", "Comprovante de pagamento", "Mapa do parque".'},{inlineData:{mimeType:blob.type||'application/pdf',data:await fileB64(blob)}}]));
@@ -2460,6 +2466,7 @@ async function sendFiles(){
       const rec={tipo,nome:f.name,path,url,size:f.size,mime:f.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''}; if(vj) rec.viajante=vj;
       commit({[(kind==='act'?'acts.'+id+'.files.':'meta.travelers.'+id+'.docs.')+fid]:rec});
       if(kind==='act'&&tipo==='outro') fileAiTitle('act',id,fid,f);
+      if(kind==='act') leitAuto(id,fid,f);
     }catch(e){ toast(stErr(e)); return; }
   }
   toast(fl.length>1?fl.length+' arquivos enviados':'Arquivo enviado');
@@ -2857,7 +2864,7 @@ async function leitSave(actId,fid,doc){ if(!CLOUD.ready||!doc) return; const tex
 async function leitSheet(actId,fid){ const x=((S.acts[actId]||{}).files||{})[fid]; if(!x) return; const nm=friendlyName(Object.assign({id:fid},x),'act',actId);
   openSheet(`<h3>Leitura do documento</h3><div class="help">Carregando…</div>`);
   let L=null; try{ L=await leitGet(fid); }catch(e){ openSheet(`<h3>Leitura do documento</h3><div class="help">Não foi possível abrir: ${esc((e&&e.message)||e)}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
-  if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Este arquivo ainda não tem leitura guardada.</div><div class="btns"><button class="btn pri" data-act="leitread" data-id="${actId}" data-v="${fid}">Ler com IA</button><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
+  if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Este arquivo ainda não tem leitura guardada. Os enviados agora são lidos sozinhos; os antigos, em Mais › Dados e conta › Ler os que faltam.</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
   leitRender(L,nm,x.url,x.tipo==='outro'||!x.tipo,`<button class="btn" data-act="leitread" data-id="${actId}" data-v="${fid}" data-re="1">Ler de novo</button>`); }
 async function leitShowId(lid,nm,url,showRes){ openSheet(`<h3>Leitura do documento</h3><div class="help">Carregando…</div>`); let L=null;
   try{ L=await leitGet(lid); }catch(e){} if(!L){ openSheet(`<h3>Leitura do documento</h3><div class="help">Leitura não encontrada.</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
@@ -3826,7 +3833,7 @@ function expandHTML(pid,p,a){
   // 7. funcionamento na semana (recolhido)
   if(['atracao','refeicao'].includes(a.cat)){
     const known=(a.openWd&&a.openWd.length)||(a.openDates&&a.openDates.length)||(a.warnWd&&a.warnWd.length);
-    h+=`<details class="xsec xweek"><summary><h4>Funcionamento nos dias da viagem</h4></summary><div class="wk">${DAYS.map(d=>{const v=avail(a,d.iso);return `<span class="${v==='unk'?'':v} ${d.iso===p.day?'cur':''}"><b>${d.n}</b>${WD[d.wd]}</span>`}).join('')}</div><div class="help">${known?'Verde abre · amarelo confirmar · vermelho fechado.':'Sem restrição de dias conhecida (use Editar para registrar).'}</div></details>`;
+    h+=`<details class="xsec xweek"><summary><h4>Funcionamento nos dias da viagem</h4></summary><div class="wk">${DAYS.map(d=>{const v=avail(a,d.iso);return `<span class="${v==='unk'?'':v} ${d.iso===p.day?'cur':''}"><b>${d.n}</b>${WD[d.wd]}</span>`}).join('')}</div><div class="help">${known?'Verde abre · amarelo confirmar · vermelho fechado.':'Sem restrição de dias conhecida (use Editar para registrar).'}</div>${!known&&!(a.openH&&Object.keys(a.openH).length)&&aiOn()&&canEdit()?`<div class="btns" style="margin-top:6px"><button class="btn" data-act="ohaicard" data-pid="${pid}">✨ Buscar horário com IA</button></div>`:''}</details>`;
   }
   h+=`<div class="btns"><button class="btn" data-act="edit" data-pid="${pid}">✏️ Editar</button><button class="btn" data-act="aiopen" data-id="${a.id}">✨ Completar com IA</button><button class="btn" data-act="move" data-pid="${pid}">📅 Mover de dia</button></div></div>`;
   return h;
@@ -4386,7 +4393,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v99';
+const APP_VER='v100';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4960,13 +4967,38 @@ function durMin1(t){ const m=String(t||'').trim().match(/^(\d{1,2})\s*h\s*(\d{1,
 function openHText(a){ const H=a&&a.openH; if(!H||!Object.keys(H).length) return ''; const ord=[1,2,3,4,5,6,0]; const val=i=>H[i]!=null?(H[i]||'aberto'):'fechado';
   const out=[]; let st=null, pv=null, last=null; ord.forEach(i=>{ const v=val(i); if(v===pv){ last=i; return; } if(st!=null) out.push([st,last,pv]); st=i; last=i; pv=v; }); out.push([st,last,pv]);
   return out.map(([x,y,v])=>(x===y?WD[x]:WD[x]+'–'+WD[y])+' '+v).join(' · '); }
+/* v100: horário com IA. Pesquisa na web o horário por dia da semana e as datas especiais dentro da viagem,
+   preenche o formulário e mostra a fonte. Nada fica salvo até tocar em Salvar. */
+function ohPrompt(nm,where){ const T=trip(); const D0=DAYS[0].iso, D1=DAYS[DAYS.length-1].iso;
+  return `Pesquise o horário de funcionamento atual de "${nm}"${where?', '+where:''}. Responda só com JSON, sem texto fora dele: {"semana":{"seg":"09:00-18:00","ter":...,"qua":...,"qui":...,"sex":...,"sab":...,"dom":...},"especiais":{"AAAA-MM-DD":"09:00-14:00"},"fonte":"nome do site ou da fonte"}. Em "semana", use "fechado" para dia fechado, "aberto" quando abre sem horário conhecido e null quando não souber. Horário de 24 h; se fecha depois da meia-noite, use o horário real (ex.: "18:00-01:00"). Em "especiais", liste só as datas entre ${D0} e ${D1} com horário diferente do normal (feriados, véspera e dia de Natal, véspera e dia de Ano Novo, eventos da cidade); use "fechado" para fechado. Se não achar nada confiável, responda {"semana":null,"especiais":{},"fonte":""}.`; }
+async function ohAi(){ const r=$('#editform'), box=$('#ohai'); if(!r) return; const a=S.acts[UI.ohActId]||{};
+  const nm=((r.querySelector('[name="name"]')||{}).value||a.name||'').trim(); if(!nm){ toast('Dê um nome à atividade primeiro'); return; }
+  const f=a.f||{}; const where=[f.address||'',a.city||'',(trip().city||'')].filter(Boolean).filter((x,i,L)=>L.indexOf(x)===i).join(', ');
+  const say=t=>{ if(box){ box.hidden=false; box.innerHTML=t; } }; say('Pesquisando o horário…');
+  try{ await aiInit(); const R=await AIX.web(ohPrompt(nm,where)); const d=jsonFrom(R.text); const n=ohFill(r,d);
+    const src=String(d.fonte||'').slice(0,80)||(R.chunks[0]&&R.chunks[0].title)||'';
+    say(n?`Preenchido pela IA${src?' · Fonte: '+esc(src):''}. Confira e toque em Salvar.`:'A IA não achou um horário confiável. Preencha à mão, se souber.'); }
+  catch(e){ say('Não foi possível pesquisar agora. '+esc(aiErr(e)).slice(0,200)); } }
+function ohFill(r,d){ const K={seg:1,ter:2,qua:3,qui:4,sex:5,sab:6,'sáb':6,dom:0}; let n=0; const W=(d&&d.semana)||null;
+  const hm=v=>{ const m=String(v||'').match(/(\d{1,2})[:h](\d{2})?\s*[-–às]+\s*(\d{1,2})[:h]?(\d{2})?/); if(!m) return null; const p=x=>String(x).padStart(2,'0'); return [p(m[1])+':'+(m[2]||'00'),p(m[3])+':'+(m[4]||'00')]; };
+  const mark=el=>{ if(el){ el.classList.add('aifill'); } };
+  if(W&&typeof W==='object') Object.entries(W).forEach(([k,v])=>{ const i=K[String(k).toLowerCase().slice(0,3)]; if(i==null||v==null) return;
+    const cb=r.querySelector(`input[name="wd"][value="${i}"]`), ia=r.querySelector(`[name="oh_a_${i}"]`), ib=r.querySelector(`[name="oh_b_${i}"]`); if(!cb) return;
+    const t=hm(v); const closed=/fech/i.test(String(v));
+    cb.checked=!closed; if(ia) ia.value=t?t[0]:''; if(ib) ib.value=t?t[1]:''; mark(cb.closest('.ohr')); n++; });
+  const X=(d&&d.especiais)||{}; const box=$('#oxbox'); const L=DAYS.map(x=>x.iso);
+  if(box&&X&&typeof X==='object') Object.entries(X).forEach(([dt,v])=>{ if(!L.includes(dt)) return; const t=hm(v); const closed=/fech/i.test(String(v))||!t;
+    [...box.querySelectorAll('.oxr')].forEach(row=>{ const s=row.querySelector('.oxd'); if(s&&s.value===dt) row.remove(); });
+    box.insertAdjacentHTML('beforeend',oxRow(dt,closed?'':t[0]+'–'+t[1])); mark(box.lastElementChild); n++; });
+  return n; }
 /* v76: datas especiais (feriado, véspera): a.openX = {"AAAA-MM-DD":"HH:MM–HH:MM"} ou "" para fechado. */
 function oxRow(d,v){ const t=tmParse(v||''); const L=DAYS.map(x=>x.iso); if(d&&!L.includes(d)) L.unshift(d); const sel=d||(L[0]||'');
   return `<div class="ohr oxr"><select class="oxd" aria-label="Data">${L.map(x=>`<option value="${x}" ${x===sel?'selected':''}>${fmtDM(x)}</option>`).join('')}</select>${tinH('',t.a)}<span>às</span>${tinH('',t.b)}<button type="button" class="lgx" data-act="oxdel" aria-label="Remover data">✕</button></div>`; }
-function openHoursHTML(a){ const H=a.openH||{}; const wd=a.openWd||[]; const gen=tmParse((a.f||{}).hours||'');
+const aiOn=()=>!!(CFG.firebase&&(CFG.ai||{}).recaptchaSiteKey);
+function openHoursHTML(a){ const H=a.openH||{}; const wd=a.openWd||[]; const gen=tmParse((a.f||{}).hours||''); UI.ohActId=a.id||'';
   const row=i=>{ const on=H[i]!=null||(!a.openH&&wd.includes(i)); const t=tmParse(H[i]||(on&&!a.openH?(a.f||{}).hours||'':'')); return `<div class="ohr"><label class="ohd"><input type="checkbox" name="wd" value="${i}" ${on?'checked':''}>${WD[i]}</label>${tinH('oh_a_'+i,t.a)}<span>às</span>${tinH('oh_b_'+i,t.b)}</div>`; };
   const X=a.openX||{}; const xs=Object.keys(X).sort();
-  return `<div class="field"><label>Funcionamento por dia da semana</label>${[1,2,3,4,5,6,0].map(row).join('')}<div class="btns" style="margin-top:6px"><button type="button" class="btn" data-act="ohcopy">Repetir o 1º horário nos dias marcados</button></div>
+  return `<div class="field">${aiOn()?`<div class="ohaib"><button type="button" class="btn" data-act="ohai">✨ Horário com IA</button><div id="ohai" class="help" hidden></div></div>`:''}<label>Funcionamento por dia da semana</label>${[1,2,3,4,5,6,0].map(row).join('')}<div class="btns" style="margin-top:6px"><button type="button" class="btn" data-act="ohcopy">Repetir o 1º horário nos dias marcados</button></div>
   <div style="margin:12px 0 4px"><label style="display:block;font-weight:700;font-size:13.5px;margin-bottom:6px">Datas especiais</label><div id="oxbox">${xs.map(d=>oxRow(d,X[d])).join('')}</div><div class="btns" style="margin-top:6px"><button type="button" class="btn" data-act="oxadd">＋ Data especial</button></div></div>
   <div class="help">Nenhum dia marcado = sem restrição conhecida. Com dias marcados, dia sem marca = fechado; marcado sem horário = aberto, horário não informado. Data especial vale por cima do dia da semana; sem horário, fica fechada.${(a.f||{}).openDays?' Informado antes: '+esc(a.f.openDays)+'.':''}${gen.obs&&!gen.a?' Antes: '+esc(a.f.hours)+'.':''}</div></div>`; }
 function timeFieldHTML(k,l,v,range){ const t=tmParse(v);
@@ -5502,6 +5534,8 @@ document.addEventListener('click',e=>{
     case 'buyok': { const vi=String(($('#spv')||{}).value||'').trim(); let X=null; if(vi){ X=fxRead('sp'); if(X.err){ toast(X.err); break; } } closeSheet(); buyDone(id,X&&X.v?X:null); break; }
     case 'quicksched': commit({['acts.'+id+'.schedDone']:true}); toast('Registrado. Ajuste data e hora no card.'); break;
     case 'goto': { closeSheet(); const p=S.plan[pid]; UI.tab='dias'; UI.day=p.day; UI.multi=false; UI.sel=[p.day]; UI.centerDay=true; UI.open.add(pid); saveUI(); render(); setTimeout(()=>{const el=document.querySelector(`[data-pid="${pid}"].card`); if(el) el.scrollIntoView({block:'center'});},50); break; }
+    case 'ohai': ohAi(); break;
+    case 'ohaicard': { const q=S.plan[pid]; if(!q) break; editSheet(pid); setTimeout(()=>{ const g=[...document.querySelectorAll('#editform details.fgroup')].find(x=>/Funcionamento/.test((x.querySelector('summary')||{}).textContent||'')); if(g){ g.open=true; g.scrollIntoView&&g.scrollIntoView({block:'start'}); } ohAi(); },60); break; }
     case 'ohcopy': { const r=$('#editform'); if(!r) break; const on=[...r.querySelectorAll('input[name="wd"]:checked')].map(e=>+e.value); const o=[1,2,3,4,5,6,0].find(i=>on.includes(i)&&(r.querySelector(`[name="oh_a_${i}"]`)||{}).value); if(o==null){ toast('Preencha o horário de um dia marcado'); break; }
       const A=r.querySelector(`[name="oh_a_${o}"]`).value, B=r.querySelector(`[name="oh_b_${o}"]`).value; on.forEach(i=>{ r.querySelector(`[name="oh_a_${i}"]`).value=A; r.querySelector(`[name="oh_b_${i}"]`).value=B; }); toast('Horário repetido'); break; }
     case 'resv': UI.resv=v; saveUI(); render(); break;
