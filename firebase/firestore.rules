@@ -1,6 +1,6 @@
 rules_version = '2';
-// Firestore (v49, 13/12/2026). Publicar no console: Firestore Database > Regras.
-// Administradores (Rodrigo e Cynthia) leem e gravam tudo.
+// Firestore (v98, 26/12/2026). Publicar no console: Firestore Database > Regras.
+// Administrador (um só, o dono) lê e grava tudo. Os demais entram pela lista de acesso de cada viagem.
 // Convidado: lê a viagem se o e-mail estiver em acl.emails; grava se estiver em acl.edit,
 // sem poder mudar a própria lista de acesso. _index e _people: só administradores.
 service cloud.firestore {
@@ -8,7 +8,7 @@ service cloud.firestore {
     function signed() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return request.auth.token.email.lower(); }
     function admin() {
-      return signed() && me() in ['holanda_rodrigo@hotmail.com', 'cynthia.pimenta@hotmail.com'];
+      return signed() && me() in ['holanda_rodrigo@hotmail.com'];
     }
     function inList(d, k) { return signed() && me() in d.get('acl', {}).get(k, []); }
 
