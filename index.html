@@ -1372,6 +1372,22 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .rtimes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rtimes .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ckl{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 6px}
+
+/* v89: deslocamento entre cards */
+.tleg{display:flex;gap:6px;margin:-4px 0 8px}
+.tleg .tlt{flex:0 0 34px;padding-top:0}
+.tleg .tlt:after{margin-top:0}
+.legb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:12.5px;color:var(--muted);text-align:left;min-height:34px}
+.legb .ico{flex:none}
+.legb b{color:var(--ink);font-weight:700}
+.legb .val{margin-left:auto;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legb.miss{color:var(--bad)}
+.legb .fix{margin-left:auto;color:var(--info);font-weight:700;white-space:nowrap}
+.ptrj{position:absolute;left:58px;right:0;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:8px;background:var(--soft2);color:var(--muted);font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;text-align:left;z-index:1}
+.ptrj .ico{width:16px;height:16px;border-radius:5px}.ptrj .ico svg{width:10px;height:10px}
+#legform .opts label .ico{background:var(--c);color:var(--onc)}
+.lres{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.45}
+.lres b{font-weight:800}
 </style>
 </head>
 <body>
@@ -2136,9 +2152,10 @@ function diasView(){
   const shown=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list));
   if(!list.length) h+='<div class="empty">Nada neste dia ainda. Use “Adicionar” para trazer uma atividade.</div>';
   else if(!shown.length) h+='<div class="empty">Nada desta categoria neste dia.</div>';
+  const LGS=shown.length&&(UI.cat||'all')==='all'?dayLegs(d.iso):{};
   if(shown.length) h+='<ol class="tl">'+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid);
     const c=(CAT[S.acts[p.act].cat]||CAT.outro).color;
-    return tlLi(pid,p,i,list,c);
+    return legLiHTML(d.iso,LGS,pid)+tlLi(pid,p,i,list,c);
   }).join('')+'</ol>';
   return h;
 }
@@ -2470,8 +2487,9 @@ function legGet(A,B,mode){ const k=legKey(A,B,mode);
   LEGC[k]={km:null}; const prof=mode==='pe'?'routed-foot/route/v1/foot':'routed-car/route/v1/driving'; /* van e táxi seguem a rota de carro */
   fetch(`https://routing.openstreetmap.de/${prof}/${A.lng},${A.lat};${B.lng},${B.lat}?overview=false`).then(r=>r.json()).then(j=>{
     const rt=j&&j.routes&&j.routes[0]; LEGC[k]= rt?{km:rt.distance/1000,min:rt.duration/60}:{km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(rt) routeSave(k,rt.distance/1000,rt.duration/60);
-    if(UI.metro) metroSheet(UI.metro,true); }).catch(()=>{ LEGC[k]={km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(UI.metro) metroSheet(UI.metro,true); });
+    if(UI.metro) metroSheet(UI.metro,true); legRedraw(); }).catch(()=>{ LEGC[k]={km:line*1.3,min:line*1.3/(mode==='pe'?4.5:45)*60,est:true}; if(UI.metro) metroSheet(UI.metro,true); legRedraw(); });
   return null; }
+function legRedraw(){ clearTimeout(LEGRT); LEGRT=setTimeout(()=>{ if(UI.tab==='dias') render(); const lr=$('#legres'); if(lr){ const f=$('#legform'); const L=dayLegs(f.dataset.day); const x=L[f.dataset.pid]; const md=(f.querySelector('[name="lgm"]:checked')||{}).value; if(x) lr.innerHTML=legResHTML(x,md||x.md); } },400); }
 const fkm=k=>k<1?Math.round(k*1000)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+(k<1?'':' km');
 const fmn=m=>m<60?Math.max(1,Math.round(m))+' min':Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
 const legStore = iso => ((S.meta&&S.meta.legs)||{})[dayKey(iso)]||{};
@@ -2502,6 +2520,39 @@ function dayNodes(iso,look){
   const gIn=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='arr'?'out':'in'):n.g?n.g():null), gOut=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='dep'?'in':'out'):n.g?n.g():null);
   const RMODE={voo:'aviao',trem:'trem',onibus:'onibus',maritimo:'barco'};
   return {N,ls,gIn,gOut,RMODE,ok}; }
+/* v89: trechos entre cards fixos vizinhos, por card de chegada. Mesma conta da Linha do dia (dayNodes, legGet, p.mode). */
+function legMiss(n,side){ if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
+  const a=n.kind==='pl'?n.a:S.acts[n.act]; if(!a) return ''; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; }
+function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; } const {N,gIn,gOut}=r; const out={};
+  N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; if(n.kind!=='pl'||m.kind!=='pl'||n.part==='arr'||m.pid===n.pid) return;
+    const A=gOut(m), B=gIn(n); const stored=n.p.mode; const van=!stored&&m.part==='arr'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
+    const lg=A&&B?legGet(A,B,md):null; const mi=legMiss(n,'in'), mo=legMiss(m,'out');
+    out[n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out'}; }); return out; }
+const LEGK={pe:'outros',carro:'comb',van:'uber',taxi:'uber',onibus:'onibus',metro:'publico',bonde:'bonde',telef:'telef',aviao:'aereo',trem:'trem',barco:'barco'};
+const legExpId=pid=>'lg_'+pid;
+function legExp(iso,pid){ return (((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{})[legExpId(pid)]||null; }
+const legName=n=>n.part==='arr'?'Chegada · '+((n.a.f||{}).to||n.a.name):n.a.name;
+function legLiHTML(iso,L,pid){ const x=L&&L[pid]; if(!x) return ''; const md=x.md; const lb=(MODES.find(m=>m[0]===md)||[0,'Carro'])[1]; const ex=legExp(iso,pid);
+  if(x.ms&&!x.lg){ const b=x.bad; return `<li class="tleg"><div class="tlt"></div><button class="legb miss" data-act="geofix" data-id="${b.a.id}" data-pid="${b.pid}"${b.part?` data-side="${b.badSide||x.badSide}"`:''}><span class="ico" style="--c:var(--bad)">${icn('pin')}</span><span>${esc(legName(b))} ${esc(x.ms)}: trajeto não calculado</span><span class="fix">Corrigir local</span></button></li>`; }
+  const t=x.lg?`<b>${lb}</b> · ${x.lg.est?'≈ ':''}${fkm(x.lg.km)} · ${x.lg.est?'≈ ':''}${fmn(x.lg.min)}`:`<b>${lb}</b> · calculando…`;
+  return `<li class="tleg"><div class="tlt"></div><button class="legb" style="--c:${(MODEV[md]||MODEV.carro)[1]}" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Deslocamento: ${esc(lb)}">${modeIco(md)}<span>${t}</span>${ex&&ex.v?`<span class="val">${fmtBRL(+ex.v)}</span>`:''}</button></li>`; }
+function legSheet(iso,pid){ const L=dayLegs(iso); const x=L[pid]; if(!x){ toast('Este trecho não está mais no dia'); return; } const ex=legExp(iso,pid); const d=DAYS.find(y=>y.iso===iso);
+  openSheet(`<h3>Deslocamento</h3><div id="legform" data-day="${iso}" data-pid="${pid}"><div class="help" style="margin:-6px 0 12px">${esc(legName(x.from))} → ${esc(legName(x.to))}${d?` · ${WD[d.wd]} ${d.n}`:''}</div>
+  <div class="field"><label>Como vocês vão</label><div class="opts">${MODES.map(([k,l])=>`<label style="--c:${(MODEV[k]||MODEV.carro)[1]}"><input type="radio" name="lgm" value="${k}" ${k===x.md?'checked':''}>${modeIco(k)}${l}</label>`).join('')}</div></div>
+  <div class="lres" id="legres">${legResHTML(x,x.md)}</div>
+  <div class="field"><label>Valor (opcional)</label><input type="text" class="money" name="lgv" inputmode="decimal" value="${ex&&ex.v?esc(fmtNum(+ex.v)):''}" placeholder="R$ 0,00"><div class="help" id="leghelp">${legHelp(iso,x.md)}</div></div>
+  <div class="btns"><button class="btn pri" data-act="legsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`); }
+function legHelp(iso,md){ const d=DAYS.find(y=>y.iso===iso); const k=LEGK[md]||'outros'; return `Entra em Gastos ${d?'no dia '+d.n:''}, em ${esc((exK(k)||[0,0,'Outros'])[2])}. Sem valor, nada vai para Gastos.`; }
+function legResHTML(x,md){ const lb=((MODES.find(m=>m[0]===md)||[0,'carro'])[1]).toLowerCase();
+  let lg=null; try{ const r=dayNodes(x.to.p.day,false); const n=r.N.find(z=>z.kind==='pl'&&z.pid===x.to.pid&&z.part!=='arr'); const i=r.N.indexOf(n); const m=r.N[i-1]; const a=m&&r.gOut(m), b=r.gIn(n); if(a&&b) lg=legGet(a,b,md); }catch(e){}
+  if(!lg) return x.ms?`Sem trajeto: ${esc(legName(x.bad||x.to))} ${esc(x.ms)}.`:`De ${esc(lb)}: calculando a rota…`;
+  return `De ${esc(lb)}: <b>${lg.est?'≈ ':''}${fkm(lg.km)}</b>, cerca de <b>${fmn(lg.min)}</b>${lg.est?', estimativa':''}.`; }
+function legSave(){ const r=$('#legform'); if(!r) return; const iso=r.dataset.day, pid=r.dataset.pid; const md=(r.querySelector('[name="lgm"]:checked')||{}).value; const v=parseBRL(r.querySelector('[name="lgv"]').value);
+  const L=dayLegs(iso); const x=L[pid]; const upd={}; if(md&&(!x||md!==x.md)) upd['plan.'+pid+'.mode']=md;
+  const ek='meta.exp.'+dayKey(iso)+'.'+legExpId(pid); const old=legExp(iso,pid);
+  if(v>0){ const lb=(MODES.find(m=>m[0]===md)||[0,''])[1]; upd[ek]={d:`${lb}${x?' · '+legName(x.from)+' → '+legName(x.to):''}`,v,k:LEGK[md]||'outros',ts:(old&&old.ts)||Date.now()}; } else if(old) upd[ek]=DEL;
+  closeSheet(); if(Object.keys(upd).length) commit(upd); }
+let LEGRT=0;
 /* Trechos de todos os dias por modal (Resumo). Sem localização e sem modo escolhido, o trecho não entra. */
 function tripModes(){ const C={}, KM={}, D={}; let cur=''; const add=(m,km)=>{ C[m]=(C[m]||0)+1; if(km) KM[m]=(KM[m]||0)+km; D[m]=D[m]||{}; D[m][cur]=(D[m][cur]||0)+1; };
   DAYS.forEach(d=>{ cur=d.iso; let r; try{ r=dayNodes(d.iso,false); }catch(e){ return; } const {N,ls,gIn,gOut,RMODE}=r;
@@ -3223,8 +3274,8 @@ function planDur(a,p){ if(EVL[a.cat]) return evDurMin(a,p); if(ROUTE.includes(a.
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
 const fmtD=x=>x>=60?`${Math.floor(x/60)}h${x%60?String(x%60).padStart(2,'0'):''}`:`${x} min`;
 function planItems(iso){ const L=placements(iso); return L.filter(([,p])=>!optKid(p,L)&&p.ev!=='mid').map(([pid,p])=>{ const a=S.acts[p.act]; const mk=hm(p.time||''); const e=mk!=null?earlyMin(a,p):0; const d0=planDur(a,p); return {pid,p,a,st:mk!=null?mk-e:null,mk,early:e,dur:d0?d0+e:(e||0),sug:tlOff(p),n:kidsIn(pid,L).length}; }); }
-function planGaps(it){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st-y.st); const G=[];
-  for(let i=1;i<F.length;i++){ const e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
+function planGaps(it,LG){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st-y.st); const G=[];
+  for(let i=1;i<F.length;i++){ let e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const l=LG&&LG[F[i].pid]; if(l&&l.lg) e+=Math.ceil(l.lg.min/5)*5; const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
   /* v86: a escala vai da hora cheia antes da primeira atividade até a hora cheia depois da última (sem horário: 8h a 22h). */
   let T0=480, T1=1320; if(T.length){ T0=Math.min(...T.map(x=>Math.floor(x.st/60)*60)); T1=Math.max(...T.map(x=>Math.ceil((x.st+(x.dur||30))/60)*60)); if(T1-T0<120) T1=T0+120; } T1=Math.min(T1,1440+120);
@@ -3232,12 +3283,14 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   /* v85: no mínimo 48 px por hora, e a escala cresce até o bloco mais curto (com duração) ter altura para o nome e o horário. A tela rola. */
   const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
   const y=m=>Math.round((m-T0)*PX); const H=Math.max(y(T1),...T.map(x=>y(x.st)+Math.max(PCMIN,Math.round((x.dur||0)*PX))))+12; UI.psc={T0,T1,PX};
-  const G=planGaps(it); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
+  const LGS=dayLegs(d.iso); const G=planGaps(it,LGS); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
   const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
   let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
   h+=`<div class="pscale" style="height:${H}px">`;
   for(let t=T0;t<=T1;t+=60){ if((t/60)%2&&PX<.8) continue; h+=`<div class="phr" style="top:${y(t)}px"><span>${String(Math.floor(t/60)%24).padStart(2,'0')}h</span></div>`; }
   h+=`<div class="prail"></div>`;
+  T.forEach(x=>{ const l=LGS[x.pid]; if(!l||!l.lg||x.sug) return; const fr=T.find(z=>z.pid===l.from.pid); if(!fr) return; const s0=fr.st+(fr.dur||0); const lb=(MODES.find(m=>m[0]===l.md)||[0,''])[1]; const ex=legExp(d.iso,x.pid);
+    h+=`<button class="ptrj" data-act="legedit" data-day="${d.iso}" data-pid="${x.pid}" style="top:${y(s0)}px;height:${Math.max(18,Math.round(l.lg.min*PX))}px;--c:${(MODEV[l.md]||MODEV.carro)[1]}">${modeIco(l.md)}<span>${lb} · ${l.lg.est?'≈ ':''}${fmn(l.lg.min)}${ex&&ex.v?' · '+fmtBRL(+ex.v):' · '+fkm(l.lg.km)}</span></button>`; });
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
     const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
@@ -4011,7 +4064,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v88';
+const APP_VER='v89';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4800,6 +4853,8 @@ document.addEventListener('click',e=>{
     case 'qopen': quickSheet(pid); break;
     case 'placenew': placeSheet(null); break;
     case 'placepick': plPick(v); break;
+    case 'legedit': legSheet(day||($('#legform')||{dataset:{}}).dataset.day,pid); break;
+    case 'legsave': legSave(); break;
     case 'routeopen': routeSheet(id,v||''); break;
     case 'routesave': routeSave(); break;
     case 'rttoggle': { const el=document.querySelector(`#routeform .rtx[data-iso="${v}"]`); if(el) el.classList.toggle('on'); break; }
@@ -5100,6 +5155,7 @@ document.addEventListener('change',e=>{
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); syncNew(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); const ef=$('#editform'); ef.querySelectorAll('input[name^="f_"],select[name^="f_"],textarea[name^="f_"]').forEach(i=>{ const k=i.name.slice(2); if(i.type==='radio'){ if(i.checked) EDF[k]=chipVal(ef,k); return; } if(/_x$/.test(k)) return; const v=i.type==='checkbox'?(i.checked?'sim':''):i.value; if(v) EDF[k]=v; else delete EDF[k]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
   if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
+  if(el.name==='lgm'&&el.closest('#legform')){ const f=$('#legform'); const L=dayLegs(f.dataset.day); const x=L[f.dataset.pid]; if(x){ $('#legres').innerHTML=legResHTML(x,el.value); $('#leghelp').innerHTML=legHelp(f.dataset.day,el.value); } return; }
   if(el.name&&el.name.startsWith('rk_')&&el.closest('#routeform')){ const b=el.closest('.rtx').querySelector('.rport'); if(b) b.style.display=el.value==='porto'?'':'none'; return; }
   if(el.closest&&el.closest('#editform')&&(el.name==='sseason'||/^f_/.test(el.name)||/^seat_/.test(el.name))){ syncNew(); if(el.name==='f_ctype') syncCat(); }
   if(el.classList&&el.classList.contains('fxin')){ const px=el.id.slice(0,2); fxSync(px,px==='ex'?(($('#exday')||{}).value||UI.day):UI.day,el.tagName==='SELECT'); return; }
