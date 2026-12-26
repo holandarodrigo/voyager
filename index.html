@@ -1397,6 +1397,20 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .realn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
 .realn b{color:var(--gold);font-weight:800}
 .realn.ok b{color:var(--ok)}
+/* v91: motor. Sobreposição e atraso pulsam em vermelho; folga curta fica âmbar. */
+@keyframes clashp{0%,100%{box-shadow:0 0 0 1.5px var(--bad)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 30%,transparent)}}
+.card.clash,.pc.clash{animation:clashp 1.6s ease-in-out infinite}
+.card.tight{box-shadow:0 0 0 1.5px var(--warn)}
+@media (prefers-reduced-motion:reduce){.card.clash,.pc.clash{animation:none;box-shadow:0 0 0 2px var(--bad)}}
+.flown{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13px;color:var(--bad)}
+.flown svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.flown b{font-weight:800}
+.flown.warn{color:var(--warn)}
+.flown .pushb{margin-left:auto;padding:6px 12px;border-radius:999px;border:0;background:var(--bad);color:#fff;font:inherit;font-weight:800;font-size:13px}
+.pc.hl{right:calc((100% - 58px)/2 + 2px)}
+.pc.hr{left:calc(58px + (100% - 58px)/2 + 2px)}
+.ptrj.bad{color:var(--bad)}
+.pchg{color:var(--bad);font-weight:800}.pchg.warn{color:var(--warn)}
 .nrow2{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:10px}
 .nrow2 .lbl{font-weight:800;font-size:14px}
 .nrow2 .btn{min-height:44px}
@@ -1975,7 +1989,7 @@ if(window.visualViewport){ visualViewport.addEventListener('resize',placeDlg); v
 
 /* ---------- Render ---------- */
 let pendingRender=false;
-function render(){
+function render(){ FLWC={n:(FLWC.n||0)+1};
   const ae=document.activeElement;
   if(ae && ae.closest && ae.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ pendingRender=true; return; }
   pendingRender=false;
@@ -3093,6 +3107,40 @@ function nowSave(){ const r=$('#nowform'); if(!r) return; const pid=r.dataset.pi
   if(r.dataset.mode==='real'){ upd['plan.'+pid+'.rs']=s0||DEL; upd['plan.'+pid+'.re']=e0||DEL; if(e0&&!p.done) upd['plan.'+pid+'.done']=true; if(e0&&!s0){ toast('Coloque também o início'); return; } }
   else { if(s0) upd['plan.'+pid+'.time']=s0; if(hs!=null&&he!=null&&he>hs) upd['plan.'+pid+'.dur']=he-hs; else if(e0&&hs==null){ toast('Coloque também o início'); return; } if(s0&&typeof computeOrder==='function') upd['plan.'+pid+'.order']=computeOrder(p.day,Object.assign({},p,{time:s0}),pid); }
   closeSheet(); commit(upd); if(r.dataset.mode==='real'&&e0&&!p.done) toast('Marcada como feita'); }
+/* v91: motor de reorganização. Não move nada sozinho (D10): calcula a chegada prevista em cada card
+   (fim real ou planejado do anterior + trajeto) e aponta atraso para hora marcada, folga curta e sobreposição.
+   O botão Empurrar leva o início para a chegada; o fim planejado fica, se ainda couber. */
+function fixedT(a,p){ return !!markOf(a,p)||isBooked(a)||!!(p&&p.ev==='aboard'); }
+function flowEnd(x){ const p=x.p; if(realMode(p)){ const re=hm(p.re||''), rs=hm(p.rs||'');
+    if(re!=null) return re<x.st-180?re+1440:re;
+    if(rs!=null){ let e=Math.max(x.dur?x.st+x.dur:rs, rs+Math.max(0,(x.dur||0)-(x.early||0))); if(p.day===todayISO()){ const n=hm(nowHM(p.day)); if(n!=null&&n>e) e=n; } return e; } }
+  return x.dur?x.st+x.dur:null; }
+let FLWC={};
+function dayFlow(iso){ const k=iso+'|'+(FLWC.n||0); if(FLWC[k]) return FLWC[k]; const out={};
+  const it=planItems(iso).filter(x=>!x.sug&&x.st!=null&&!x.p.ghost).sort((x,y)=>x.st-y.st||((x.p.order||0)-(y.p.order||0)));
+  if(it.length>1){ const LG=dayLegs(iso);
+    for(let i=1;i<it.length;i++){ const n=it[i]; if(n.p.done||(realMode(n.p)&&n.p.rs)) continue;
+      let pe=null, pr=null; for(let j=0;j<i;j++){ const e=flowEnd(it[j]); if(e!=null&&(pe==null||e>pe)){ pe=e; pr=it[j]; } } if(pe==null) continue;
+      const l=LG[n.pid]; const lm=l&&l.lg&&l.from&&l.from.pid===pr.pid?Math.ceil(l.lg.min/5)*5:0; const arr=pe+lm;
+      const fx=fixedT(n.a,n.p), ov=n.st<pr.st+(pr.dur||0);
+      if(fx&&n.mk!=null&&arr>n.mk) out[n.pid]={k:'late',arr,by:arr-n.mk,mk:n.mk,from:pr.pid,lm,ov};
+      else if(fx&&arr>n.st) out[n.pid]={k:'tight',arr,by:arr-n.st,early:n.early,from:pr.pid,lm,ov};
+      else if(!fx&&arr>n.st) out[n.pid]={k:'over',arr,by:arr-n.st,to:Math.ceil(arr/5)*5,from:pr.pid,lm,ov}; } }
+  FLWC[k]=out; return out; }
+function flowHTML(pid,p){ const F=dayFlow(p.day)[pid]; if(!F) return ''; const t=`Chegada prevista <b>${fmtM(F.arr%1440)}</b>`;
+  if(F.k==='late') return `<div class="flown">${NOWCLK}<span>${t}, ${fmtMin(F.by)} depois da hora marcada</span></div>`;
+  if(F.k==='tight') return `<div class="flown warn">${NOWCLK}<span>${t}, ${fmtMin(Math.max(0,F.early-F.by))} de folga em vez de ${fmtMin(F.early)}</span></div>`;
+  return `<div class="flown">${NOWCLK}<span>${t}, ${fmtMin(F.by)} depois do início</span><button class="pushb" type="button" data-act="flowpush" data-pid="${pid}">Empurrar para ${fmtM(F.to%1440)}</button></div>`; }
+function flowCls(pid,p){ const F=p&&dayFlow(p.day)[pid]; return !F?'':F.k==='tight'?'tight':'clash'; }
+function flowPush(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; const F=dayFlow(p.day)[pid];
+  if(!a||!F||F.k!=='over'){ toast('Este card não está mais sobreposto'); return; }
+  const e=earlyMin(a,p), t0=hm(p.time||''), nt=F.to+e, d=planDur(a,p), end=t0!=null&&d?t0+d:null, ntS=fmtM(nt%1440);
+  const upd={['plan.'+pid+'.time']:ntS}; let msg;
+  const own=!EVL[a.cat]&&!ROUTE.includes(a.cat);
+  if(own&&end!=null&&end-nt>=15){ upd['plan.'+pid+'.dur']=end-nt; msg=`${a.name}: ${ntS}–${fmtM(end%1440)}, o fim ficou como o planejado`; }
+  else msg=`${a.name}: começa às ${ntS}${d?`, até ${fmtM((nt+d)%1440)}`:''}${own&&end!=null?' (mantive a duração, porque não cabia até o fim planejado)':''}`;
+  if(typeof computeOrder==='function') upd['plan.'+pid+'.order']=computeOrder(p.day,Object.assign({},p,{time:ntS}),pid);
+  commit(upd); toast(msg); }
 /* v87: ordem só de exibição na lista de Cidades por período. */
 function placesShown(){ const L=places(), o=(trip().placeOrder)||[]; if(!Array.isArray(o)||!o.length) return L; const by=Object.fromEntries(L.map(x=>[x.id,x])); const out=o.map(id=>by[id]).filter(Boolean); L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
 function placeWhole(x){ const T=trip(); return (!x.start||x.start<=T.start)&&(!x.end||x.end>=T.end); }
@@ -3332,19 +3380,22 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   h+=`<div class="pscale" style="height:${H}px">`;
   for(let t=T0;t<=T1;t+=60){ if((t/60)%2&&PX<.8) continue; h+=`<div class="phr" style="top:${y(t)}px"><span>${String(Math.floor(t/60)%24).padStart(2,'0')}h</span></div>`; }
   h+=`<div class="prail"></div>`;
+  const FL=dayFlow(d.iso), HL=new Set(Object.values(FL).filter(f=>f.ov&&f.k!=='tight').map(f=>f.from));
   T.forEach(x=>{ const l=LGS[x.pid]; if(!l||!l.lg||x.sug) return; const fr=T.find(z=>z.pid===l.from.pid); if(!fr) return; const s0=fr.st+(fr.dur||0); const lb=(MODES.find(m=>m[0]===l.md)||[0,''])[1]; const ex=legExp(d.iso,x.pid);
-    h+=`<button class="ptrj" data-act="legedit" data-day="${d.iso}" data-pid="${x.pid}" style="top:${y(s0)}px;height:${Math.max(18,Math.round(l.lg.min*PX))}px;--c:${(MODEV[l.md]||MODEV.carro)[1]}">${modeIco(l.md)}<span>${lb} · ${l.lg.est?'≈ ':''}${fmn(l.lg.min)}${ex&&ex.v?' · '+fmtBRL(+ex.v):' · '+fkm(l.lg.km)}</span></button>`; });
+    /* v91: o trajeto nunca invade o bloco seguinte. Vai do fim do anterior até o início do próximo; sem espaço, não aparece, e o bloco mostra "chega HH:MM". */
+    const room=y(x.st)-y(s0), th=Math.min(Math.max(18,Math.round(l.lg.min*PX)),room); if(th<18) return;
+    h+=`<button class="ptrj ${FL[x.pid]&&FL[x.pid].k!=='tight'?'bad':''}" data-act="legedit" data-day="${d.iso}" data-pid="${x.pid}" style="top:${y(s0)}px;height:${th}px;--c:${(MODEV[l.md]||MODEV.carro)[1]}">${modeIco(l.md)}<span>${lb} · ${l.lg.est?'≈ ':''}${fmn(l.lg.min)}${ex&&ex.v?' · '+fmtBRL(+ex.v):' · '+fkm(l.lg.km)}</span></button>`; });
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
-    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
+    const dr=pDrag(x.a); const fl=FL[x.pid]; h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''} ${(fl&&fl.k!=='tight')||HL.has(x.pid)?'clash':''} ${fl&&fl.ov&&fl.k!=='tight'?'hr':HL.has(x.pid)?'hl':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x,fl)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
   h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Toque para abrir o card. Segure e arraste para mudar o horário. Puxe a alça de cima para mudar o início e a de baixo para mudar o fim.</div>`;
   return h; }
-function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; /* v85: com chegar antes, a chegada fica separada do horário da atividade ("Chegar 18:55 · 19:55–21:50"). */
+function pcInner(x,fl){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; /* v85: com chegar antes, a chegada fica separada do horário da atividade ("Chegar 18:55 · 19:55–21:50"). */
   const t=x.st==null?'':x.early&&x.mk!=null?`Chegar ${fmtM(x.st)} · ${fmtM(x.mk)}${end}`:`${fmtM(x.st)}${end}`;
   const crz=isCruise(x.a); const pnm=crz&&(x.p.ev==='port'||x.p.ev==='aboard')?(()=>{ const r=routeDay(x.a,x.p.day)||{}; return x.p.ev==='port'?`Navio ${(x.a.f||{}).ship||''} em ${cityName(r.city||'')}`.replace(/\s+/g,' '):'Volta ao navio'; })():x.a.name;
-  return `${crz?SHIPI:ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(pnm)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button>${markOf(x.a,x.p)?`<span class="pmk">${CLOCKSVG}${esc(markOf(x.a,x.p))}</span>`:''}${x.a.cat==='parada'?'':`<button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`}`; }
+  return `${crz?SHIPI:ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(pnm)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}${fl?` · <span class="pchg ${fl.k==='tight'?'warn':''}">chega ${fmtM(fl.arr%1440)}</span>`:''}</small></button>${markOf(x.a,x.p)?`<span class="pmk">${CLOCKSVG}${esc(markOf(x.a,x.p))}</span>`:''}${x.a.cat==='parada'?'':`<button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`}`; }
 /* v82: no planejador, tocar no bloco abre o card por cima, sem sair do planejador. */
 function cardSheetHTML(pid){ const p=S.plan[pid]; if(!p||!S.acts[p.act]) return ''; const a=S.acts[p.act];
   return `<h3 data-back="pcard">${esc(a.name)} · ${dayShort(p.day)}</h3><div class="pcsheet tli open" style="--c:${(CAT[a.cat]||CAT.outro).color};display:block"><div class="tlc">${cardHTML(pid,p,0,placements(p.day))}</div></div>
@@ -3526,9 +3577,9 @@ function cardHTML(pid,p,i,list){
   const sib = p.role!=='fixo' && a.cat==='refeicao' && !p.done && p.slot && list.some(([id,o])=>id!==pid&&o.done&&o.slot===p.slot&&S.acts[o.act].cat==='refeicao'&&o.day===p.day);
   const rainA = UI.rain && !p.done && a.cat==='atracao' && a.cover==='a';
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
-  let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
+  let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${flowCls(pid,p)} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
   <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
@@ -3671,6 +3722,8 @@ function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayIS
         act:x.needBuy?{a:'quickbuy',id:a.id,l:ROUTE.includes(a.cat)||a.cat==='atracao'?'Marcar comprado':'Marcar reservado'}:{a:'quicksched',id:a.id,l:'Marcar agendado'},st:'open'});
       else if(x.done){ out.push({tipo:'comprar',org:'card',obj:a.name,txt:'Comprado ou reservado'+(a.code?' · '+String(a.code).replace(/^\s*N[ºo]\s*/i,'').slice(0,60)+(String(a.code).length>60?'…':''):''),day:d,pid,cat:a.cat,st:'done'});
         if(a.buy==='done'&&a.cost!=='free'&&isOwner()&&!hideMoney()&&!paidOf(a).tot) push({tipo:'comprar',lbl:'Registrar valor',org:'card',key:'val:'+a.id,sig:'val',obj:a.name,txt:'Comprado, falta o valor',day:d,pid,cat:a.cat,act:{a:'spend',id:a.id,l:'Registrar valor'},st:'open'}); } });
+    DAYS.filter(d=>d.iso>=td||tripStatus(trip())==='trip').forEach(d=>{ const FL=dayFlow(d.iso); Object.entries(FL).forEach(([pid,f])=>{ if(f.k!=='late') return; const p=S.plan[pid], a=p&&S.acts[p.act]; if(!a) return;
+      push({tipo:'conflito',org:'auto',key:'flow:'+pid,sig:String(f.arr),obj:a.name,txt:`Chegada prevista ${fmtM(f.arr%1440)}, ${fmtMin(f.by)} depois da hora marcada (${fmtM(f.mk%1440)})`,day:d.iso,pid,cat:a.cat,act:{a:'goday',day:d.iso,l:'Abrir o dia'},st:'open'}); }); });
     (DAYS.length?continuity():[]).forEach(w=>push({tipo:'conflito',org:'auto',key:'fit:'+w.day+':'+w.t.slice(0,40),sig:w.t,obj:'Encaixe',txt:w.t,day:w.day,act:{a:'goday',day:w.day,l:'Abrir o dia'},st:'open'}));
     Object.entries(S.plan).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.done||p.nr||p.ghost||!DAYS.some(d=>d.iso===p.day)) return;
       const cs=cardStatus(a,p); if(cs==='bad'){ const closed=avail(a,p.day)==='closed'; const t=closed?'Fechado em '+WD[wdOf(p.day)].toLowerCase()+' ('+fmtDM(p.day)+'), dia em que está no roteiro':'Marcado para '+fmtDM(a.schedDate)+', mas está no roteiro de '+fmtDM(p.day);
@@ -4107,7 +4160,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v90';
+const APP_VER='v91';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4897,6 +4950,7 @@ document.addEventListener('click',e=>{
     case 'placenew': placeSheet(null); break;
     case 'placepick': plPick(v); break;
     case 'nowsheet': nowSheet(pid); break;
+    case 'flowpush': flowPush(pid); break;
     case 'nowsave': nowSave(); break;
     case 'nownow': { const r=$('#nowform'); if(!r) break; const q=S.plan[r.dataset.pid]; const i=r.querySelector(`[name="nw_${v}"]`); if(i&&q){ i.value=nowHM(q.day); i.dispatchEvent(new Event('change',{bubbles:true})); } break; }
     case 'nowclose': { const q=S.plan[pid]; if(!q) break; const u={['plan.'+pid+'.re']:v}; if(!q.done) u['plan.'+pid+'.done']=true; commit(u); toast('Encerrada às '+v); const b=t.closest('.openb'); if(b) b.remove(); break; }
