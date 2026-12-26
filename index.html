@@ -1426,6 +1426,10 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .clsr .cb{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-weight:700;font-size:13px}
 .clsr .cb.ok{background:var(--c);border-color:var(--c);color:var(--onc)}
 .clsr.done{opacity:.6}
+.pkgnow{display:flex;align-items:center;gap:10px;margin:-2px 0 10px;font-size:13.5px;color:var(--muted)}
+.pkgnow b{color:var(--ink)}
+.pkgnow .grow{flex:1;min-width:0}
+.pkgnow .btn{flex:none;width:auto;min-height:36px;padding:6px 14px}
 .clshint{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 16%,var(--soft));font-size:13.5px;line-height:1.45}
 .clshint b{font-weight:800}
 .clshint .btn{margin-top:8px;min-height:36px;width:auto;padding:6px 14px;font-size:13.5px}
@@ -3253,6 +3257,29 @@ function clsSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.cl
   if(ns.length) h+=`<div class="clsg" style="--c:${CAT.atracao.color}">${ico('atracao')}<b>Ficam Atração · ${ns.length}</b>${ns.length>1?`<button class="btn" data-act="clskeepall">Manter as ${ns.length}</button>`:''}</div>${ns.map(row).join('')}`;
   h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="sheetclose">Fechar</button></div></div>`;
   openSheet(h); }
+/* v95: Revisar despesas. Sugere centro de custo ou categoria pela régua: a categoria diz o que foi pago; o centro de custo, para qual programa. Nada muda sem toque. */
+const XFOOD=/almoc|jantar|refeic|prato|lanche|\bcafe\b|chocolate|sorvet|pipoca|bebida|\bagua\b|refri|suco|doce|crepe|fondue|pizza|churros/;
+function xrevList(){ const L=[]; Object.entries((S.meta&&S.meta.exp)||{}).forEach(([dk,m])=>{ const iso=dk.slice(1,5)+'-'+dk.slice(5,7)+'-'+dk.slice(7,9); if(!DAYS.some(d=>d.iso===iso)) return;
+  Object.entries(m||{}).forEach(([id,e])=>{ if(!e||e.rok) return; const k=exKind(e), n=nrm(e.d||''), s={}; const cur=e.a&&S.acts[e.a];
+    const g=exGuessLink(iso,e.d||''); if(g&&g!==e.a&&S.acts[g]&&!['carro','hotel'].includes(S.acts[g].cat)&&!NOLINK.includes(k)&&(!cur||['carro','hotel'].includes(cur.cat))) s.a=g;
+    if(k==='extra'&&XFOOD.test(n)) s.k=/almoc|jantar|refeic|prato|fondue|pizza/.test(n)?'refeic':'lanche';
+    else if(k==='hospx'){ if(/frigobar/.test(n)) s.k='lanche'; else if(/estacion/.test(n)) s.k='estac'; else if(/transfer/.test(n)) s.k='uber'; }
+    else if(k==='mercado'&&/padaria|cafeteria|sorvet|doceria/.test(n)) s.k='lanche';
+    else if(k==='outros'){ const x=exGuess(e.d||''); if(x&&x!=='outros') s.k=x; }
+    if(s.k===k) delete s.k; if(s.a||s.k) L.push({dk,iso,id,e,k,s}); }); }); return L.sort((x,y)=>x.iso.localeCompare(y.iso)||(x.e.ts||0)-(y.e.ts||0)); }
+function xrevSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.clsBak=Date.now(); } const L=xrevList(), b=bakBest();
+  const A=L.filter(x=>x.s.a), K=L.filter(x=>!x.s.a);
+  const row=x=>{ const kk=x.s.k||x.k; const to=[x.s.k?`<i>${esc(exK(x.s.k)[2])}</i>`:'', x.s.a?`centro <i>${esc(S.acts[x.s.a].name)}</i>`:''].filter(Boolean).join(' e ');
+    const from=`${esc(exK(x.k)[2])} · ${x.e.a&&S.acts[x.e.a]?esc(S.acts[x.e.a].name):'Avulso'}`;
+    return `<div class="clsr" style="--c:var(--x-${kk});--onc:var(--xo-${kk})"><div class="grow"><b>${esc(x.e.d||exK(x.k)[2])} · ${fmtBRL(x.e.v)}</b><small>${dayShort(x.iso)} · ${from} → ${to}</small></div><button class="cb ok" data-act="xrevok" data-day="${x.dk}" data-id="${x.id}">Aceitar</button><button class="cb" data-act="xrevkeep" data-day="${x.dk}" data-id="${x.id}">Manter</button></div>`; };
+  let h=`<h3>Revisar despesas</h3><div id="xrevform">`;
+  h+=`<div class="clsbak">${b?`Cópia de segurança feita neste aparelho em ${esc(bakLabel(b))}.`:'Não consegui fazer a cópia neste aparelho. Baixe o arquivo antes de continuar.'}<br><button class="btn" data-act="export">Baixar o backup em arquivo</button></div>`;
+  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'despesas parecem':'despesa parece'} fora da régua: a categoria diz o que foi pago e o centro de custo diz para qual programa. Nada muda até você tocar. Para outro ajuste, edite a despesa nos Gastos do dia.`:'Nada para revisar: as despesas seguem a régua.'}</div>`;
+  if(A.length) h+=`<div class="clsg" style="--c:var(--gold);--onc:var(--ongold)">${ico('outro')}<b>Centro de custo · ${A.length}</b>${A.length>1?`<button class="btn" data-act="xrevall" data-v="a">Aceitar as ${A.length}</button>`:''}</div>${A.map(row).join('')}`;
+  if(K.length) h+=`<div class="clsg" style="--c:var(--gold);--onc:var(--ongold)">${ico('outro')}<b>Categoria · ${K.length}</b>${K.length>1?`<button class="btn" data-act="xrevall" data-v="k">Aceitar as ${K.length}</button>`:''}</div>${K.map(row).join('')}`;
+  h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="sheetclose">Fechar</button></div></div>`;
+  openSheet(h); }
+function xrevApply(X,keep){ const upd={}; X.forEach(x=>{ const p='meta.exp.'+x.dk+'.'+x.id; if(!keep){ if(x.s.k) upd[p+'.k']=x.s.k; if(x.s.a) upd[p+'.a']=x.s.a; } upd[p+'.rok']=true; }); if(Object.keys(upd).length){ commit(upd); if(!keep) toast(X.length>1?`${X.length} despesas corrigidas`:'Despesa corrigida'); } xrevSheet(); }
 function clsApply(ids){ const upd={}; ids.forEach(id=>{ const a=S.acts[id]; const x=clsSuggest(a); if(!x) return; upd['acts.'+id+'.cat']=x.cat; const k=TYPEK[x.cat]; if(k&&!(a.f||{})[k]) upd['acts.'+id+'.f.'+k]=x.sub; upd['acts.'+id+'.clsOk']=true; }); if(Object.keys(upd).length){ commit(upd); toast(ids.length>1?`${ids.length} atividades reclassificadas`:'Reclassificada'); } clsSheet(); }
 function clsKeep(ids){ const upd={}; ids.forEach(id=>{ if(S.acts[id]) upd['acts.'+id+'.clsOk']=true; }); if(Object.keys(upd).length) commit(upd); clsSheet(); }
 function clsEdit(id,cat){ const a=S.acts[id]; if(!a) return; const s=clsSuggest(a); const cur=cat||(s?s.cat:a.cat); const k=TYPEK[cur], F=k&&CHIPF[k]; const sv=(a.f||{})[k]||(s&&s.cat===cur?s.sub:'');
@@ -3860,7 +3887,7 @@ function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayIS
       if(x.any) push({tipo:'comprar',org:'card',key:'buy:'+a.id,sig:what,obj:a.name,txt:what.charAt(0).toUpperCase()+what.slice(1),day:d,pid,cat:a.cat,pri:x.ess?(a.req==='rec'?'rec':'must'):'opc',
         act:x.needBuy?{a:'quickbuy',id:a.id,l:ROUTE.includes(a.cat)||a.cat==='atracao'?'Marcar comprado':'Marcar reservado'}:{a:'quicksched',id:a.id,l:'Marcar agendado'},st:'open'});
       else if(x.done){ out.push({tipo:'comprar',org:'card',obj:a.name,txt:'Comprado ou reservado'+(a.code?' · '+String(a.code).replace(/^\s*N[ºo]\s*/i,'').slice(0,60)+(String(a.code).length>60?'…':''):''),day:d,pid,cat:a.cat,st:'done'});
-        if(a.buy==='done'&&a.cost!=='free'&&isOwner()&&!hideMoney()&&!paidOf(a).tot) push({tipo:'comprar',lbl:'Registrar valor',org:'card',key:'val:'+a.id,sig:'val',obj:a.name,txt:'Comprado, falta o valor',day:d,pid,cat:a.cat,act:{a:'spend',id:a.id,l:'Registrar valor'},st:'open'}); } });
+        if(a.buy==='done'&&a.cost!=='free'&&isOwner()&&!hideMoney()&&!paidOf(a).tot&&!pkgOf(a)) push({tipo:'comprar',lbl:'Registrar valor',org:'card',key:'val:'+a.id,sig:'val',obj:a.name,txt:'Comprado, falta o valor',day:d,pid,cat:a.cat,act:{a:'spend',id:a.id,l:'Registrar valor'},st:'open'}); } });
     DAYS.filter(d=>d.iso>=td||tripStatus(trip())==='trip').forEach(d=>{ const FL=dayFlow(d.iso); Object.entries(FL).forEach(([pid,f])=>{ if(f.k!=='late') return; const p=S.plan[pid], a=p&&S.acts[p.act]; if(!a) return;
       push({tipo:'conflito',org:'auto',key:'flow:'+pid,sig:String(f.arr),obj:a.name,txt:`Chegada prevista ${fmtM(f.arr%1440)}, ${fmtMin(f.by)} depois da hora marcada (${fmtM(f.mk%1440)})`,day:d.iso,pid,cat:a.cat,act:{a:'goday',day:d.iso,l:'Abrir o dia'},st:'open'}); }); });
     (DAYS.length?continuity():[]).forEach(w=>push({tipo:'conflito',org:'auto',key:'fit:'+w.day+':'+w.t.slice(0,40),sig:w.t,obj:'Encaixe',txt:w.t,day:w.day,act:{a:'goday',day:w.day,l:'Abrir o dia'},st:'open'}));
@@ -4299,7 +4326,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v94';
+const APP_VER='v95';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4325,10 +4352,10 @@ function maisView(){
     h+=`<div class="mgrp">${mrow(icn('swap'),'Trocar de viagem','','data-act="trips"')}${isOwner()?mrow(icn('plus'),'Nova viagem','','data-act="tripnew"')+mrow(icn('copy'),'Duplicar esta viagem','','data-act="tripdup"'):''}</div>`;
     if(isOwner()){
       const photo=`<div class="btns"><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${T.photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${T.avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 1800×1000 px (9:5), com os rostos no centro. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>`;
-      const nCls=clsList().length;
+      const nCls=clsList().length, nXr=xrevList().length;
       const cities=citiesHTML();
       const pl=places();
-      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('pend'),'Revisar classificação',nCls?`${nCls} ${nCls>1?'atividades':'atividade'} para revisar · só o administrador vê`:'Tudo revisado · só o administrador vê','data-act="clsopen"')}${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?(()=>{ const nb=nightsInfo().filter(x=>x.k==='bad').length; return `${pl.length} ${pl.length>1?'cidades':'cidade'} · ${nb?(nb===1?'1 noite sem hospedagem':nb+' noites sem hospedagem'):esc(placesShown().map(x=>x.city).join(', '))}`; })():'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
+      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('pend'),'Revisar classificação',nCls?`${nCls} ${nCls>1?'atividades':'atividade'} para revisar · só o administrador vê`:'Tudo revisado · só o administrador vê','data-act="clsopen"')}${mrow(icn('receipt'),'Revisar despesas',nXr?`${nXr} ${nXr>1?'despesas':'despesa'} para revisar · só o administrador vê`:'Tudo revisado · só o administrador vê','data-act="xrevopen"')}${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?(()=>{ const nb=nightsInfo().filter(x=>x.k==='bad').length; return `${pl.length} ${pl.length>1?'cidades':'cidade'} · ${nb?(nb===1?'1 noite sem hospedagem':nb+' noites sem hospedagem'):esc(placesShown().map(x=>x.city).join(', '))}`; })():'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
     }
   }
   if(tab==='ativ'){ h+=`<div class="alwrap">${actListHTML(true)}</div>`; }
@@ -4381,16 +4408,23 @@ function dayExpHTML(iso){ if(hideMoney()) return '';
 function spendHTML(a,p){ if(hideMoney()||(a.priv&&restrictMoney())) return ''; if(!isOwner()) return spendView(a);
   const v=parseBRL(a.paid);
   const xt=exLinked(a.id);
+  if(!v&&pkgOf(a)) return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Pago no pacote · ${esc(pkgOf(a).name)}${xt?` <small>· extras ${fmtBRL(xt)}</small>`:''}</button>`;
   if(!v&&!xt) return `<button class="spendb" data-act="spend" data-id="${a.id}">＋ Lançar gasto</button>`;
   const fd=firstDay(a.id);
   return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Gasto ${fmtBRL(v+xt)}${xt?` <small>· ${v?fmtBRL(v)+' + ':''}extras ${fmtBRL(xt)}</small>`:''}${fd&&fd!==p.day&&v?` <small>· somado em ${dayShort(fd)}</small>`:''}</button>`;
 }
-function spendView(a){ const v=parseBRL(a.paid)+exLinked(a.id); return v?`<span class="spent">Gasto ${fmtBRL(v)}</span>`:''; }
+function spendView(a){ const v=parseBRL(a.paid)+exLinked(a.id); if(!parseBRL(a.paid)&&pkgOf(a)) return `<span class="spent">Pago no pacote · ${esc(pkgOf(a).name)}</span>`; return v?`<span class="spent">Gasto ${fmtBRL(v)}</span>`:''; }
+/* v95: card pago dentro de um pacote. O valor fica no card principal; este só aponta para ele. */
+function pkgOf(a){ const t=a&&a.pkg&&S.acts[a.pkg]; return t&&t.id!==a.id&&parseBRL(t.paid)>0?t:null; }
+function pkgKids(id){ return Object.values(S.acts).filter(x=>x&&x.pkg===id&&x.id!==id&&!parseBRL(x.paid)); }
+function pkgSheet(id){ const a=S.acts[id]; if(!a) return; const L=Object.values(S.acts).filter(x=>x&&x.id!==id&&!x.pkg&&parseBRL(x.paid)>0).map(x=>({x,d:firstDay(x.id)||''})).sort((p,q)=>p.d.localeCompare(q.d)||p.x.name.localeCompare(q.x.name));
+  openSheet(`<h3>Incluído em um pacote</h3><p class="help" style="margin:-4px 0 12px">${esc(a.name)} foi pago junto com outro card. Escolha o card que tem o valor do pacote. Nada é dividido: este card só passa a mostrar onde foi pago.</p>${L.length?L.map(({x,d})=>`<button class="exr" data-act="pkgset" data-id="${id}" data-v="${x.id}"><span class="xic" style="--c:${(CAT[x.cat]||CAT.outro).color}">${ico(x.cat)}</span><span class="grow">${esc(x.name)}<small>${d?dayShort(d)+' · ':''}${esc(tLabel(x.cat))}</small></span><b>${fmtBRL(parseBRL(x.paid))}</b></button>`).join(''):'<div class="empty">Nenhum card com valor lançado ainda. Lance o valor do pacote no card principal primeiro.</div>'}<div class="btns" style="margin-top:12px"><button class="btn" data-act="spend" data-id="${id}">Voltar</button></div>`); }
 function spendSheet(id){
   const a=S.acts[id]; if(!a) return; const cur=parseBRL(a.paid), fd=firstDay(id);
   openSheet(`<h3>${esc(a.name)}</h3><p class="help" style="margin:-4px 0 12px">Valor gasto de fato${fd?`. Entra nos gastos de ${dayShort(fd)}`:''}, feita ou não a atividade.</p>
   ${fxBlockHTML('sp',a.paidCur||(cur?'BRL':dayCur(fd||UI.day)),a.paidCur&&a.paidCur!=='BRL'?a.paidVo:(cur||''),a.paidFx||'')}
   <button class="btn" style="width:100%;margin:-2px 0 10px" data-act="extraon" data-id="${id}">＋ Gasto extra ligado a esta atividade</button>
+  ${cur?(pkgKids(id).length?`<div class="pkgnow">Pacote: inclui ${pkgKids(id).map(x=>esc(x.name)).join(', ')}</div>`:''):pkgOf(a)?`<div class="pkgnow"><span class="grow">Pago no pacote · <b>${esc(pkgOf(a).name)}</b></span><button class="btn" data-act="pkgdel" data-id="${id}">Desfazer</button></div>`:`<button class="btn" style="width:100%;margin:-2px 0 10px" data-act="pkgpick" data-id="${id}">Incluído em um pacote</button>`}
   <div class="btns"><button class="btn pri" data-ok data-act="spendok" data-id="${id}">OK</button>${cur?`<button class="btn danger" data-act="spenddel" data-id="${id}">Remover valor</button>`:''}<button class="btn" data-act="sheetclose">Cancelar</button></div>`,true);
   setTimeout(()=>{ const i=$('#spv'); if(i){ i.focus(); i.select(); } fxSync('sp',fd||UI.day,false); },260);
 }
@@ -4411,7 +4445,7 @@ const nrm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g
 function exGuess(d){ const s=nrm(d);
   if(/estacion|estapar|valet|zona azul/.test(s)) return 'estac'; if(/pedag/.test(s)) return 'pedagio';
   if(/combust|gasolina|etanol|alcool posto|diesel|posto /.test(s)) return 'comb'; if(/uber|\b99\b|taxi|transfer|cabify/.test(s)) return 'uber';
-  if(/\bbonde\b|\btram\b|funicular|metro\b|\bmetr[oô]/.test(s)) return 'publico'; if(/passagem|rodoviaria|onibus intermunicipal/.test(s)) return 'pass'; if(/lavanderia|frigobar|late check/.test(s)) return /frigobar/.test(s)?'lanche':'hospx'; if(/mercad|supermerc|padaria/.test(s)) return 'mercado';
+  if(/\bbonde\b|\btram\b|funicular|metro\b|\bmetr[oô]/.test(s)) return 'publico'; if(/passagem|rodoviaria|onibus intermunicipal/.test(s)) return 'pass'; if(/lavanderia|frigobar|late check/.test(s)) return /frigobar/.test(s)?'lanche':'hospx'; if(/padaria|cafeteria|sorvet|doceria/.test(s)) return 'lanche'; if(/mercad|supermerc/.test(s)) return 'mercado';
   if(/souvenir|lembranc|brinquedo|chaveiro|\bima\b/.test(s)) return 'souvenir'; if(/locker|armario|guarda.?volume|foto oficial/.test(s)) return 'extra';
   if(/farmac|remedio/.test(s)) return 'saude'; return ''; }
 /* Lançamentos antigos (lista sem subcategorias): convertidos uma vez pela correção 'exp-v2-eventos'. */
@@ -4465,7 +4499,7 @@ function extraSheet(iso,id,link){
   <div class="opts xsubs">${EXK.map(([s2,x,l])=>`<label data-xc="${x}" style="--xk:var(--x-${s2});--xok:var(--xo-${s2})" ${x===c?'':'hidden'}><input type="radio" name="exk" value="${s2}" ${s2===k?'checked':''}>${l}</label>`).join('')}</div>
   <div class="field"><label for="exd">Descrição (opcional)</label><input id="exd" type="text" autocomplete="off" value="${esc(e.d||'')}" placeholder="Ex.: Uber até o Serra Park"></div>
   ${fxBlockHTML('ex',id?(e.cur||'BRL'):dayCur(iso),id?(e.vo!=null?e.vo:e.v):'',e.fx||'')}
-  <div class="field"><label for="exday">Dia</label><select id="exday">${DAYS.map(d=>`<option value="${d.iso}" ${d.iso===iso?'selected':''}>${WD[d.wd]} ${d.n}</option>`).join('')}</select></div>
+  ${id&&String(id).startsWith('lg_')?`<div class="help" style="margin:-4px 0 10px">Valor de um deslocamento do dia. Para mudar o dia, mude o trecho.</div>`:''}<div class="field" ${id&&String(id).startsWith('lg_')?'hidden':''}><label for="exday">Dia</label><select id="exday">${DAYS.map(d=>`<option value="${d.iso}" ${d.iso===iso?'selected':''}>${WD[d.wd]} ${d.n}</option>`).join('')}</select></div>
   ${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" id="expriv" ${e.priv?'checked':''}><span><b>Restrita</b> · não aparece para quem tem gastos restritos</span></label>`:''}
   <div class="btns"><button class="btn pri" data-ok data-act="extraok">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="extradel" data-day="${iso}" data-id="${id}">Excluir</button>`:''}</div></div>`);
   setTimeout(()=>{ const i=$('#exv'); if(i&&id){ i.focus(); i.select&&i.select(); } fxSync('ex',iso,false); },260);
@@ -4490,7 +4524,7 @@ function dayExpSheet(iso){
 }
 /* Extrato: três leituras (categoria, atividade, dia) e três ordens (data, maior valor, menor valor). */
 function expItems(){ const L=[];
-  expActs().forEach(x=>L.push({t:'card',un:actUnused(x.a.id),id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:x.a.name,ts:0}));
+  expActs().forEach(x=>L.push({t:'card',un:actUnused(x.a.id),id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:pkgKids(x.a.id).length?'Pacote: '+[x.a.name].concat(pkgKids(x.a.id).map(y=>y.name)).join(' + '):x.a.name,ts:0}));
   DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv,rc:!!e.rc})));
   return L; }
 const isCarCost = x => x.k==='carro' || (CARK.includes(x.k)&&x.a&&S.acts[x.a]&&S.acts[x.a].cat==='carro');
@@ -5122,6 +5156,13 @@ document.addEventListener('click',e=>{
     case 'clsall': clsApply(clsList().filter(x=>x.s&&(v==='rs'?x.rs:!x.rs&&x.s.cat===v)).map(x=>x.id)); break;
     case 'clskeep': clsKeep([id]); break;
     case 'clskeepall': clsKeep(clsList().filter(x=>!x.s).map(x=>x.id)); break;
+    case 'xrevopen': xrevSheet(); break;
+    case 'xrevok': xrevApply(xrevList().filter(x=>x.dk===day&&x.id===id)); break;
+    case 'xrevkeep': xrevApply(xrevList().filter(x=>x.dk===day&&x.id===id),true); break;
+    case 'xrevall': xrevApply(xrevList().filter(x=>v==='a'?!!x.s.a:!x.s.a)); break;
+    case 'pkgpick': pkgSheet(id); break;
+    case 'pkgset': commit({['acts.'+id+'.pkg']:v}); toast('Marcado como pago no pacote'); spendSheet(id); break;
+    case 'pkgdel': commit({['acts.'+id+'.pkg']:DEL}); toast('Pacote desfeito'); spendSheet(id); break;
     case 'clsedit': clsEdit(id); break;
     case 'clspick': clsEdit(id,v); break;
     case 'clssave': clsSave(); break;
