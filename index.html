@@ -1429,6 +1429,34 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .clshint{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 16%,var(--soft));font-size:13.5px;line-height:1.45}
 .clshint b{font-weight:800}
 .clshint .btn{margin-top:8px;min-height:36px;width:auto;padding:6px 14px;font-size:13.5px}
+.xgrp>summary{font-size:15px;padding:12px 12px}
+.xgrp>summary b{font-size:15px}
+.xchev{display:inline-flex;flex:none;color:var(--muted);transition:transform .15s}
+.xchev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+details[open]>summary>.xchev{transform:rotate(90deg)}
+.xsg{border-top:1px solid var(--line)}
+.xsg>summary{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:13.5px}
+.xsg>summary::-webkit-details-marker{display:none}
+.xsg>summary .grow{flex:1;min-width:0}
+.xsg>summary small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.xsg>summary b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13.5px}
+.xsg>summary .xd{width:10px;height:10px}
+.xsg .exr{padding:8px 12px 8px 40px;font-size:13px}
+.xgrp>.exr{padding-left:14px}
+/* v93: linha fina vertical mostra o que está dentro de cada rubrica */
+.xgrp{--xgl:color-mix(in srgb,var(--muted) 55%,transparent)}
+.xgrp[open]>.xsg,.xgrp[open]>.exr{background-image:linear-gradient(var(--xgl),var(--xgl));background-size:1.5px 100%;background-position:18px 0;background-repeat:no-repeat}
+.xgrp>.xsg>summary{padding-left:30px}
+.xgrp>.exr{padding-left:32px}
+.xsg[open]>.exr{background-image:linear-gradient(var(--xgl),var(--xgl)),linear-gradient(var(--xgl),var(--xgl));background-size:1.5px 100%,1.5px 100%;background-position:18px 0,37px 0;background-repeat:no-repeat}
+.xsg .exr{padding-left:52px}
+.xall{display:flex;gap:8px;margin:-2px 0 10px}
+.xall button{flex:1;min-height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-weight:700;font-size:13px}
+.xcs{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.xcs .xic{width:22px;height:22px}
+.xcs span.grow{flex:1}
+.xcs b{color:var(--ink);font-size:13px;letter-spacing:0}
+.exhint{margin:-4px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.4}
 .clsfam{margin:12px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .nrow2{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:10px}
 .nrow2 .lbl{font-weight:800;font-size:14px}
@@ -1568,7 +1596,7 @@ const FIELDS={
   metro:[['kind','Tipo'],['line','Linha'],['from','Embarque (estação ou parada)'],['to','Desembarque (estação ou parada)'],['dep','Horário pretendido'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Tarifa']],
   carro:[['company','Locadora'],['model','Modelo ou categoria'],['price','Valor do aluguel (pagar na retirada)'],['pickupTime','Hora da retirada'],['pickup','Local da retirada'],['dropoffTime','Hora da devolução'],['dropoff','Local da devolução'],['plate','Placa'],['phone','Telefone da locadora']],
   hotel:[['kind','Tipo de hospedagem'],['company','Companhia'],['ship','Navio'],['cabinNo','Nº da cabine'],['deck','Deck'],['cabinType','Tipo de cabine'],['boardCard','Cartão de bordo'],['roomNo','Nº do quarto ou apto'],['lockCode','Senha da fechadura (eletrônica)'],['address','Endereço'],['checkin','Check-in a partir de'],['checkout','Check-out até'],['desPort','Porto de desembarque'],['room','Tipo de quarto ou acomodação'],['phone','Telefone'],['breakfast','Café da manhã (incluso? valor?)'],['breakfastHours','Horário do café da manhã'],['reception','Recepção (horário ou 24h)'],['host','Anfitrião (nome e contato)'],['access','Como entrar (chave, cofre, teclado, portaria)'],['parking','Estacionamento'],['wifi','Wi-Fi (rede e senha)'],['rules','Regras e tarefas do check-out']],
-  atracao:[['hours','Horário'],['openDays','Dias de funcionamento'],['price','Preço'],['sector','Setor'],['address','Endereço ou local']],
+  atracao:[['atype','Tipo da atração'],['hours','Horário'],['openDays','Dias de funcionamento'],['price','Preço'],['sector','Setor'],['address','Endereço ou local']],
   refeicao:[['cuisine','Tipo de comida'],['rating','Avaliação'],['priceRange','Faixa de preço'],['hours','Horário'],['address','Endereço ou local'],['phone','Telefone']],
   outro:[['hours','Horário'],['address','Local']],
   passeio:[['ptype','Tipo do passeio'],['to','Ponto de chegada (se for outro)'],['guide','Guia ou empresa'],['address','Ponto de partida']],
@@ -1589,14 +1617,15 @@ const VENUE=['atracao','refeicao','outro','compras','bemestar','noite','experien
 const SEATC=['atracao','evento'];
 const SPORT={v:['Corrida','Bike','Musculação','Beach tennis','Futevôlei','Natação','Futebol','Surfe','Crossfit','Stand up paddle','Mergulho ou snorkel','Caiaque','Vôlei de praia','Trilha','Kitesurf','Outro esporte'],i:['Ski','Snowboard','Patinação no gelo','Trenó','Hiking na neve','Escalada no gelo','Outro esporte']};
 const CHIPF={
-  ptype:{g:[['Sem veículo',['A pé','Free walking tour','Tour guiado','Tour fotográfico','Tour gastronômico','Tour noturno']],['Veículo',['Bike','Patinete','Segway','Moto','Carro (rota cênica)','Buggy','Jipe 4x4','Quadriciclo']],['Turístico',['Bus tour (hop-on hop-off)','Bonde','Trem turístico','Charrete','Tuk-tuk']],['Água',['Barco ou catamarã','Gôndola','Lancha']],['Ar',['Balão','Helicóptero','Teleférico panorâmico']],['Natureza',['Cavalgada','Tour de vinícolas']],['Na neve',['Motoneve','Trenó de cães']],['',['Outro']]]},
+  atype:{g:[['Parques',['Parque temático','Parque aquático','Parque de neve','Parque natural ou jardim']],['Animais',['Zoológico ou aquário','Fazendinha']],['Cultura',['Museu','Exposição','Castelo ou palácio','Igreja ou templo','Sítio histórico ou monumento']],['Vistas',['Mirante ou torre']],['Visitas',['Fábrica ou vinícola','Casa temática','Restaurante temático']],['Diversão',['Escape room','Kart','Jogos e diversão']],['Natureza',['Cachoeira ou caverna']],['',['Outro']]]},
+  ptype:{g:[['Sem veículo',['A pé','Free walking tour','Tour guiado','Tour fotográfico','Tour gastronômico','Tour noturno']],['Veículo',['Bike','Patinete','Segway','Moto','Carro (rota cênica)','Buggy','Jipe 4x4','Quadriciclo']],['Turístico',['Bus tour (hop-on hop-off)','Bonde','Trem turístico','Charrete','Tuk-tuk']],['Água',['Barco ou catamarã','Gôndola','Lancha ou airboat']],['Ar',['Balão','Helicóptero ou ultraleve','Teleférico panorâmico']],['Natureza',['Cavalgada','Safári','Tour de vinícolas']],['Na neve',['Motoneve','Trenó de cães']],['',['Outro']]]},
   mode:{o:[['local','Local específico'],['regiao','Região']]},
   ctype:{o:['Shopping','Outlet','Feira','Mercado de rua','Loja','Outro']},
   where:{o:[['hosp','Hospedagem'],['outro','Outro lugar'],['nenhum','Sem local']]},
   btype:{o:['Spa','Massagem','Termas','Sauna','Onsen','Hammam','Outro']},
   etype:{o:['Show','Teatro','Jogo','Festival','Celebração religiosa','Outro']},
   ntype:{o:['Bar','Pub','Balada','Roteiro de bares','Outro']},
-  xtype:{o:['Culinária','Degustação','Oficina','Dança cultural','Outro']},
+  xtype:{o:['Culinária','Degustação','Oficina','Dança cultural','Direção','Tiro','Outro']},
   ltype:{o:['Praia','Piscina','Parque','Mirante','Outro']},
   gtype:{o:['Lavanderia','Câmbio','Farmácia','Chip ou eSIM','Guarda-volumes','Correio','Consulta','Outro']},
   wtype:{o:['Família e amigos','Reunião','Trabalho remoto','Outro']}
@@ -1617,7 +1646,7 @@ function lqFindHTML(q){ const norm=lqNorm; const n=norm(q); if(!n) return lqFams
   return L.length?`<div class="fgrid">${L.map(t=>lqTile(CAT[t].color,ico(t),tLabel(t),TDESC[t]||'','lqtype',t)).join('')}</div>`:'<div class="empty">Nenhum tipo com esse nome.</div>'; }
 /* Leque da inclusão: famílias, depois os tipos. Escolher o tipo abre o formulário com ele. */
 function lequeSheet(day){ UI.lqDay=day; openSheet(`<h3 data-back="leque">Nova atividade</h3><div class="help" style="margin:-4px 0 12px">O que vai ser?</div><div id="lqbox">${lqFamsHTML()}</div><input class="search" id="lqq" placeholder="Ou busque o tipo: show, praia, câmbio" autocomplete="off" style="margin-top:14px">`); }
-const TYPEK={passeio:'ptype',compras:'ctype',esporte:'sport',bemestar:'btype',evento:'etype',noite:'ntype',experiencia:'xtype',lazer:'ltype',logistica:'gtype',encontro:'wtype'};
+const TYPEK={atracao:'atype',passeio:'ptype',compras:'ctype',esporte:'sport',bemestar:'btype',evento:'etype',noite:'ntype',experiencia:'xtype',lazer:'ltype',logistica:'gtype',encontro:'wtype'};
 const LOCLBL={passeio:'Ponto de partida',experiencia:'Ponto de encontro'};
 const isOutro=v=>/^outro( esporte)?$/i.test(String(v||''));
 function chipOpts(k,cat){ if(k==='sport') return SPORT.v.concat(SPORT.i); const c=CHIPF[k]; if(!c) return []; return c.g?c.g.flatMap(x=>x[1]):c.o.map(x=>Array.isArray(x)?x[0]:x); }
@@ -2858,7 +2887,7 @@ function aiWebPrompt(a,need){
 Campos: ${keys}. "openH" é um objeto com o horário de cada dia da semana em que abre, chave 0=domingo ... 6=sábado e valor "HH:MM–HH:MM" (dia fechado fica de fora). "openX" é um objeto só com datas especiais entre ${trip().start||''} e ${trip().end||''} (feriados, véspera de Natal e Ano-Novo), chave "AAAA-MM-DD" e valor "HH:MM–HH:MM" ou "" se fechar; sem data especial, deixe de fora. "ageFree"/"ageHalf" são idades máximas para grátis e meia/infantil.
 Fontes, por ordem de confiança: 1) site oficial, perfil oficial ou órgão público; 2) Google Maps/perfil da empresa, Tripadvisor, Booking, bilheterias oficiais; 3) imprensa e guias de viagem; 4) blogs e fóruns.
 Para cada campo, traga até 3 fontes com o valor que CADA uma informa e a data da informação. Se fontes boas discordarem, marque "conflict": true. Não invente: campo sem fonte fica de fora.
-${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (ingresso para entrar), evento (show ou espetáculo com hora marcada; jantar com show de ingresso e hora marcada também), passeio (se mover é o programa), lazer (lugar sem ingresso: parque, mirante, praia), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Subtipo de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
+${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (ingresso para entrar), evento (show ou espetáculo com hora marcada; restaurante temático ou jantar com show vai em atracao, tipo Restaurante temático), passeio (se mover é o programa), lazer (lugar sem ingresso: parque, mirante, praia), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Tipo de passeio inclui Safári, Lancha ou airboat, Helicóptero ou ultraleve; experiência inclui Direção e Tiro. Subtipo de atracao: Parque temático, Parque aquático, Parque de neve, Parque natural ou jardim, Zoológico ou aquário, Fazendinha, Museu, Exposição, Castelo ou palácio, Igreja ou templo, Fábrica ou vinícola, Casa temática, Restaurante temático, Mirante ou torre, Cachoeira ou caverna; de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
 `:''}Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
 }
 /* Escolhe o valor de cada campo pela regra: nível da fonte, depois data. Divergência entre níveis 1–2 (ou 1–3 sem oficial) = conflito. */
@@ -3167,6 +3196,11 @@ function flowPush(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act
    e sugere um tipo pela regra de 17/12 (o que você vai fazer lá?). Nada muda até confirmar; campos que o
    novo tipo não usa ficam guardados. A sugestão vem só do nome; quem decide é você. */
 const CLSR=[
+  ['experiencia','Direção',/\b(autodromo|pilot\w*|test ?drive)\b|experiencia de direcao/],
+  ['experiencia','Tiro',/\b(tiro|shooting|gun range|estande)\b/],
+  ['passeio','Safári',/\b(safari|game drive)\b/],
+  ['passeio','Lancha ou airboat',/\b(airboat|lancha|speedboat)\b/],
+  ['passeio','Helicóptero ou ultraleve',/\b(helicoptero|ultraleve|heli ?tour)\b/],
   ['experiencia','Degustação',/\b(degusta\w*)\b|fabrica[^()]*\((tour|visita)\)/],
   ['experiencia','Oficina',/\b(oficina|workshop|aula|curso)\b/],
   ['evento','Show',/\b(show|concert|concerto|acendimento|despertar|espetaculo|apresentacao)\b/],
@@ -3183,19 +3217,26 @@ const CLSR=[
   ['passeio','Balão',/\b(balao)\b/],
   ['passeio','Barco ou catamarã',/\b(barco|catamara|escuna)\b/],
   ['passeio','A pé',/\b(caminho|centro de|calcadao)\b/],
-  ['passeio','Tour guiado',/\b(tour|city tour)\b/]];
-function clsSuggest(a){ if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)) return {cat:c,sub}; return null; }
-const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&d.k||''):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
+  ['passeio','Tour guiado',/\b(tour|city tour)\b/],
+  ['atracao','Restaurante temático',/\b(restaurante|pizzaria|churrascaria|bistro)\b.*\btematic\w*|\btematic\w*.*\b(restaurante|pizzaria|bar)\b/],
+  ['atracao','Zoológico ou aquário',/\b(zoo|zoologico|aquario)\b/],['atracao','Parque aquático',/(parque aquatico|acqua|aqua ?park|aquatic)/],
+  ['atracao','Parque de neve',/\b(snow\w*|neve)\b/],['atracao','Parque temático',/\b(dinossauros?)\b/],['atracao','Fazendinha',/\b(fazendinha|santuario)\b/],
+  ['atracao','Castelo ou palácio',/\b(castel\w*|palacio)\b/],['atracao','Museu',/\b(museu|museum|planetario|galeria)\b/],
+  ['atracao','Exposição',/(exposicao|expo\b|mini mundo|miniatura|modelismo|carros|a vapor)/],
+  ['atracao','Fábrica ou vinícola',/\b(fabrica|vinicola|cervejaria)\b/],['atracao','Parque natural ou jardim',/\b(jardim)\b/],['atracao','Cachoeira ou caverna',/\b(cascata|cachoeira|caverna|gruta)\b/],
+  ['atracao','Igreja ou templo',/\b(catedral|igreja|templo)\b/],['atracao','Mirante ou torre',/\b(torre|observatorio|observatory|sky ?deck|empire state)\b/],['atracao','Kart',/\b(kart\w*)\b/],['atracao','Escape room',/\b(escape ?room|sala de fuga)\b/],['atracao','Casa temática',/(casa do papai noel|vila d[eao] )/],['atracao','Parque temático',/\b(parque|park)\b/]];
+function clsSuggest(a){ if(a&&a.cat==='refeicao'&&clsShow(a)) return {cat:'atracao',sub:'Restaurante temático'}; if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)){ if(c==='atracao'&&(a.f||{}).atype) continue; return {cat:c,sub}; } return null; }
+const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo|tematic\w*)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&d.k||''):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
 function clsList(){ return Object.entries(S.acts).filter(([,a])=>a&&!a.clsOk&&(a.cat==='atracao'||clsShow(a))).map(([id,a])=>({id,a,s:clsSuggest(a),rs:a.cat==='refeicao'})).sort((x,y)=>x.a.name.localeCompare(y.a.name)); }
 function clsSub(cat,sub){ return sub?`${tLabel(cat)} · ${sub}`:tLabel(cat); }
 function clsSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.clsBak=Date.now(); } const L=clsList(), b=bakBest();
-  const sg=L.filter(x=>x.s), ns=L.filter(x=>!x.s&&!x.rs), rs=L.filter(x=>x.rs); const G={}; sg.forEach(x=>{ (G[x.s.cat]=G[x.s.cat]||[]).push(x); });
-  const row=x=>{ const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
+  const sg=L.filter(x=>x.s&&!x.rs), ns=L.filter(x=>!x.s&&!x.rs), rs=L.filter(x=>x.rs); const G={}; sg.forEach(x=>{ (G[x.s.cat]=G[x.s.cat]||[]).push(x); });
+  const row=x=>{ const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?(x.s.cat==='atracao'&&x.a.cat==='atracao'?`Continua Atração · tipo <i>${esc(x.s.sub)}</i>`:x.a.cat!=='atracao'?`${esc(tLabel(x.a.cat))} → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`):x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
   let h=`<h3>Revisar classificação</h3><div id="clsform">`;
   h+=`<div class="clsbak">${b?`Cópia de segurança feita neste aparelho em ${esc(bakLabel(b))}.`:'Não consegui fazer a cópia neste aparelho. Baixe o arquivo antes de continuar.'}<br><button class="btn" data-act="export">Baixar o backup em arquivo</button></div>`;
   h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades estão':'atividade está'} como Atração. A sugestão vem do nome, pela regra: ingresso para entrar é Atração, show com hora marcada é Evento, se mover é o programa é Passeio, ficar num lugar sem ingresso é Lazer livre e provar com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
-  ['evento','passeio','lazer','experiencia'].forEach(c=>{ const X=G[c]; if(!X) return; h+=`<div class="clsg" style="--c:${CAT[c].color}">${ico(c)}<b>${esc(tLabel(c))} · ${X.length}</b>${X.length>1?`<button class="btn" data-act="clsall" data-v="${c}">Aceitar os ${X.length}</button>`:''}</div>${X.map(row).join('')}`; });
-  if(rs.length) h+=`<div class="clsg" style="--c:${CAT.refeicao.color}">${ico('refeicao')}<b>Restaurantes com show · ${rs.length}</b></div>${rs.map(row).join('')}`;
+  ['evento','passeio','lazer','experiencia','atracao'].forEach(c=>{ const X=G[c]; if(!X) return; h+=`<div class="clsg" style="--c:${CAT[c].color}">${ico(c)}<b>${c==='atracao'?'Atração com tipo':esc(tLabel(c))} · ${X.length}</b>${X.length>1?`<button class="btn" data-act="clsall" data-v="${c}">Aceitar os ${X.length}</button>`:''}</div>${X.map(row).join('')}`; });
+  if(rs.length) h+=`<div class="clsg" style="--c:${CAT.refeicao.color}">${ico('refeicao')}<b>Restaurantes com show ou temáticos · ${rs.length}</b>${rs.length>1?`<button class="btn" data-act="clsall" data-v="rs">Aceitar os ${rs.length}</button>`:''}</div>${rs.map(row).join('')}`;
   if(ns.length) h+=`<div class="clsg" style="--c:${CAT.atracao.color}">${ico('atracao')}<b>Ficam Atração · ${ns.length}</b>${ns.length>1?`<button class="btn" data-act="clskeepall">Manter as ${ns.length}</button>`:''}</div>${ns.map(row).join('')}`;
   h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="sheetclose">Fechar</button></div></div>`;
   openSheet(h); }
@@ -3214,9 +3255,9 @@ function clsSave(){ const r=$('#clsedit'); if(!r) return; const id=r.dataset.id,
 /* v92: aviso no formulário. Só sugere; trocar é um toque seu. */
 function clsHint(){ const r=$('#editform'), b=$('#clshint'); if(!r||!b) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const nm=((r.querySelector('[name="name"]')||{}).value||'').trim();
   if(r.dataset.clsno===nm+'|'+c){ b.hidden=true; return; }
-  const s=c==='atracao'?clsSuggest({cat:'atracao',name:nm}):null; if(!s){ b.hidden=true; return; }
+  const s=c==='atracao'||c==='refeicao'?clsSuggest({cat:c,name:nm}):null; if(!s||(c==='atracao'&&s.cat==='atracao')){ b.hidden=true; return; }
   b.style.setProperty('--c',CAT[s.cat].color); b.hidden=false;
-  b.innerHTML=`Pelo nome, parece <b>${esc(clsSub(s.cat,s.sub))}</b>.<br><button type="button" class="btn" data-act="clshintgo" data-v="${s.cat}" data-id="${esc(s.sub)}">Trocar para ${esc(tLabel(s.cat))}</button> <button type="button" class="btn" data-act="clshintno">Deixar Atração</button>`; }
+  b.innerHTML=`Pelo nome, parece <b>${esc(clsSub(s.cat,s.sub))}</b>.<br><button type="button" class="btn" data-act="clshintgo" data-v="${s.cat}" data-id="${esc(s.sub)}">Trocar para ${esc(tLabel(s.cat))}</button> <button type="button" class="btn" data-act="clshintno">Deixar ${esc(tLabel(c))}</button>`; }
 function clsSwitch(v,sub){ const r=$('#editform'); const inp=r&&r.querySelector('[name="cat"]'); if(!inp||!CAT[v]) return; const lb=inp.closest('label');
   lb.style.setProperty('--c',CAT[v].color); lb.innerHTML=`<input type="radio" name="cat" value="${v}" checked>${ico(v)} ${esc(CAT[v].label)}`; const fm=$('#catfam'); if(fm) fm.textContent=famRow(famOf(v))[1];
   lb.querySelector('input').dispatchEvent(new Event('change',{bubbles:true}));
@@ -3399,7 +3440,7 @@ function subHTML(a,p){
   else if(a.cat==='hotel'){ const out=evOf(a,pidOf(p),p)==='end'; const k=hkind(f); parts=[(k?(k==='casa'?'Airbnb ou aluguel':'Hotel')+' · ':'')+(out?'Check-out '+(f.checkout||''):'Check-in '+(f.checkin||'')), out?(f.rules||''):(f.room||''), !out&&k==='hotel'&&f.breakfast?'Café: '+f.breakfast+(f.breakfastHours?' · '+f.breakfastHours:''):'']; }
   else if(a.cat==='refeicao') parts=[f.cuisine, [f.rating?'★ '+f.rating:'',f.priceRange].filter(Boolean).join(' · '), f.hours];
   else if(NEWT.includes(a.cat)){ const ty=f[TYPEK[a.cat]]||''; parts=[a.cat==='compras'?[ty,f.mode==='regiao'&&f.ref?f.ref:''].filter(Boolean).join(' · '):a.cat==='esporte'?[ty,f.class?'com aula':'',f.rent?'aluguel de equipamento':''].filter(Boolean).join(' · '):ty, a.cat==='passeio'?[f.guide?'Com '+f.guide:'',f.to?'Termina em '+f.to:''].filter(Boolean).join(' · '):a.cat==='experiencia'&&f.lang?'Idioma: '+f.lang:a.cat==='encontro'&&f.who?'Com '+f.who:'', f.hours]; }
-  else parts=[f.hours, f.sector&&!Object.keys(a.sect||{}).length?'Setor: '+f.sector:''];
+  else parts=[a.cat==='atracao'?[f.atype,f.hours].filter(Boolean).join(' · '):f.hours, f.sector&&!Object.keys(a.sect||{}).length?'Setor: '+f.sector:''];
   parts=parts.filter(Boolean);
   const li=a.cat==='compras'?String(f.list||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
   return (parts.length?`<p class="csub">${parts.map(esc).join('<br>')}</p>`:'')+(li.length?`<ul class="clist">${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
@@ -4245,7 +4286,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v92';
+const APP_VER='v93';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4373,12 +4414,12 @@ function exGuessLink(iso,d){ const s=' '+nrm(d).replace(/[^a-z0-9]+/g,' ')+' ';
 const NOLINK=['mercado','publico','bonde','telef'], CARK=['comb','pedagio','estac'];
 function carOn(iso){ const c=Object.values(S.acts).filter(a=>a.cat==='carro'&&a.active!==false).find(a=>{ const pl=actPlacements(a.id); return pl.length&&pl[0][1].day<=iso&&iso<=pl[pl.length-1][1].day; }); return c?c.id:''; }
 function exLinkSync(){ const r=$('#exform'); if(!r) return; const k=(r.querySelector('[name="exk"]:checked')||{}).value||''; const box=$('#exalink'), sel=$('#exa'); if(!box||!sel) return;
-  box.hidden=NOLINK.includes(k); if(NOLINK.includes(k)) sel.value=''; const car=carOn(r.dataset.day); if(CARK.includes(k)&&car){ sel.value=car; } }
+  box.hidden=NOLINK.includes(k); if(NOLINK.includes(k)) sel.value=''; const car=carOn(r.dataset.day); if(CARK.includes(k)&&car&&!sel.value){ sel.value=car; } const hn=$('#exhint'); if(hn) hn.hidden=!CARK.includes(k); }
 function exLinked(actId){ let t=0; DAYS.forEach(d=>expExtras(d.iso).forEach(e=>{ if(e.a===actId) t+=e.v; })); return t; }
 function extraSheet(iso,id,link){
   const e=id? ((((S.meta.exp||{})[dayKey(iso)])||{})[id]||{}) : {};
   const k=id? exKind(e) : (link&&S.acts[link]?({refeicao:'lanche',atracao:'extra'})[S.acts[link].cat]||'lanche':'lanche'); const c=exK(k)[1];
-  const car=carOn(iso); const lk=id?(e.a||''):(link||''); const opts=[...new Set(placements(iso).map(([,p])=>p.act).concat(lk?[lk]:[]).concat(car?[car]:[]))].filter(x=>S.acts[x]);
+  const car=carOn(iso); const lk=id?(e.a||''):(link||''); const hs=stays().filter(x=>x.st<=iso&&(!x.en||iso<=x.en)).map(x=>x.a.id); const opts=[...new Set(placements(iso).map(([,p])=>p.act).concat(lk?[lk]:[]).concat(car?[car]:[]).concat(hs))].filter(x=>S.acts[x]);
   UI.exRc=null; const aiOn=!!(CFG.firebase&&(CFG.ai||{}).recaptchaSiteKey);
   openSheet(`<h3>${id?'Editar despesa':'Despesa'} · ${dayShort(iso)}</h3><div id="exform" data-day="${iso}" data-id="${id||''}">
   ${aiOn?`<div class="exin"><label class="btn">${icn('receipt')}Foto ou arquivo<input type="file" id="exfile" accept="image/*,application/pdf" hidden></label><button type="button" class="btn" data-act="expaste">${icn('doc')}Colar texto</button></div>
@@ -4390,7 +4431,7 @@ function extraSheet(iso,id,link){
   <div class="field"><label for="exd">Descrição (opcional)</label><input id="exd" type="text" autocomplete="off" value="${esc(e.d||'')}" placeholder="Ex.: Uber até o Serra Park"></div>
   ${fxBlockHTML('ex',id?(e.cur||'BRL'):dayCur(iso),id?(e.vo!=null?e.vo:e.v):'',e.fx||'')}
   <div class="field"><label for="exday">Dia</label><select id="exday">${DAYS.map(d=>`<option value="${d.iso}" ${d.iso===iso?'selected':''}>${WD[d.wd]} ${d.n}</option>`).join('')}</select></div>
-  <div class="field" id="exalink" ${NOLINK.includes(k)?'hidden':''}><label for="exa">Ligar a uma atividade (soma no custo dela)</label><select id="exa"><option value="">Nenhuma</option>${opts.map(x=>`<option value="${x}" ${x===lk?'selected':''}>${esc(S.acts[x].name)}</option>`).join('')}</select></div>
+  <div class="field" id="exalink" ${NOLINK.includes(k)?'hidden':''}><label for="exa">Centro de custo (soma no custo de)</label><select id="exa"><option value="">Nenhum (só a categoria)</option>${opts.map(x=>`<option value="${x}" ${x===lk?'selected':''}>${esc(S.acts[x].cat==='carro'?'Carro alugado · '+S.acts[x].name:S.acts[x].cat==='hotel'?'Hospedagem · '+S.acts[x].name:S.acts[x].name)}</option>`).join('')}</select><div class="exhint" id="exhint" ${CARK.includes(k)?'':'hidden'}>${car?'Sugeri o carro alugado. Estacionamento de atração ou da hospedagem? Escolha a atração ou a hospedagem.':'Sem carro alugado neste dia: carro particular fica sem centro, só em Transporte. Estacionamento de atração ou da hospedagem? Escolha a atração ou a hospedagem.'}</div></div>
   ${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" id="expriv" ${e.priv?'checked':''}><span><b>Restrita</b> · não aparece para quem tem gastos restritos</span></label>`:''}
   <div class="btns"><button class="btn pri" data-ok data-act="extraok">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="extradel" data-day="${iso}" data-id="${id}">Excluir</button>`:''}</div></div>`);
   setTimeout(()=>{ const i=$('#exv'); if(i){ i.focus(); i.select&&i.select(); } fxSync('ex',iso,false); },260);
@@ -4403,7 +4444,7 @@ function moneyMask(el){
 }
 const MONEY_SEL='input.money, #editform input[name="paid"], #editform input[name="est"], input[data-bind$=".paid"], input[data-bind$=".est"]';
 document.addEventListener('input',e=>{ const t=e.target; if(t&&t.matches&&t.matches(MONEY_SEL)) moneyMask(t); if(t&&t.classList&&t.classList.contains('fxin')&&t.tagName==='INPUT'){ const px=t.id.slice(0,2); clearTimeout(t._fx); t._fx=setTimeout(()=>fxSync(px,px==='ex'?(($('#exday')||{}).value||UI.day):UI.day,false),250); } },true);
-document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains('xgrp')){ UI.exOpen=UI.exOpen||{}; UI.exOpen[d.dataset.xg]=d.open; } },true);
+document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&(d.classList.contains('xgrp')||d.classList.contains('xsg'))){ UI.exOpen=UI.exOpen||{}; UI.exOpen[d.dataset.xg]=d.open; } },true);
 function dayExpSheet(iso){
   const {acts,ex,total}=dayExpense(iso);
   let h=`<h3>Gastos de ${dayShort(iso)}</h3><div class="extop"><span>Total do dia</span><b>${fmtBRL(total)}</b></div>`;
@@ -4427,6 +4468,13 @@ function exRow(x,ctx){ const sub=exK(x.k)[2]; const la=x.t==='ex'&&x.a&&S.acts[x
     ? `<button class="exr" data-act="spend" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.un?'<em class="unu">não utilizado</em> · ':''}${ctx==='cat'?'reserva':sub} · roteiro${dd}</small></span><b>${fmtBRL(x.v)}</b></button>`
     : `<button class="exr" data-act="extraedit" data-day="${x.day}" data-id="${x.id}"><i class="xd" style="--xk:var(--x-${x.k})"></i><span class="grow">${esc(x.d)}<small>${x.priv?'restrita · ':''}${x.rc?'comprovante · ':''}${sub}${la}${dd}${x.cur&&x.cur!=='BRL'?' · '+fmtCur(x.vo,x.cur):''}</small></span><b>${fmtBRL(x.v)}</b></button>`; }
 const sumV = L => L.reduce((s,x)=>s+x.v,0);
+/* v93: hierarquia dos Gastos. Nível 1 = rubrica principal (cartão), nível 2 = o que está dentro (abre e fecha), nível 3 = lançamentos. */
+const XCHEV='<span class="xchev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
+function xSG(key,icon,label,R,rows){ const n=R.length; return `<details class="xsg" data-xg="${key}" ${UI.exOpen&&UI.exOpen[key]?'open':''}><summary>${XCHEV}${icon}<span class="grow">${label}<small>${n} lançamento${n>1?'s':''}</small></span><b>${fmtBRL(sumV(R))}</b></summary>${rows}</details>`; }
+/* v93: dentro de uma atividade (ou de Sem atividade), subtotal por categoria e os lançamentos de cada uma. */
+function xByCat(R,so,key,ctx){ const catOf=x=>exK(x.k)[1]; ctx=ctx||'act'; const G=XCAT.map(c=>[c,R.filter(x=>catOf(x)===c[0])]).filter(([,I])=>I.length);
+  if(R.length<2) return R.sort(so).map(x=>exRow(x,ctx)).join('');
+  return G.map(([c,I])=>xSG((key||'')+'|'+c[0],xIco(c[0]),c[1],I,I.sort(so).map(x=>exRow(x,ctx)).join(''))).join(''); }
 /* ===== Moedas e câmbio =====
    Cada despesa pode ser em qualquer moeda. Padrão: moeda da cidade do dia > moeda da viagem > real.
    Valor em reais = valor × cotação comercial do dia da despesa × (1 + spread). Spread padrão 2,25%, configurável. */
@@ -4473,33 +4521,32 @@ function despesasHTML(){
   let h=`<div class="extop"><span>Total realizado na viagem</span><b>${fmtBRL(T)}</b></div>`; { const U=L.filter(x=>x.un); if(U.length) h+=`<div class="unul">Inclui <b>${fmtBRL(sumV(U))}</b> pago${U.length>1?'s':''} e não utilizado${U.length>1?'s':''}: ${U.map(x=>esc(x.d)).join(', ')}</div>`; }
   if(C.length) h+=`<div class="xbars">${C.map(([c,v])=>`<i style="flex:${v};background:${c[3]}"></i>`).join('')}</div><div class="xleg">${C.map(([c,v])=>`<button type="button" data-act="exopen" data-v="${c[0]}"><i style="background:${c[3]}"></i>${c[1]} ${Math.round(v/T*100)}%</button>`).join('')}</div>`;
   h+=`<div class="xctl"><div class="seg">${[['cat','Categoria'],['act','Atividade'],['dia','Dia']].map(([k,l])=>`<button class="${V===k?'on':''}" data-act="exview" data-v="${k}">${l}</button>`).join('')}</div>
-   <div class="seg">${[['data','Data'],['desc','Maior'],['asc','Menor']].map(([k,l])=>`<button class="${(UI.exS||'data')===k?'on':''}" data-act="exsort" data-v="${k}">${l}</button>`).join('')}</div></div>`;
+   <div class="seg">${[['data','Data'],['desc','Maior'],['asc','Menor']].map(([k,l])=>`<button class="${(UI.exS||'data')===k?'on':''}" data-act="exsort" data-v="${k}">${l}</button>`).join('')}</div></div><div class="xall"><button type="button" data-act="exall" data-v="1">Expandir tudo</button><button type="button" data-act="exall" data-v="0">Recolher tudo</button></div>`;
   if(!L.length) return h+'<div class="empty" style="margin-top:10px">Nenhum gasto lançado ainda. Use “＋ Lançar gasto” nos cards ou “Despesa” no topo de cada dia.</div>';
   if(V==='cat'){
     const cats=UI.exS==='data'?C:C.slice().sort(byV);
     cats.forEach(([c,v])=>{ const I=L.filter(x=>catOf(x)===c[0]);
       let inner='';
-      if(c[0]==='transp'){ const car=I.filter(isCarCost); if(car.length){ inner+=`<div class="xsub"><span>Carro alugado</span><b>${fmtBRL(sumV(car))}</b></div>`;
-          EXK.filter(e=>car.some(x=>x.k===e[0])).forEach(e=>{ const R=car.filter(x=>x.k===e[0]).sort(so); inner+=`<div class="xsub2"><span>${e[0]==='carro'?'Aluguel':e[2]}</span><b>${fmtBRL(sumV(R))}</b></div>`+R.map(x=>exRow(x,'cat')).join(''); }); } }
+      if(c[0]==='transp'){ const car=I.filter(isCarCost); if(car.length) inner+=xSG('s'+c[0]+'|car',`<span class="xic" style="--c:var(--c-carro)">${ico('carro')}</span>`,'Carro alugado',car,car.slice().sort(so).map(x=>exRow(x,'cat')).join('')); }
       const rest=I.filter(x=>!(c[0]==='transp'&&isCarCost(x)));
       EXK.filter(e=>e[1]===c[0]).map(e=>[e,rest.filter(x=>x.k===e[0])]).filter(([,R])=>R.length).sort((a,b)=>UI.exS==='data'?0:(UI.exS==='asc'?sumV(a[1])-sumV(b[1]):sumV(b[1])-sumV(a[1])))
-        .forEach(([e,R])=>{ inner+=`<div class="xsub"><span><i class="xd" style="--xk:var(--x-${e[0]})"></i>${e[2]}</span><b>${fmtBRL(sumV(R))}</b></div>`+R.sort(so).map(x=>exRow(x,'cat')).join(''); });
+        .forEach(([e,R])=>{ inner+=xSG('s'+c[0]+'|'+e[0],`<i class="xd" style="--xk:var(--x-${e[0]})"></i>`,e[2],R,R.sort(so).map(x=>exRow(x,'cat')).join('')); });
       { const SB=EXK.filter(e=>e[1]===c[0]).map(e=>[e[0],sumV(I.filter(x=>x.k===e[0]))]).filter(([,v])=>v>0); if(SB.length>1) inner=`<div class="xsb">${SB.map(([k,v])=>`<i style="flex:${v};background:var(--x-${k})"></i>`).join('')}</div>`+inner; }
-      h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen[c[0]]?'open':''} data-xg="${c[0]}"><summary>${xIco(c[0])}<span class="grow">${c[1]}</span><small>${Math.round(v/T*100)}%</small><b>${fmtBRL(v)}</b></summary>${inner}</details>`; });
+      h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen[c[0]]?'open':''} data-xg="${c[0]}"><summary>${xIco(c[0])}<span class="grow">${c[1]}<small>${I.length} lançamento${I.length>1?'s':''} · ${Math.round(v/T*100)}%</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${inner}</details>`; });
   } else if(V==='act'){
     const G={}; L.forEach(x=>{ const k=x.a&&S.acts[x.a]?x.a:'_'; (G[k]=G[k]||[]).push(x); });
     let gs=Object.entries(G).map(([k,R])=>[k,sumV(R),R]);
     gs.sort(UI.exS==='data'?(a,b)=>(a[0]==='_')-(b[0]==='_')||(firstDay(a[0])||'9').localeCompare(firstDay(b[0])||'9'):(a,b)=>(a[0]==='_')-(b[0]==='_')||byV(a,b));
     gs.forEach(([k,v,R])=>{ const a=S.acts[k]; const pr=R.filter(x=>x.t==='card'), ex=R.filter(x=>x.t==='ex');
-      const sub=k==='_'?'Sem atividade ligada':[pr.length?'reserva '+fmtBRL(sumV(pr)):'',ex.length?ex.length+' extra'+(ex.length>1?'s':'')+' '+fmtBRL(sumV(ex)):''].filter(Boolean).join(' · ');
-      h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['a'+k]?'open':''} data-xg="a${k}"><summary>${k==='_'?xIco('out'):`<span class="xic" style="--c:${(CAT[a.cat]||CAT.outro).color}">${ico(a.cat)}</span>`}<span class="grow">${k==='_'?'Avulsos':esc(a.name)}<small>${sub}</small></span><b>${fmtBRL(v)}</b></summary>${R.sort(so).map(x=>exRow(x,'act')).join('')}</details>`; });
+      const sub=k==='_'?'Sem centro de custo: carro particular, avulsos':[pr.length?'reserva '+fmtBRL(sumV(pr)):'',ex.length?ex.length+' extra'+(ex.length>1?'s':'')+' '+fmtBRL(sumV(ex)):''].filter(Boolean).join(' · ');
+      h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['a'+k]?'open':''} data-xg="a${k}"><summary>${k==='_'?xIco('out'):`<span class="xic" style="--c:${(CAT[a.cat]||CAT.outro).color}">${ico(a.cat)}</span>`}<span class="grow">${k==='_'?'Sem atividade':esc(a.name)}<small>${sub}</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${xByCat(R,so,'sa'+k)}</details>`; });
   } else {
     let days=DAYS.map(d=>[d.iso,sumV(L.filter(x=>x.day===d.iso))]).filter(([,v])=>v>0);
     if(UI.exS&&UI.exS!=='data') days.sort(byV);
-    days.forEach(([iso,v])=>{ const R=L.filter(x=>x.day===iso); h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['d'+iso]?'open':''} data-xg="d${iso}"><summary><span class="grow">${dayShort(iso)}<small>${R.length} lançamento${R.length>1?'s':''}</small></span><b>${fmtBRL(v)}</b></summary>${R.sort(so).map(x=>exRow(x,'dia')).join('')}</details>`; });
+    days.forEach(([iso,v])=>{ const R=L.filter(x=>x.day===iso); h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['d'+iso]?'open':''} data-xg="d${iso}"><summary><span class="grow">${dayShort(iso)}<small>${R.length} lançamento${R.length>1?'s':''}</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${xByCat(R,so,'sd'+iso,'dia')}</details>`; });
     const orphan=L.filter(x=>!DAYS.some(d=>d.iso===x.day)); if(orphan.length) h+=`<details class="xgrp" data-xg="dfora"><summary><span class="grow">Fora do roteiro</span><b>${fmtBRL(sumV(orphan))}</b></summary>${orphan.sort(so).map(x=>exRow(x,'dia')).join('')}</details>`;
   }
-  return h+'<p class="help" style="margin-top:8px">Cards do roteiro entram pela categoria do card. Combustível, pedágio e estacionamento vão para o carro alugado enquanto ele estiver com vocês.</p>';
+  return h+'<p class="help" style="margin-top:8px">Cada gasto tem uma categoria (o que foi comprado) e, se quiser, um centro de custo (a atividade, a hospedagem ou o carro alugado). Categoria soma por tipo de gasto; Atividade soma pelo centro de custo.</p>';
 }
 function goExtrato(){
   closeSheet(); UI.tab='info'; UI.infoOpen.despesas=true; saveUI(); render();
@@ -5038,7 +5085,7 @@ document.addEventListener('click',e=>{
     case 'nowsheet': nowSheet(pid); break;
     case 'clsopen': clsSheet(); break;
     case 'clsok': clsApply([id]); break;
-    case 'clsall': clsApply(clsList().filter(x=>x.s&&x.s.cat===v).map(x=>x.id)); break;
+    case 'clsall': clsApply(clsList().filter(x=>x.s&&(v==='rs'?x.rs:!x.rs&&x.s.cat===v)).map(x=>x.id)); break;
     case 'clskeep': clsKeep([id]); break;
     case 'clskeepall': clsKeep(clsList().filter(x=>!x.s).map(x=>x.id)); break;
     case 'clsedit': clsEdit(id); break;
@@ -5091,6 +5138,7 @@ document.addEventListener('click',e=>{
     case 'goresumo': closeSheet(); UI.tab='info'; UI.infoOpen.resumo=true; saveUI(); render(); setTimeout(()=>{ const el=document.querySelector('[data-act="infoacc"][data-v="resumo"]'); if(el) el.scrollIntoView({block:'start'}); },60); break;
     case 'goresday': closeSheet(); UI.tab='info'; UI.infoOpen.resumo=true; UI.resOpen=UI.resOpen||{}; UI.resOpen[day]=true; UI.resv='b'; saveUI(); render(); setTimeout(()=>{ const el=document.querySelector(`.rst[data-day="${day}"]`); if(el) el.scrollIntoView({block:'center'}); },60); break;
     case 'gobackup': closeSheet(); UI.tab='mais'; saveUI(); render(); setTimeout(()=>{ const el=document.querySelector('[data-act="export"]'); if(el) el.scrollIntoView({block:'center'}); },60); break;
+    case 'exall': { const on=v==='1'; UI.exOpen=UI.exOpen||{}; document.querySelectorAll('#despesas details[data-xg]').forEach(d=>{ d.open=on; UI.exOpen[d.dataset.xg]=on; }); break; }
     case 'exopen': UI.exV='cat'; UI.exOpen=UI.exOpen||{}; UI.exOpen[v]=true; render(); setTimeout(()=>{ const el=document.querySelector(`.xgrp[data-xg="${v}"]`); if(el) el.scrollIntoView({block:'start'}); },60); break;
     case 'metrotxt': dayTextSheet(day); break;
     case 'geofix': if(t.dataset.pid) geoFixSheet(id,t.dataset.pid,t.dataset.side); break;
@@ -5238,7 +5286,7 @@ document.addEventListener('click',e=>{
     case 'extra': extraSheet(day); break;
     case 'extrapick': { const i=$('#exd'); if(i) i.value=v; const j=$('#exv'); if(j) j.focus(); break; }
     case 'extraok': { const r=$('#exform'); const X=fxRead('ex'); if(X.err){ toast(X.err); break; } const n=X.v; if(!n){ toast('Digite o valor'); break; }
-      const kk=(r.querySelector('[name="exk"]:checked')||{}).value||'outros'; const d=(($('#exd')||{}).value||'').trim()||exK(kk)[2]; let la=($('#exa')||{}).value||''; if(NOLINK.includes(kk)) la=''; if(CARK.includes(kk)&&carOn(($('#exday')||{}).value||r.dataset.day)) la=carOn(($('#exday')||{}).value||r.dataset.day);
+      const kk=(r.querySelector('[name="exk"]:checked')||{}).value||'outros'; const d=(($('#exd')||{}).value||'').trim()||exK(kk)[2]; let la=($('#exa')||{}).value||''; if(NOLINK.includes(kk)) la=''; if(CARK.includes(kk)&&!la&&carOn(($('#exday')||{}).value||r.dataset.day)) la=carOn(($('#exday')||{}).value||r.dataset.day);
       const oday=r.dataset.day, oid=r.dataset.id, nday=($('#exday')||{}).value||oday; const old=oid? ((((S.meta.exp||{})[dayKey(oday)])||{})[oid]||{}) : {};
       const upd={}; const nid=oid||uid(); if(oid&&nday!==oday) upd['meta.exp.'+dayKey(oday)+'.'+oid]=DEL;
       upd['meta.exp.'+dayKey(nday)+'.'+nid]=Object.assign({d,v:n,k:kk,ts:old.ts||Date.now()},la?{a:la}:{},old.rc?{rc:old.rc}:{},X.cur!=='BRL'?{cur:X.cur,vo:X.vo,fx:X.fx,sp:X.sp}:{},(($('#expriv')||{}).checked)?{priv:true}:{}); if(!(S.meta||{}).expV) upd['meta.expV']=2; const rcP=UI.exRc; UI.exRc=null; closeSheet(); commit(upd); if(rcP) rcUpload(nday,nid,d,rcP,old.rc); toast((oid?'Despesa atualizada: ':'Despesa lançada: ')+(X.cur!=='BRL'?fmtCur(X.vo,X.cur)+' = ':'')+fmtBRL(n)); break; }
@@ -5435,6 +5483,8 @@ const DATA_PATCHES=[
    Object.values(S.acts).forEach(a=>{ if(a.cat!=='carro') return; const f=a.f||{};
      [['pickup','pickupTime'],['dropoff','dropoffTime']].forEach(([k,t])=>{ if(f[t]) return; const r=split(f[k]); if(r){ u['acts.'+a.id+'.f.'+t]=r[0]; u['acts.'+a.id+'.f.'+k]=r[1]||DEL; } }); });
    return u; }},
+ {id:'tipos-v93',run(){ const u={}, M={'Lancha':'Lancha ou airboat','Helicóptero':'Helicóptero ou ultraleve'};
+   Object.values(S.acts).forEach(a=>{ const v=a&&a.f&&a.f.ptype; if(a.cat==='passeio'&&M[v]) u['acts.'+a.id+'.f.ptype']=M[v]; }); return u; }},
  {id:'exp-v3-carro',run(){ const u={}; if(!((S.meta&&S.meta.patches)||{})['exp-v2-eventos']) return u; /* quem ainda não rodou a v2 recebe tudo nela */
    /* combustível, pedágio e estacionamento → carro alugado do período; Uber, mercado e transporte público → sem atividade */
    Object.entries((S.meta&&S.meta.exp)||{}).forEach(([dk,m])=>{ const iso=dk.slice(1,5)+'-'+dk.slice(5,7)+'-'+dk.slice(7,9); const car=carOn(iso);
