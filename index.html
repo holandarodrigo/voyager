@@ -3096,7 +3096,8 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
   h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Toque para abrir o card. Segure e arraste para mudar o horário. Puxe a alça de cima para mudar o início e a de baixo para mudar o fim.</div>`;
   return h; }
-function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; const t=x.st!=null?`${x.early?'Chegar ':''}${fmtM(x.st)}${end}`:'';
+function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; /* v85: com chegar antes, a chegada fica separada do horário da atividade ("Chegar 18:55 · 19:55–21:50"). */
+  const t=x.st==null?'':x.early&&x.mk!=null?`Chegar ${fmtM(x.st)} · ${fmtM(x.mk)}${end}`:`${fmtM(x.st)}${end}`;
   return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button>${markOf(x.a,x.p)?`<span class="pmk">${CLOCKSVG}${esc(markOf(x.a,x.p))}</span>`:''}${x.a.cat==='parada'?'':`<button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`}`; }
 /* v82: no planejador, tocar no bloco abre o card por cima, sem sair do planejador. */
 function cardSheetHTML(pid){ const p=S.plan[pid]; if(!p||!S.acts[p.act]) return ''; const a=S.acts[p.act];
