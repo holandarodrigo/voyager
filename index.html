@@ -4236,7 +4236,7 @@ function alRefresh(){ if(sheetIsOpen()&&$('#sheet #sq')){ const y=$('#sheet').sc
 /* ----- Fluxo Incluir ----- */
 function incOpen(actId,o){ o=o||{}; const a=S.acts[actId]; if(!a) return; const ev=!!EVL[a.cat];
   const src=o.pid&&S.plan[o.pid];
-  UI.inc={act:actId,mode:o.mode||'add',pid:o.pid||'',day:o.day||'',end:'',role:ev?'fixo':(o.role||(src&&o.mode==='move'?(src.role||'fixo'):'')),time:o.time||(src&&o.mode==='move'?(src.time||''):''),parent:'',back:sheetIsOpen()&&$('#sheet #sq')?'list':''};
+  UI.inc={act:actId,dur:o.dur||0,mode:o.mode||'add',pid:o.pid||'',day:o.day||'',end:'',role:ev?'fixo':(o.role||(src&&o.mode==='move'?(src.role||'fixo'):'')),time:o.time||(src&&o.mode==='move'?(src.time||''):''),parent:'',back:sheetIsOpen()&&$('#sheet #sq')?'list':''};
   incRender(); }
 function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) return; const c=(CAT[a.cat]||CAT.outro).color, ev=EVL[a.cat];
   const strip=`<div class="incst">${DAYS.map(d=>{ const on=I.day===d.iso||I.end===d.iso; const dots=dayPl(d.iso).slice(0,5).map(x=>`<i style="background:${(CAT[x.a.cat]||CAT.outro).color}"></i>`).join(''); return `<button class="${on?'on':''} ${ev&&I.day&&d.iso<I.day&&!I.end?'dim':''}" data-act="incday" data-day="${d.iso}"><small>${WD[d.wd]}</small><b>${d.n}</b><span>${dots}</span></button>`; }).join('')}</div>`;
@@ -4256,6 +4256,7 @@ function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!
     const pn=I.parent&&S.plan[I.parent]&&S.acts[S.plan[I.parent].act];
     h+=`<button class="btn pri incgo" data-act="incgo" ${I.day&&I.parent?'':'disabled'}>${pn?`Incluir como opção de ${esc(pn.name)}`:'Escolha a atividade principal'}</button>`; }
   else { h+=step(3,'Horário (opcional)',!!I.role,false)+`<div class="inct"><input type="time" id="inct" value="${esc(I.time||'')}" aria-label="Horário"><button class="btn" data-act="inctclear">Sem horário</button></div>`;
+    if(I.dur){ const t=hm(I.time||''); h+=`<div class="help">Duração ${fmtD(I.dur)}, do tamanho da lacuna${t!=null?`: das ${fmtM(t)} às ${fmtM((t+I.dur)%1440)}`:''}. Dá para mudar depois no card.</div>`; }
     if(I.day){ const t=I.time; let put=false; const rows=L.map(x=>{ let pre=''; if(!put&&t&&x.p.time&&x.p.time>t){ put=true; pre=`<div class="incins">${icn('plus')} ${esc(a.name)} entra aqui · ${esc(t)}</div>`; } return pre+`<div class="incr" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${ico(x.a.cat)}<span>${x.p.time?`<b>${esc(x.p.time)}</b> `:''}${esc(x.a.name)}</span></div>`; }).join('');
       h+=`<div class="incprev"><div class="help" style="margin:0 0 4px">${esc(dayShort(I.day))}</div>${rows||'<div class="help">Dia livre.</div>'}${t&&!put?`<div class="incins">${icn('plus')} ${esc(a.name)} entra aqui · ${esc(t)}</div>`:''}</div>`; }
     const ok=I.day&&I.role; const lbl=!ok?'Escolha o dia e o papel':I.time?`${I.mode==='move'?'Mover para':'Incluir em'} ${dayShort(I.day)} · ${I.time} · ${I.role==='sug'?'sugestão':'fixa'}`:`${I.mode==='move'?'Mover':'Incluir'} e abrir ${dayShort(I.day)}`;
@@ -4270,7 +4271,7 @@ function incGo(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) r
     pid=mk(I.day,'start',''); mk(I.end,'end','e'); if(a.cat==='hotel') DAYS.filter(d=>d.iso>I.day&&d.iso<I.end).forEach(d=>mk(d.iso,'mid','m'));
     commit(upd); }
   else { if(!I.day||!I.role) return; if(I.role==='opc'&&!I.parent) return;
-    const o={role:I.role,time:I.role==='opc'?'':I.time,slot:''};
+    const o={role:I.role,time:I.role==='opc'?'':I.time,slot:'',dur:I.role!=='opc'&&I.time?I.dur:0};
     if(I.mode==='move'&&I.pid&&S.plan[I.pid]){ pid=I.pid; const np=Object.assign({},S.plan[pid],{day:I.day,role:I.role,time:o.time}); if(I.role==='opc') np.parent=I.parent; else delete np.parent; np.order=I.role==='opc'?orderAfter(I.day,I.parent):computeOrder(I.day,np,pid); commit({['plan.'+pid]:np}); }
     else { pid=addPlace(a.id,I.day,o); if(I.role==='opc') commit({['plan.'+pid+'.parent']:I.parent,['plan.'+pid+'.order']:orderAfter(I.day,I.parent)}); }
     stay=I.role==='opc'||!!o.time; }
@@ -4304,7 +4305,7 @@ function delAct(id){ const a=S.acts[id]; if(!a) return; const upd={['acts.'+id]:
 function addPlace(actId,day,o){
   const a=S.acts[actId]; o=o||{};
   const p={act:actId,keep:true,day,ev:o.ev||undefined,role:o.role||'opc',slot:o.slot||(a.cat==='refeicao'?'almoco':a.cat==='atracao'?'tarde':''),time:o.time||'',tag:o.tag||'',done:false,order:0};
-  if(!p.ev) delete p.ev; p.order=computeOrder(day,p);
+  if(!p.ev) delete p.ev; if(o.dur>0) p.dur=o.dur; p.order=computeOrder(day,p);
   let pid='p_'+actId+'_'+day.slice(8); while(S.plan[pid]) pid+='_'+Math.random().toString(36).slice(2,4);
   UI.open.add(pid);
   commit({['plan.'+pid]:p});
@@ -4448,6 +4449,8 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const mode=place?'place':!isNew?'edit':(!newDay&&ACTV.includes(a.cat))?'root':'new';
   const day0=newDay||(DAYS.some(d=>d.iso===UI.day)?UI.day:((DAYS[0]||{}).iso||''));
   const p=!isNew?S.plan[pid]:{day:day0,role:place?'fixo':'opc',slot:'',time:'',tag:'',done:false};
+  /* v85: criar pelo Encaixar de uma lacuna já vem com o início, o fim e a duração da lacuna. */
+  if(mode==='new'&&UI.fit&&UI.fit.day===day0){ p.time=fmtM(UI.fit.s); p.dur=UI.fit.e-UI.fit.s; p.role='fixo'; }
   const sel=(name,val,opts)=>`<select name="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const optc=(name,val,opts)=>`<div class="opts">${opts.map(([v,l,c])=>`<label${c?` style="--c:${c}"`:''}><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}>${l}</label>`).join('')}</div>`;
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
@@ -4605,7 +4608,7 @@ function saveEdit(){
     if(day!==UI.day) UI.day=day;
   }
   if(isRoot){ commit(upd); toast('Atividade criada'); setTimeout(()=>{ try{ geocode(S.acts[act.id],{}); }catch(e){} },300); editSheet(null,'',cat,{place:act.id,fresh:true}); return; }
-  if(isNew){ UI.tab='dias'; UI.day=day; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); }
+  if(isNew){ UI.fit=null; UI.tab='dias'; UI.day=day; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); }
   closeSheet(); commit(upd); toast('Salvo');
   setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
 }
@@ -4802,7 +4805,7 @@ document.addEventListener('click',e=>{
     case 'delok': delAct(id); break;
     case 'unask': unAsk(pid); break;
     case 'unplaceok': { const fromList=SHSTK.some(x=>/data-back="acts"/.test(x.html)); if(fromList) backToList(); else closeSheet(); commit(unPlace(pid)); toast('Tirado do dia'); break; }
-    case 'incopen': { const of=UI.optFor; if(of&&sheetIsOpen()&&S.plan[of.pid]){ UI.optFor=null; const k=addPlace(id,of.day,{role:'opc',time:''}); commit({['plan.'+k+'.parent']:of.pid,['plan.'+k+'.order']:orderAfter(of.day,of.pid)}); UI.optOpen=UI.optOpen||new Set(); UI.optOpen.add(of.pid); UI.open.delete(k); closeSheet(); render(); toast(`${S.acts[id].name}: opção de ${S.acts[S.plan[of.pid].act].name}`); break; } UI.optFor=null; const ft=UI.fit; UI.fit=null; if(ft&&sheetIsOpen()){ incOpen(id,{day:ft.day,time:fmtM(ft.s),role:'fixo'}); break; } incOpen(id,{day:day||''}); break; }
+    case 'incopen': { const of=UI.optFor; if(of&&sheetIsOpen()&&S.plan[of.pid]){ UI.optFor=null; const k=addPlace(id,of.day,{role:'opc',time:''}); commit({['plan.'+k+'.parent']:of.pid,['plan.'+k+'.order']:orderAfter(of.day,of.pid)}); UI.optOpen=UI.optOpen||new Set(); UI.optOpen.add(of.pid); UI.open.delete(k); closeSheet(); render(); toast(`${S.acts[id].name}: opção de ${S.acts[S.plan[of.pid].act].name}`); break; } UI.optFor=null; const ft=UI.fit; UI.fit=null; if(ft&&sheetIsOpen()){ incOpen(id,{day:ft.day,time:fmtM(ft.s),role:'fixo',dur:ft.e-ft.s}); break; } incOpen(id,{day:day||''}); break; }
     case 'incday': { const I=UI.inc; if(!I) break; const ti=$('#inct'); if(ti) I.time=ti.value||''; const a=S.acts[I.act]; if(EVL[a.cat]){ if(!I.day||I.end||day<=I.day){ I.day=day; I.end=''; } else I.end=day; } else { I.day=day; I.parent=''; } incRender(); break; }
     case 'incrole': { const I=UI.inc; if(!I) break; const ti=$('#inct'); if(ti) I.time=ti.value||''; I.role=v; incRender(); break; }
     case 'incpar': { if(UI.inc){ UI.inc.parent=pid; incRender(); } break; }
