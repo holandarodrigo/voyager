@@ -586,6 +586,19 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .tpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tpills button{min-height:34px;padding:0 13px;border-radius:17px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
 .tpills button.on{background:#FFFFFF;color:#12262A}
+.fblk{margin:4px 0 14px}
+.fblkh{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fblkh b{color:var(--ink);font-size:13px;letter-spacing:.04em}
+.cbanner{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
+.dday .field input[type=text],.dday .field select{background:color-mix(in srgb,var(--gold) 14%,var(--field));border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.dday .opts label:not(:has(input:checked)){background:color-mix(in srgb,var(--gold) 10%,var(--field))}
+.jrow{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);gap:4px;align-items:end;margin-bottom:12px}
+.jrow .field{margin-bottom:0}.jrow .arr{color:var(--muted);text-align:center;padding-bottom:11px;font-weight:800}
+.jrow.solo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jrow.solo .jd{display:none}
+.jsum{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.45}
+.jsum b{font-weight:800}.jquick{margin:-4px 0 12px}
+.blabel{font-weight:600;color:var(--muted)}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lrow .btn{flex:none;width:auto;min-height:36px;padding:6px 14px;font-size:13.5px}
 .cadd .tpills{flex-basis:100%;margin:0}
 .pcsheet .card{margin:0}
 .mknote{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45;color:var(--ink)}
@@ -1238,8 +1251,6 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 /* campo único de duração com sugestão */
 .durf{display:flex;gap:8px;align-items:center}
 .durf input.tin{flex:1;min-width:0}
-.sugb{flex:none;min-height:46px;padding:0 12px;border-radius:11px;background:var(--soft);color:var(--gold);font:inherit;font-size:13px;font-weight:700}
-.sugb.on{color:var(--muted);font-weight:600}
 /* botão do card da hospedagem */
 .adjb{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;margin-top:8px;padding:0 10px;border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:12px;font-weight:700}
 .adjb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -1473,8 +1484,6 @@ function lqFindHTML(q){ const norm=lqNorm; const n=norm(q); if(!n) return lqFams
 /* Leque da inclusão: famílias, depois os tipos. Escolher o tipo abre o formulário com ele. */
 function lequeSheet(day){ UI.lqDay=day; openSheet(`<h3 data-back="leque">Nova atividade</h3><div class="help" style="margin:-4px 0 12px">O que vai ser?</div><div id="lqbox">${lqFamsHTML()}</div><input class="search" id="lqq" placeholder="Ou busque o tipo: show, praia, câmbio" autocomplete="off" style="margin-top:14px">`); }
 const TYPEK={passeio:'ptype',compras:'ctype',esporte:'sport',bemestar:'btype',evento:'etype',noite:'ntype',experiencia:'xtype',lazer:'ltype',logistica:'gtype',encontro:'wtype'};
-const SUGDUR={passeio:120,esporte:60,bemestar:90,evento:120,noite:120,experiencia:120,lazer:120,logistica:30,encontro:60};
-const sugDurCat=(cat,f)=>cat==='compras'?(String((f||{}).ctype||'')==='Outlet'?180:90):(SUGDUR[cat]||0);
 const LOCLBL={passeio:'Ponto de partida',experiencia:'Ponto de encontro'};
 const isOutro=v=>/^outro( esporte)?$/i.test(String(v||''));
 function chipOpts(k,cat){ if(k==='sport') return SPORT.v.concat(SPORT.i); const c=CHIPF[k]; if(!c) return []; return c.g?c.g.flatMap(x=>x[1]):c.o.map(x=>Array.isArray(x)?x[0]:x); }
@@ -1593,7 +1602,7 @@ function miniData(city){ const D=(DAYS[Math.min(2,DAYS.length-1)]||DAYS[0]).iso;
   const A={
    mv:{id:'mv',cat:'voo',name:'Voo '+city.to+' → GRU',active:true,buy:'done',req:'must',paid:'R$ 2.480,00',f:{airline:'LATAM',from:city.to,to:'GRU',dep:'21:40',arr:'06:15',dur:'voo noturno'}},
    mh:{id:'mh',cat:'hotel',name:city.hotel,active:true,buy:'done',req:'must',paid:'R$ 3.900,00',f:{checkin:'a partir das 15h',checkout:'até 12h'}},
-   ma:{id:'ma',cat:'atracao',name:city.atr,active:true,cover:'a',cost:'paid',buy:'todo',req:'must',dur:'2h a 3h',f:{hours:'Diário, 9h às 18h',price:'Ingresso no local'}},
+   ma:{id:'ma',cat:'atracao',name:city.atr,active:true,cover:'a',cost:'paid',buy:'todo',req:'must',f:{hours:'Diário, 9h às 18h',price:'Ingresso no local'}},
    mr:{id:'mr',cat:'refeicao',name:city.rest,active:true,cover:'c',cost:'paid',buy:'na',req:'must',f:{cuisine:'Reserva para o jantar',rating:'4,7'}}};
   const P={pa:{act:'ma',day:D,order:10,role:'fixo',time:'09:30'},ph:{act:'mh',day:D,order:20,role:'fixo',time:'12:00',ev:'end'},pr:{act:'mr',day:D,order:30,role:'fixo',time:'13:00'},pv:{act:'mv',day:D,order:40,role:'fixo',time:'21:40'}};
   const E={}; E[dayKey(D)]={x1:{d:city.rest,k:'refeic',v:640,ts:1},x2:{d:city.lan,k:'lanche',v:85,ts:2},x3:{d:city.comp,k:'compras',v:420,ts:3},x4:{d:'Ingresso · '+city.atr,k:'passeio',v:310,ts:4},x5:{d:'Táxi até o hotel',k:'uber',v:95,ts:5}};
@@ -2510,7 +2519,7 @@ function dayTextSheet(iso){
    Regras de fonte: 1º confiabilidade (nível), 2º data mais recente. Divergência entre fontes boas
    não preenche: vira pendência em "Problemas a resolver" e um aviso no card. */
 const AIX={};
-const AI_EXTRA=[['name','Nome'],['city','Cidade'],['date','Data'],['time','Horário'],['paid','Valor pago (R$)'],['openWd','Dias em que abre'],['openH','Funcionamento por dia'],['openX','Datas especiais'],['dur','Tempo de visita'],['ageFree','Grátis até (anos)'],['ageHalf','Meia ou infantil até (anos)']];
+const AI_EXTRA=[['name','Nome'],['city','Cidade'],['date','Data'],['time','Horário'],['paid','Valor pago (R$)'],['openWd','Dias em que abre'],['openH','Funcionamento por dia'],['openX','Datas especiais'],['dur','Tempo de visita (vai para os detalhes)'],['ageFree','Grátis até (anos)'],['ageHalf','Meia ou infantil até (anos)']];
 function aiLabel(k,cat){ const f=(FIELDS[cat]||[]).find(x=>x[0]===k); if(f) return f[1]; const e=AI_EXTRA.find(x=>x[0]===k); return e?e[1]:k; }
 /* Níveis de fonte. 1 = oficial; 2 = plataforma com dados do próprio estabelecimento; 3 = imprensa e guias; 4 = blogs, fóruns e o resto. */
 const SRC_T2=['google.com','maps.google','g.page','goo.gl','tripadvisor','booking.com','airbnb','expedia','hoteis.com','hotels.com','decolar','thefork','sympla','ingresso.com','eventim','bileto','eleventickets','getyourguide','civitatis','viator','kayak','skyscanner','latam.com','voegol','voeazul','movida','localiza','unidas'];
@@ -2706,7 +2715,7 @@ const aiHr=x=>{ const t=tmParse(String(x||'').trim().replace(/\s+(?:a|às|até)\
 function aiOH(v){ const o=aiObj(v), H={}; Object.entries(o).forEach(([k,x])=>{ const i=+k; if(!(i>=0&&i<=6)||x==null||x===false||/fech|closed/i.test(String(x))) return; H[i]=aiHr(x); }); return H; }
 function aiOX(v){ const o=aiObj(v), X={}; Object.entries(o).forEach(([k,x])=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; X[k]=x&&!/fech|closed/i.test(String(x))?aiHr(x):''; }); return X; }
 function oxText(X){ return Object.keys(X||{}).sort().map(d=>fmtDM(d)+' '+(X[d]||'fechado')).join(' · '); }
-function aiCurrent(a,k){ if(k==='openH') return openHText(a); if(k==='openX') return oxText(a.openX); if(k==='name') return a.name; if(k==='city') return a.city||''; if(k==='date') return a.schedDate||''; if(k==='time') return a.schedTime||''; if(k==='paid') return a.paid||''; if(k==='openWd') return (a.openWd||[]).length?a.openWd.map(i=>WD[i]).join(', '):''; if(k==='dur') return a.dur||''; if(k==='ageFree') return a.age&&a.age.free!=null?a.age.free:''; if(k==='ageHalf') return a.age&&a.age.half!=null?a.age.half:''; return (a.f||{})[k]||''; }
+function aiCurrent(a,k){ if(k==='openH') return openHText(a); if(k==='openX') return oxText(a.openX); if(k==='name') return a.name; if(k==='city') return a.city||''; if(k==='date') return a.schedDate||''; if(k==='time') return a.schedTime||''; if(k==='paid') return a.paid||''; if(k==='openWd') return (a.openWd||[]).length?a.openWd.map(i=>WD[i]).join(', '):''; if(k==='dur') return ROUTE.includes(a.cat)?((a.f||{}).dur||''):(((a.details||[]).find(d=>d.k==='Duração sugerida pela IA')||{}).v||''); if(k==='ageFree') return a.age&&a.age.free!=null?a.age.free:''; if(k==='ageHalf') return a.age&&a.age.half!=null?a.age.half:''; return (a.f||{})[k]||''; }
 function aiShow(k,v){ if(k==='openH') return openHText({openH:aiOH(v)})||'fechado'; if(k==='openX') return oxText(aiOX(v)); if(k==='openWd'&&Array.isArray(v)) return v.map(i=>WD[+i]).filter(Boolean).join(', '); return String(v==null?'':v); }
 
 /* Folha da IA: escolher arquivo e/ou pesquisar na web */
@@ -2810,7 +2819,7 @@ function aiApply(){
   let date='',time='';
   R.props.forEach((p,i)=>{ if(p.conflict||!sel.has(i)) return; const v=p.value;
     if(p.k==='name') a.name=String(v); else if(p.k==='city') a.city=String(v); else if(p.k==='date') date=String(v).slice(0,10); else if(p.k==='time') time=String(v).slice(0,5);
-    else if(p.k==='paid') a.paid=String(v); else if(p.k==='dur') a.dur=String(v);
+    else if(p.k==='paid') a.paid=String(v); else if(p.k==='dur'){ if(ROUTE.includes(a.cat)) a.f.dur=String(v); else { a.details=(a.details||[]).filter(d=>d.k!=='Duração sugerida pela IA'); a.details.push({k:'Duração sugerida pela IA',v:String(v)}); } }
     else if(p.k==='openWd'){ const L=(Array.isArray(v)?v:String(v).split(/[,\s]+/)).map(Number).filter(n=>n>=0&&n<=6); if(L.length) a.openWd=[...new Set(L)].sort(); }
     else if(p.k==='openH'){ const H=aiOH(v); const K=Object.keys(H); if(K.length){ a.openH=H; a.openWd=K.map(Number).sort(); const vals=[...new Set(Object.values(H))]; if(vals.length===1&&vals[0]) a.f.hours=vals[0]; else a.f.hours=openHText(a); } }
     else if(p.k==='openX'){ const X=aiOX(v); if(Object.keys(X).length) a.openX=Object.assign({},a.openX||{},X); }
@@ -2964,7 +2973,7 @@ function durHTML(a,p){
   if(ROUTE.includes(a.cat)) return '';
   if(EVL[a.cat]){ const ev=evOf(a,pidOf(p),p); const m=evDurMin(a,p,ev); if(!m) return ''; return `<div class="dur"><span aria-hidden="true">⏱</span><span class="dl">${a.cat==='hotel'&&ev==='start'?'Para se acomodar':'Duração'}</span><b>${fmtMin(m)}</b></div>`; }
   const m=dayDurMin(a,p); if(!m) return '';
-  return `<div class="dur"><span aria-hidden="true">⏱</span><span class="dl">Duração</span><b>${fmtMin(m)}</b>${!(p&&p.dur>0)&&a.durEst?'<i>estimativa</i>':''}</div>`;
+  return `<div class="dur"><span aria-hidden="true">⏱</span><span class="dl">Duração</span><b>${fmtMin(m)}</b></div>`;
 }
 /* v76: horário de chegada (linha do tempo) e cabeçalho do card ("Chegar 08:00 · Voo 10:00"). */
 function arrTime(a,p){ const t=hm(p&&p.time); if(t==null) return (p&&p.time)||''; const e=earlyMin(a,p); return e?hhmm((t-e+1440)%1440):p.time; }
@@ -3087,7 +3096,7 @@ function cardSheetRefresh(){ if(!UI.pcard||typeof sheetIsOpen!=='function'||!she
   const ae=document.activeElement; if(ae&&ae.closest&&ae.closest('#sheet')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
   if(!S.plan[UI.pcard]){ closeSheet(); UI.pcard=null; return; } const sh=$('#sheet'); const y=sh.scrollTop; sheetPaint(cardSheetHTML(UI.pcard),false); sh.scrollTop=y; }
 function poptDlg(pid){ const p=S.plan[pid]; if(!p) return; const L=placements(p.day); const K=kidsIn(pid,L); const a=S.acts[p.act];
-  const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[actDur(b)?'visita '+actDur(b):'',b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
+  const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
     return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">Trocar</button></div>`; }).join('');
   openSheet(`<h3>Opções de ${esc(a.name)}</h3>${K.length?`<div class="obr">${cards}</div><div class="help">Trocar: a opção vira a principal${p.time?' às '+p.time:''}.</div>`:'<div class="help">Nenhuma opção ainda.</div>'}<div class="btns"><button class="btn" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button></div>`,true); }
 /* ===== v76: Encaixar =====
@@ -3120,15 +3129,15 @@ function encFind(){ const E=UI.enc, p=S.plan[E.pid], a=S.acts[p.act]; const e=ea
         else if(need>0) N.push(`${dayShort(iso)} · ${gl}: lacuna de ${fmtMin(Math.max(0,len))}, faltam ${fmtMin(need-Math.max(0,len))}.`); } }); });
   C.sort((x,y)=>x.tight-y.tight||(x.iso===p.day?0:1)-(y.iso===p.day?0:1)||x.iso.localeCompare(y.iso)||x.left-y.left);
   return {C:C.slice(0,5),N:N.slice(0,4)}; }
-function encOpen(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; UI.enc={pid,scope:'all',days:[p.day],city:dayPlace(p.day).city||'',dur:dayDurMin(a,p)||defDurMin(a)||60,view:null}; encRender(); }
+function encOpen(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; UI.enc={pid,scope:'all',days:[p.day],city:dayPlace(p.day).city||'',dur:dayDurMin(a,p),view:null}; encRender(); }
 function encRender(){ const E=UI.enc; if(!E||!S.plan[E.pid]) return; const sh=$('#sheet'); const y=sh?sh.scrollTop:0; openSheet(E.view?encDayHTML():encListHTML()); if(sh&&!E.view) sh.scrollTop=y; }
-function encListHTML(){ const E=UI.enc, p=S.plan[E.pid], a=S.acts[p.act]; const sug=dayDurMin(a,{})||defDurMin(a); const R=encFind();
+function encListHTML(){ const E=UI.enc, p=S.plan[E.pid], a=S.acts[p.act]; const R=encFind();
   const sc=[['all','Todos os dias'],['day','Um dia'],['days','Vários dias'],['city','Uma cidade']]; const cities=tripCities();
   const chips=E.scope==='day'||E.scope==='days'?`<div class="opts encsel">${DAYS.map(d=>`<label><input type="${E.scope==='day'?'radio':'checkbox'}" name="encd" value="${d.iso}" ${E.days.includes(d.iso)?'checked':''}>${WD[d.wd]} ${d.n}</label>`).join('')}</div>`
     :E.scope==='city'?`<div class="opts encsel">${cities.map(c=>`<label><input type="radio" name="encc" value="${esc(c)}" ${E.city===c?'checked':''}>${esc(c)}</label>`).join('')||'<span class="help">Cadastre as cidades em Mais › Cidades por período.</span>'}</div>`:'';
   const row=(c,i)=>`<div class="encr ${i?'':'best'}"><div class="grow"><b>${dayShort(c.iso)} · ${fmtM(c.st)}–${fmtM(c.en)}</b><small>${esc(c.ctx)}</small></div><button class="btn ${i?'':'pri'}" data-act="encgo" data-day="${c.iso}" data-v="${c.st}">Encaixar</button></div><button class="encv" data-act="encview" data-day="${c.iso}" data-v="${c.st}">Ver o dia inteiro e as lacunas</button>`;
   return `<div class="enc"><h3>Encaixar: ${esc(a.name)}</h3>
-  <div class="field"><label>Duração</label><div class="durf"><input type="text" inputmode="none" readonly class="tin" placeholder="—" autocomplete="off" name="edur" value="${E.dur?hhmm(E.dur):''}">${sug?`<button type="button" class="sugb ${E.dur===sug?'on':''}" data-act="sugdur" data-sug="${sug}">${E.dur===sug?'Sugestão '+hhmm(sug)+' aplicada':'Aplicar sugestão '+hhmm(sug)}</button>`:''}</div></div>
+  <div class="field"><label>Duração</label><div class="durf"><input type="text" inputmode="none" readonly class="tin" placeholder="—" autocomplete="off" name="edur" value="${E.dur?hhmm(E.dur):''}"></div></div>
   <div class="field"><label>Onde procurar</label><div class="opts">${sc.map(([k,l])=>`<label><input type="radio" name="encsc" value="${k}" ${E.scope===k?'checked':''}>${l}</label>`).join('')}</div>${chips}</div>
   ${!E.dur?'<div class="help">Escolha a duração para ver onde cabe.</div>':R.C.length?'<div class="ench">Sugestões</div>'+R.C.map(row).join(''):'<div class="help">Nenhuma janela livre com essa duração nos dias escolhidos.</div>'}
   ${R.N.length?'<div class="ench">Não cabe</div>'+R.N.map(t=>`<p class="encno">${esc(t)}</p>`).join(''):''}
@@ -3234,7 +3243,7 @@ const optKid=(p,list)=>p.role==='opc'&&p.parent&&list.some(([k])=>k===p.parent);
 const kidsIn=(pid,list)=>list.filter(([,q])=>q.role==='opc'&&q.parent===pid);
 function optHTML(pid,p,list){ const K=kidsIn(pid,list); const canAdd=p.role!=='opc'&&!EVL[(S.acts[p.act]||{}).cat]&&!ROUTE.includes((S.acts[p.act]||{}).cat);
   const open=UI.optOpen&&UI.optOpen.has(pid);
-  const branches=open&&K.length?`<div class="obr">${K.map(([k,q])=>{ const a=S.acts[q.act]; const c=(CAT[a.cat]||CAT.outro).color; const sub=[actDur(a)?'visita '+actDur(a):'',a.cat==='atracao'?(a.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
+  const branches=open&&K.length?`<div class="obr">${K.map(([k,q])=>{ const a=S.acts[q.act]; const c=(CAT[a.cat]||CAT.outro).color; const sub=[a.cat==='atracao'?(a.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
     return `<div class="obi"><i class="obl"></i><div class="obc" style="--c:${c}">${ico(a.cat)}<button class="grow obn" data-act="goto" data-pid="${k}"><b>${esc(a.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button><button class="obt" data-act="optswap" data-pid="${k}">Trocar</button><button class="alb del" data-act="unask" data-pid="${k}" aria-label="Tirar a opção ${esc(a.name)}">${icn('minusc')}</button></div></div>`; }).join('')}</div>`:'';
   return {n:K.length,open,canAdd,branches}; }
 function tlLi(pid,p,i,list,c){ const o=optHTML(pid,p,list); let card=cardHTML(pid,p,i,list);
@@ -3834,7 +3843,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v82';
+const APP_VER='v83';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4119,7 +4128,7 @@ function moveSheet(pid,mode){
   }).join('');
   openSheet(`<h3>${mode==='dup'?'Repetir':'Mover'}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">${esc(a.f.openDays||'')}</div>${rows}`);
 }
-function addSheet(day,filter,q){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=q||''; actsSheet(); return;
+function addSheet(day,filter,q){ UI.al=UI.al||{q:'',f:'all',sort:'az'}; UI.al.q=q||''; actsSheet(); return;
   filter=filter||'all'; q=(q||'').toLowerCase();
   const onDay=new Set(placements(day).map(([,p])=>p.act));
   let L=Object.values(S.acts).filter(a=>a.active!==false&&!onDay.has(a.id)&&(filter==='all'||a.cat===filter)&&(!q||a.name.toLowerCase().includes(q)));
@@ -4130,7 +4139,7 @@ function addSheet(day,filter,q){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.
     return `<div class="opt"><span style="--c:${(CAT[a.cat]||CAT.outro).color};display:inline-flex">${ico(a.cat)}</span><div class="grow"><b>${esc(a.name)}</b><small>${cv} ${tag} ${a.cat==='atracao'?(a.cost==='free'?'· grátis':'· pago'):''}</small></div><button class="btn pri" data-act="addplace" data-id="${a.id}" data-day="${day}">Adicionar</button></div>`;}).join('');
   openSheet(`<h3 data-back="add">Adicionar em ${dayShort(day)}</h3><div class="two" style="margin-bottom:10px"><button class="btn pri" data-act="create" data-day="${day}">＋ Criar atividade</button><button class="btn" data-act="ainew" data-day="${day}">✨ Criar com IA</button></div><input class="search" id="addq" placeholder="Buscar na biblioteca…" value="${esc(q)}" data-day="${day}"><div class="fchips">${fl}</div>${items||'<div class="empty">Nada encontrado.</div>'}`);
 }
-function searchSheet(q){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=q||''; actsSheet(); return;
+function searchSheet(q){ UI.al=UI.al||{q:'',f:'all',sort:'az'}; UI.al.q=q||''; actsSheet(); return;
   q=(q||'').toLowerCase().trim();
   const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const nq=norm(q);
@@ -4150,14 +4159,9 @@ function searchSheet(q){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=q||'';
    Incluir: dia → papel (Fixa / Sugestão / Opção) → horário opcional (ou a atividade principal, se Opção).
    Com horário (ou Opção, ou hospedagem/carro) a tela continua; sem horário, abre o dia para ordenar à mão. */
 const SELO={fixo:'FIXA',sug:'SUGESTÃO',opc:'OPÇÃO'};
-const ASORT=[['durd','Duração ↓'],['dura','Duração ↑'],['next','Próxima data'],['days','Mais dias'],['az','Nome A–Z']];
-const actDur=a=>TRANSP.includes(a.cat)||a.cat==='hotel'?'':(a.dur||'');
-/* v71: duração padrão (a.dur, da atividade, persistente) × duração no dia (p.dur, minutos, só naquele card).
-   Faixa "1h a 1h30" conta pelo maior valor no planejamento. Sem p.dur, o dia segue a padrão (inclusive se ela mudar depois). */
-function defDurMin(a){ const raw=String(actDur(a)).trim(); if(!raw) return 0; const pts=raw.split(/\s+(?:a|até|-|–)\s+/).map(x=>durMin1(x)).filter(x=>x!=null); return pts.length?Math.max(...pts):(durMin(raw)||0); }
-/* v76: um campo só, "Duração" (p.dur, minutos). A duração da atividade (a.dur, preenchida pela IA ou antiga) é só a sugestão.
-   Card sem p.dur continua usando a sugestão (cards antigos). p.dur===0 = apagada de propósito: fica sem duração (pendência). */
-const dayDurMin=(a,p)=>p&&p.dur>0?+p.dur:(p&&p.dur===0?0:defDurMin(a));
+const ASORT=[['az','Nome A–Z'],['next','Próxima data'],['days','Mais dias']];
+/* v83: a duração existe só no card do dia (p.dur, minutos). Sem duração, o card fica nas pendências. Nada é presumido. */
+const dayDurMin=(a,p)=>p&&p.dur>0?+p.dur:0;
 /* Formato 01:30 nos campos de duração, chegar antes e tempo para se acomodar */
 const hhmm=m=>m==null||m===''||isNaN(m)?'':pad2(Math.floor(m/60))+':'+pad2(Math.round(m)%60);
 const hhmmMin=v=>{ const x=String(v||'').trim().match(/^(\d{1,2}):(\d{2})$/); return x?(+x[1])*60+(+x[2]):null; };
@@ -4168,45 +4172,49 @@ const EARLY_ACT=[0,15,30,45,60,90,120];
 const earlyOn=a=>!!a&&!EVL[a.cat]&&!LOCALT.includes(a.cat);
 function earlyMin(a,p){ if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); return EARLY_DEF[a.cat]||0; }
 /* Check-in, retirada e devolução também ocupam tempo (decisão de 17/12): padrão editável no card. Check-out não pede. */
-const EVDUR={hotel:{start:60},carro:{start:40,end:30}};
-function evDurMin(a,p,ev){ ev=ev||evOf(a,pidOf(p),p); if(ev==='mid') return 0; if(p&&p.dur>0) return +p.dur; if(p&&p.dur===0) return 0; return (EVDUR[a.cat]||{})[ev]||0; }
+function evDurMin(a,p,ev){ ev=ev||evOf(a,pidOf(p),p); if(ev==='mid') return 0; return p&&p.dur>0?+p.dur:0; }
 /* Rótulo do horário marcado no card ("Chegar 08:00 · Voo 10:00") */
 /* v82: hora marcada do agendamento (Horário marcado e já marcado). Aparece à direita do título; a linha do tempo mostra a chegada. */
 function markOf(a,p){ if(!a||a.sched!=='time'||!a.schedDone) return ''; if(a.schedDate&&p&&p.day&&a.schedDate!==p.day) return ''; return a.schedTime||(p&&p.time)||''; }
 const CLOCKSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2"></path></svg>';
 function cnameHTML(a,p){ const m=markOf(a,p); const h=`<h3 class="cname">${esc(a.name)}</h3>`; return m?`<div class="cnrow">${h}<span class="cmk" aria-label="Hora marcada ${esc(m)}">${CLOCKSVG}${esc(m)}</span></div>`:h; }
 const markLbl=a=>a.cat==='voo'?'Voo':ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)?'Saída':'Início';
-const actDurMin=a=>durMin(actDur(a))||0;
 function plOf(id){ return actPlacements(id).filter(([,p])=>DAYS.some(d=>d.iso===p.day)).sort(([,x],[,y])=>x.day.localeCompare(y.day)||String(x.time||'').localeCompare(String(y.time||''))); }
 function plShown(a){ const L=plOf(a.id); return EVL[a.cat]?L.filter(([pid,p])=>evOf(a,pid,p)!=='mid'):L; }
 function wdShort(iso){ const d=DAYS.find(x=>x.iso===iso); return d?[WD[d.wd],String(d.n)]:['',iso.slice(8)]; }
 function parentName(p){ const q=p.parent&&S.plan[p.parent]; const b=q&&S.acts[q.act]; return b?'de '+b.name:'sem principal'; }
-function alRow(a){ const L=plShown(a), inr=L.length>0, c=(CAT[a.cat]||CAT.outro).color, dur=actDur(a);
+function alRow(a){ const L=plShown(a), inr=L.length>0, c=(CAT[a.cat]||CAT.outro).color;
   const lines=L.map(([pid,p])=>{ const [w,n]=wdShort(p.day); const ev=EVL[a.cat]?evOf(a,pid,p):'';
     const selo=ev?EVL[a.cat][ev].toUpperCase():SELO[p.role]||'FIXA'; const rk=ev?'fixo':p.role;
     const right=rk==='opc'?`<span class="alpar">${esc(parentName(p))}</span>`:`${p.time?`<span class="altm">${esc(p.time)}</span>`:'<span class="altm none">sem horário</span>'}<span class="grow"></span>`;
     return `<div class="all"><span class="alday"><small>${w.toUpperCase()}</small><b>${n}</b></span><span class="alr r-${rk}">${selo}</span>${right}<button class="alb" data-act="goto" data-pid="${pid}" aria-label="Abrir em ${w} ${n}">${icn('open')}</button><button class="alb del" data-act="unask" data-pid="${pid}" aria-label="Tirar de ${w} ${n}">${icn('minusc')}</button></div>`; }).join('');
-  return `<div class="al ${inr?'in':''}" style="--c:${c}"><div class="alt"><span class="alq">${ico(a.cat)}</span><b class="aln">${esc(a.name)}</b>${dur?`<span class="ald">${esc(dur)}</span>`:''}<button class="alinc" data-act="incopen" data-id="${a.id}">INCLUIR</button><button class="alb del" data-act="delask" data-id="${a.id}" aria-label="Excluir ${esc(a.name)} do app">${icn('trash')}</button></div>${lines}</div>`; }
-function actListHTML(inline){ UI.al=UI.al||{q:'',f:'all',sort:'durd'}; const O=UI.al;
+  return `<div class="al ${inr?'in':''}" style="--c:${c}"><div class="alt"><span class="alq">${ico(a.cat)}</span><b class="aln">${esc(a.name)}</b><button class="alinc" data-act="incopen" data-id="${a.id}">INCLUIR</button><button class="alb del" data-act="delask" data-id="${a.id}" aria-label="Excluir ${esc(a.name)} do app">${icn('trash')}</button></div>${lines}</div>`; }
+function actListHTML(inline){ UI.al=UI.al||{q:'',f:'all',sort:'az'}; const O=UI.al; if(!ASORT.some(x=>x[0]===O.sort)) O.sort='az';
   const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); const nq=norm(O.q);
   const all=Object.values(S.acts).filter(a=>a&&a.name);
   const inR=a=>plShown(a).length>0;
   const nIn=all.filter(inR).length;
-  const fit=!inline&&UI.fit?UI.fit:null;
-  let L=all.filter(a=>(!fit||(actDurMin(a)>0&&actDurMin(a)<=fit.e-fit.s&&!TRANSP.includes(a.cat)&&!EVL[a.cat]))&&(O.f==='all'||(O.f==='in')===inR(a))&&(!nq||norm(a.name+' '+Object.values(a.f||{}).join(' ')).includes(nq)));
-  const nk=a=>{ const f=(plOf(a.id)[0]||[])[1]; return f?f.day+(f.time||'99:99'):'9999'; }; const srt={durd:(x,y)=>actDurMin(y)-actDurMin(x),dura:(x,y)=>(actDurMin(x)||1e9)-(actDurMin(y)||1e9),next:(x,y)=>nk(x).localeCompare(nk(y)),days:(x,y)=>plOf(y.id).length-plOf(x.id).length,az:()=>0}[O.sort]||(()=>0);
+  const fit=!inline&&UI.fit?UI.fit:null; if(!fit&&O.fitMode){ O.f='all'; O.fam='all'; O.fitMode=false; }
+  let L=all.filter(a=>(!fit||(!TRANSP.includes(a.cat)&&!EVL[a.cat]&&(!O.fam||O.fam==='all'||famOf(a.cat)===O.fam)))&&(O.f==='all'||(O.f==='in')===inR(a))&&(!nq||norm(a.name+' '+Object.values(a.f||{}).join(' ')).includes(nq)));
+  const nk=a=>{ const f=(plOf(a.id)[0]||[])[1]; return f?f.day+(f.time||'99:99'):'9999'; }; const srt={next:(x,y)=>nk(x).localeCompare(nk(y)),days:(x,y)=>plOf(y.id).length-plOf(x.id).length,az:()=>0}[O.sort]||(()=>0);
   L.sort((x,y)=>srt(x,y)||x.name.localeCompare(y.name));
   const groups=Object.keys(CAT).map(k=>[k,L.filter(a=>a.cat===k)]).filter(([,g])=>g.length); const shut=UI.alShut||{};
   const chips=[['all','Todas',all.length],['in','No roteiro',nIn],['out','Fora',all.length-nIn]].map(([k,l,n])=>`<button class="${O.f===k?'on':''}" data-act="alf" data-v="${k}">${l} <b>${n}</b></button>`).join('');
   const so=ASORT.find(x=>x[0]===O.sort)||ASORT[0];
-  const head=`<input class="search" id="${inline?'alqi':'sq'}" placeholder="Buscar atividade da viagem" value="${esc(O.q)}" autocomplete="off"><div class="two" style="margin:8px 0"><button class="btn pri" data-act="create" data-day="${UI.day}">＋ Criar nova atividade</button><button class="btn" data-act="ainew" data-day="${UI.day}">✨ Criar com IA</button></div><div class="alch">${chips}<button class="alsort" data-act="alsort">${icn('sort')}${so[1]}</button></div>`;
+  /* v83: pelo Adicionar do dia, Criar nova cria e já adiciona ao dia; pela lupa e pelo Mais, cria só a atividade e depois pergunta o dia. */
+  const cday=inline?'':UI.alCtx==='day'?(fit?fit.day:(UI.alDay||UI.day)):'';
+  const fams=fit?`<div class="tpills" style="margin:0 0 6px">${[['all','Todos os tipos']].concat(FAMS.filter(([fk,,,ts])=>fk!=='transp'&&fk!=='hosp'&&all.some(a=>ts.includes(a.cat))).map(([fk,fn])=>[fk,fn])).map(([k,l])=>`<button class="${(O.fam||'all')===k?'on':''}" data-act="alfm" data-v="${k}">${esc(l)}</button>`).join('')}</div>`:'';
+  const head=`<input class="search" id="${inline?'alqi':'sq'}" placeholder="Buscar atividade da viagem" value="${esc(O.q)}" autocomplete="off"><div class="lrow"><button class="btn pri" data-act="create" data-day="${cday}">＋ Criar nova</button><button class="btn" data-act="ainew" data-day="${cday||UI.day}">✨ Criar com IA</button></div><div class="alch">${chips}<button class="alsort" data-act="alsort">${icn('sort')}${so[1]}</button></div>${fams}`;
   const body=FAMS.map(([fk,fn,,ts])=>{ const G=groups.filter(([k])=>ts.includes(k)); if(!G.length) return ''; const n=G.reduce((s,[,g])=>s+g.length,0); const op=nq||!shut[fk];
     return `<button type="button" class="alfam" data-act="alfam" data-v="${fk}" aria-expanded="${op}"><b>${esc(fn)}</b><span>${n}</span><span class="grow"></span><i>${op?'⌄':'›'}</i></button>`+(op?G.map(([k,g])=>`<div class="alg" style="--c:${CAT[k].color}">${ico(k)}${esc(CAT[k].label)} <span>${g.length}</span></div>${g.map(alRow).join('')}`).join(''):''); }).join('')||'<div class="empty">Nada encontrado.</div>';
   return head+body; }
 /* Volta um passo para a lista (sem fechar e reabrir: mexer no histórico duas vezes saía do app). */
 function backToList(){ const has=SHSTK.some(x=>/data-back="acts"/.test(x.html)); if(!has){ closeSheet(); render(); return; } UI.relist=true; SHSKIP=true; try{ history.back(); }catch(e){ SHSKIP=false; UI.relist=false; SHSTK.pop(); SHDEPTH=Math.max(0,SHDEPTH-1); actsSheet(); } }
 function actsSheet(){ openSheet(`<h3 data-back="acts">Atividades da viagem</h3>${actListHTML(false)}`); }
-function alRefresh(){ if(sheetIsOpen()&&$('#sheet #sq')){ const y=$('#sheet').scrollTop; actsSheet(); $('#sheet').scrollTop=y; } else render(); }
+function fitHead(){ const f=UI.fit; return `<h3 data-back="acts">Encaixar: ${fmtM(f.s)} a ${fmtM(f.e)} (${fmtD(f.e-f.s)})</h3><div class="help">Mostra primeiro o que está fora do roteiro. Troque o filtro para Todas ou escolha um tipo. INCLUIR já vem com ${dayShort(f.day)} às ${fmtM(f.s)}.</div>`; }
+/* Repinta a lista sem perder o título (Encaixar e Opção de… perdiam o título ao trocar o filtro). */
+function listSheet(){ if(UI.fit){ openSheet(fitHead()+actListHTML(false)); return; } const of=UI.optFor&&S.plan[UI.optFor.pid]; if(of&&S.acts[of.act]){ openSheet(`<h3 data-back="acts">Opção de ${esc(S.acts[of.act].name)}</h3><div class="help">Toque em INCLUIR na atividade que será opção dela em ${dayShort(of.day)}.</div>${actListHTML(false)}`); return; } actsSheet(); }
+function alRefresh(){ if(sheetIsOpen()&&$('#sheet #sq')){ const y=$('#sheet').scrollTop; listSheet(); $('#sheet').scrollTop=y; } else render(); }
 
 /* ----- Fluxo Incluir ----- */
 function incOpen(actId,o){ o=o||{}; const a=S.acts[actId]; if(!a) return; const ev=!!EVL[a.cat];
@@ -4315,7 +4323,10 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['pnr','coach','cabin','vehicle'].includes(k)&&f.svc!==undefined||['pnr','coach','cabin','vehicle'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
 function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ x.style.display=sv&&sv.value==='regular'?'none':''; }); const s=r.querySelector('[name="f_kind"]'); const v=s?s.value:''; r.querySelectorAll('[data-hk]').forEach(x=>{ x.style.display=!v||x.dataset.hk===v?'':'none'; }); }
 function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return `<div class="field"><label>${pk[1]}</label><input type="text" name="f_${pk[0]}" value="${esc(f[pk[0]]||'')}" placeholder="${esc(pk[2])}"></div>`; }
-function syncCat(){ const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; { const l=$('#ltday'); if(l) l.textContent=timeLabel(c,EDEV); const ld=$('#ldur'); if(ld) ld.textContent=durLabel(c,EDEV); const sb=r.querySelector('.sugb'); if(sb&&EDAC){ const ct=r.querySelector('[name="f_ctype"]:checked'); sb.dataset.sug=durSug(c,EDEV,c==='compras'?Object.assign({},EDAC,{dur:'',f:{ctype:ct?ct.value:''}}):EDAC); } } r.querySelectorAll('[data-cats]').forEach(x=>{ x.style.display=x.dataset.cats.split(',').includes(c)?'':'none'; }); syncHK(); syncNew(); editSync(); }
+function syncCat(){ const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const solo=!DURC().includes(c);
+  { const jr=r.querySelector('.jrow'); if(jr) jr.classList.toggle('solo',solo); const js=$('#jsum'); if(js) js.hidden=solo; const l=$('#ltday'); if(l) l.textContent=solo?timeLabel(c,EDEV):agLabel(c,EDEV); const le=$('#lend'); if(le) le.textContent=endLabel(c,EDEV); }
+  if(r.dataset.mode==='root'){ const act=ACTV.includes(c); const nb=$('#ndayblk'); if(nb) nb.hidden=act; const sb=$('#savebtn'); if(sb){ sb.dataset.lbl=act?'Criar atividade':'Criar e adicionar a {d}'; } }
+  r.querySelectorAll('[data-cats]').forEach(x=>{ x.style.display=x.dataset.cats.split(',').includes(c)?'':'none'; }); syncHK(); syncNew(); editSync(); }
 /* v79: o que depende da escolha dentro dos tipos novos (estação do esporte, Outro, local, região, Mudar para Evento). */
 function syncNew(){ const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:'';
   const se=r.querySelector('[name="sseason"]:checked'); if(se) r.querySelectorAll('[data-season]').forEach(x=>{ x.hidden=x.dataset.season!==se.value; });
@@ -4377,41 +4388,70 @@ function arrOff(f,day){ const v=String((f||{}).arrDate||''); if(/^\d{4}-\d{2}-\d
 /* v76: passos de 5 min (fstep), um campo só de Duração (com "Aplicar sugestão") e Chegar antes. */
 const fstepHTML=(name,val,big)=>`<div class="fstep" data-for="${name}">${big?'<button type="button" data-act="fstep" data-d="-30">−30</button>':''}<button type="button" data-act="fstep" data-d="-5">−5</button><b>${esc(val||'--:--')}</b><button type="button" data-act="fstep" data-d="5">+5</button>${big?'<button type="button" data-act="fstep" data-d="30">+30</button>':''}</div>`;
 function fstepGo(btn){ const s=btn.closest('.fstep'); const r=btn.closest('#editform,.sheet'); if(!s||!r) return; const i=r.querySelector(`[name="${s.dataset.for}"]`); if(!i) return; let m=hhmmMin(i.value); if(m==null) m=i.name==='time'?12*60:0; m=Math.max(0,Math.min(23*60+55,m+(+btn.dataset.d))); i.value=hhmm(m); i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); }
-const durLabel=(cat,ev)=>cat==='hotel'&&ev!=='end'?'Tempo para se acomodar':'Duração';
-const durHelp=(cat,ev)=>cat==='hotel'&&ev!=='end'?'Malas, banho e um descanso curto. Funciona como a duração das outras atividades.':EVL[cat]?'Tempo da retirada ou da devolução, para o planejamento.':'Só a atividade, sem contar o chegar antes. Toque para ajustar de 5 em 5 min. Sem duração, o card fica nas pendências.';
-function durSug(cat,ev,a){ if(EVL[cat]) return (EVDUR[cat]||{})[ev]||0; return defDurMin(Object.assign({},a,{cat}))||sugDurCat(cat,(a||{}).f); }
-function durFieldHTML(a,p,ev){ const dd=EVL[a.cat]?evDurMin(a,p,ev):dayDurMin(a,p); const sug=durSug(a.cat,ev,a);
-  return `<div class="field" data-cats="atracao,refeicao,outro,hotel,carro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro"><label id="ldur">${durLabel(a.cat,ev)}</label><div class="durf"><input type="text" inputmode="none" readonly class="tin" placeholder="—" autocomplete="off" name="pdur" value="${dd?hhmm(dd):''}"><button type="button" class="sugb" data-act="sugdur" data-sug="${sug}"></button></div><div class="help" id="hdur">${durHelp(a.cat,ev)}</div></div>`; }
+/* v83: linha de agenda. Início → Duração → Fim numa linha, com um resumo embaixo. O início é a âncora. */
+const agLabel=(cat,ev)=>ROUTE.includes(cat)?(LOCALT.includes(cat)?'Horário':'Saída'):cat==='carro'?(ev==='end'?'Devolução':'Retirada'):cat==='hotel'?(ev==='end'?'Saída':'Chegada'):'Início';
+const endLabel=(cat,ev)=>cat==='hotel'&&ev!=='end'?'Livre às':'Fim';
+const DURC=()=>ACTV.concat('hotel','carro');
+/* Botões rápidos por tipo: preenchem só a duração deste dia (e o fim, se houver início). Nada fica na atividade. */
+const QDUR={refeicao:[60,90]};
+function agendaHTML(a,p,ev){ const t0=p.time||timeOf(a,ev,p); const d0=EVL[a.cat]?evDurMin(a,p,ev):dayDurMin(a,p); const tm=hhmmMin(t0); const e0=tm!=null&&d0?hhmm((tm+d0)%1440):'';
+  const tin=(n,v,ph)=>`<input type="text" inputmode="none" readonly class="tin" placeholder="${ph}" autocomplete="off" name="${n}" value="${esc(v||'')}">`;
+  return `<div class="jrow"><div class="field"><label id="ltday">${agLabel(a.cat,ev)}</label>${tin('time',t0,'--:--')}</div><span class="arr jd">→</span><div class="field jd"><label>Duração</label>${tin('pdur',d0?hhmm(d0):'','—')}</div><span class="arr jd">→</span><div class="field jd"><label id="lend">${endLabel(a.cat,ev)}</label>${tin('pend',e0,'--:--')}</div></div><div class="jsum" id="jsum"></div>${Object.entries(QDUR).map(([c,L])=>`<div class="tpills jquick" data-cats="${c}">${L.map(m=>`<button type="button" data-act="qdur" data-v="${m}">${hhmm(m)}</button>`).join('')}</div>`).join('')}`; }
+/* Início âncora: mudar o início leva o fim junto e mantém a duração; mudar a duração move o fim; mudar o fim recalcula a duração. */
+function agendaCalc(r,src){ if(!r) return; const I=n=>r.querySelector(`[name="${n}"]`); const T=I('time'), D=I('pdur'), E=I('pend'); if(!T||!D||!E) return;
+  const t=hhmmMin(T.value), d=hhmmMin(D.value)||0, e=hhmmMin(E.value); const dif=x=>(x-t+1440)%1440;
+  if(src==='pend'){ if(t==null){ D.value=''; return; } if(e!=null){ const nd=dif(e); D.value=nd?hhmm(nd):''; if(!nd) E.value=''; } else D.value=''; return; }
+  if(src==='pdur'){ E.value=t!=null&&d?hhmm((t+d)%1440):''; return; }
+  if(t==null){ if(d) E.value=''; return; }
+  if(d) E.value=hhmm((t+d)%1440); else if(e!=null){ const nd=dif(e); D.value=nd?hhmm(nd):''; if(!nd) E.value=''; } }
+/* Duração gravada: a digitada, ou a que sai do início e do fim. */
+function agDur(r){ const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||''); const v=hhmmMin(g('pdur')); if(v>0) return v; const t=hhmmMin(g('time')), e=hhmmMin(g('pend')); if(t!=null&&e!=null) return (e-t+1440)%1440; return 0; }
+function earlyRead(r,cat,cur){ const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||''); const eg=EARLY_GRP.find(x=>x[1].split(',').includes(cat)); if(!(eg&&earlyOn({cat}))) return undefined; const m=hhmmMin(g('pearly_'+eg[0]))||0; return (cur.early==null&&m===(EARLY_DEF[cat]||0))?undefined:m; }
 const EARLY_GRP=[['v','voo',EARLY_OPT.voo,true],['t','onibus,trem,maritimo',EARLY_OPT.maritimo,true],['a','atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro',EARLY_ACT,false]];
 function earlyFieldHTML(a,p){ return EARLY_GRP.map(([k,cats,opts,step])=>{ const mine=cats.split(',').includes(a.cat); const def=mine?earlyMin(a,p):(EARLY_DEF[cats.split(',')[0]]||0); const L=[...new Set([...opts,def])].sort((x,y)=>x-y);
-  return `<div class="field" data-cats="${cats}" data-early="${k}"><label>Chegar antes</label><div class="opts">${L.map(m=>`<label><input type="radio" name="earlyo_${k}" value="${m}" ${m===def?'checked':''}>${m?hhmm(m):'Nenhum'}</label>`).join('')}</div><input type="hidden" name="pearly_${k}" value="${hhmm(def)}">${step?fstepHTML('pearly_'+k,hhmm(def)):''}<div class="help" data-ehint="${k}"></div></div>`; }).join(''); }
-/* Sincroniza o que depende de outros campos: valores dos passos, botão da sugestão e a frase do chegar antes. */
+  return `<div class="field" data-cats="${cats}" data-early="${k}"><label>Chegar antes <span class="blabel">opcional</span></label><div class="opts">${L.map(m=>`<label><input type="radio" name="earlyo_${k}" value="${m}" ${m===def?'checked':''}>${m?hhmm(m):'Nenhum'}</label>`).join('')}</div><input type="hidden" name="pearly_${k}" value="${hhmm(def)}">${step?fstepHTML('pearly_'+k,hhmm(def)):''}<div class="help" data-ehint="${k}"></div></div>`; }).join(''); }
+/* Sincroniza o que depende de outros campos: passos, frase do chegar antes, resumo da agenda, atalhos e o botão de salvar. */
 function editSync(){ const r=$('#editform'); if(!r) return; const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||'');
   r.querySelectorAll('.fstep[data-for]').forEach(s=>{ const b=s.querySelector('b'); if(b) b.textContent=g(s.dataset.for)||'--:--'; });
+  const tv=hhmmMin(g('time'));
   r.querySelectorAll('[data-early]').forEach(f=>{ const k=f.dataset.early; const m=hhmmMin(g('pearly_'+k))||0; f.querySelectorAll(`input[name="earlyo_${k}"]`).forEach(x=>{ x.checked=(+x.value===m); });
-    const h=f.querySelector('[data-ehint]'); const t=hhmmMin(g('time')); if(h) h.textContent=t==null?'A linha do tempo mostra a chegada e o card mostra o horário marcado.':m?`Chegada às ${hhmm((t-m+1440)%1440)}. A linha do tempo mostra ${hhmm((t-m+1440)%1440)} e o card mostra ${k==='v'?'o voo':k==='t'?'a saída':'o início'} às ${hhmm(t)}.`:'Sem antecedência: a linha do tempo e o card mostram o mesmo horário.'; });
-  const b=r.querySelector('.sugb'); if(b){ const sug=+b.dataset.sug||0, v=hhmmMin(g('pdur')); b.hidden=!sug; b.classList.toggle('on',!!sug&&v===sug); b.textContent=sug?(v===sug?`Sugestão ${hhmm(sug)} aplicada`:`Aplicar sugestão ${hhmm(sug)}`):''; }
-  const hd=r.querySelector('#hdur'); const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const dv=hhmmMin(g('pdur')), tv=hhmmMin(g('time'));
-  if(hd&&!EVL[c]) hd.textContent=durHelp(c,EDEV)+(dv&&tv!=null?` Termina às ${hhmm((tv+dv)%1440)}.`:'');
-  if(hd&&c==='hotel'&&EDEV!=='end') hd.textContent=durHelp(c,EDEV)+(dv&&tv!=null?` Livre a partir de ${hhmm((tv+dv)%1440)}.`:''); }
-function editSheet(pid,newDay,newCat){ if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
-  const isNew=!pid; const p=isNew?{day:newDay,role:'opc',slot:'',time:'',tag:'',done:false}:S.plan[pid]; const a=isNew?defaultAct(CAT[newCat]?newCat:'atracao'):S.acts[p.act];
+    const h=f.querySelector('[data-ehint]'); const w=k==='v'?' ao aeroporto':k==='t'?' ao embarque':''; if(h) h.textContent=!m?'':tv==null?'A linha do tempo mostra a chegada e o card mostra o horário marcado.':`Vocês chegam${w} às ${hhmm((tv-m+1440)%1440)}. É essa hora que aparece na linha do tempo.`; });
+  const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const dv=hhmmMin(g('pdur'))||0;
+  const js=$('#jsum'); if(js){ const hs=c==='hotel'&&EDEV!=='end', B=x=>`<b>${x}</b>`;
+    js.innerHTML= tv!=null&&dv ? (hs?`Chegam às ${B(hhmm(tv))} e ficam livres às ${B(hhmm((tv+dv)%1440))}.`:`Das ${B(hhmm(tv))} às ${B(hhmm((tv+dv)%1440))}, ${B(fmtD(dv))}. Mudar o início leva o fim junto; mudar a duração ou o fim ajusta o outro.`)
+      : tv!=null ? (hs?`Chegam às ${B(hhmm(tv))}. Falta o tempo para se acomodar.`:`Começa às ${B(hhmm(tv))}. Falta a duração ou a hora do fim; sem isso o card fica nas pendências.`)
+      : dv ? `Duração de ${B(fmtD(dv))}. Falta ${hs?'a chegada':'o início'}.` : `Preencha ${hs?'a chegada':'o início'} e a duração ou a hora do fim.`; }
+  r.querySelectorAll('[data-act="qdur"]').forEach(b=>b.classList.toggle('on',+b.dataset.v===dv));
+  const sb=$('#savebtn'); if(sb&&sb.dataset.lbl){ const dd=((r.querySelector('[name="day"]:checked')||r.querySelector('select[name="day"]')||{}).value)||''; sb.textContent=sb.dataset.lbl.replace('{d}',dd?dayShort(dd):''); } }
+function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura nesta viagem'); return; } o=o||{};
+  /* v83: quatro jeitos. edit = card do dia; new = cria e já adiciona ao dia; root = cria só a atividade (lupa e Mais);
+     place = põe uma atividade existente num dia (logo depois de criar pelo Mais). */
+  const place=!!(o.place&&S.acts[o.place]); const isNew=!pid;
+  const a=place?S.acts[o.place]:isNew?defaultAct(CAT[newCat]?newCat:'atracao'):S.acts[S.plan[pid].act];
+  const mode=place?'place':!isNew?'edit':(!newDay&&ACTV.includes(a.cat))?'root':'new';
+  const day0=newDay||(DAYS.some(d=>d.iso===UI.day)?UI.day:((DAYS[0]||{}).iso||''));
+  const p=!isNew?S.plan[pid]:{day:day0,role:place?'fixo':'opc',slot:'',time:'',tag:'',done:false};
   const sel=(name,val,opts)=>`<select name="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const optc=(name,val,opts)=>`<div class="opts">${opts.map(([v,l,c])=>`<label${c?` style="--c:${c}"`:''}><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}>${l}</label>`).join('')}</div>`;
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
-  openSheet(`<h3>${isNew?'Nova atividade':'Editar'}</h3><div id="editform" data-pid="${pid||''}" data-newday="${newDay||''}">
-  ${grp('Básico',`
-   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div></div>
-   <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
-   ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
-   <div class="two"><div class="field"><label>Dia</label>${sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]))}</div><div class="field"><label id="ltday">${timeLabel(a.cat,EDEV)}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="time" value="${esc(p.time||timeOf(a,EDEV,p))}"></div></div>
-   <div data-cats="atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro">${fstepHTML('time',p.time||timeOf(a,EDEV,p),true)}</div>
+  const blk=(t,sub,inner,id,hid)=>`<section class="fblk"${id?` id="${id}"`:''}${hid?' hidden':''}><div class="fblkh"><b>${t}</b><span>${sub}</span></div>${inner}</section>`;
+  const dsel=place?`<div class="opts">${DAYS.map(d=>`<label><input type="radio" name="day" value="${d.iso}" ${d.iso===p.day?'checked':''}>${WD[d.wd]} ${d.n}</label>`).join('')}</div>`:sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]));
+  const nday=blk('Neste dia','vale só para este dia',`<div class="dday"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
    ${a.cat==='hotel'&&EDEV!=='end'&&(a.f||{}).checkin?`<div class="help" data-cats="hotel" style="margin:-6px 0 12px">A hospedagem libera o quarto às ${esc(tmParse(a.f.checkin).a||a.f.checkin)}. Chegando antes, confirme o check-in antecipado.</div>`:''}
    ${earlyFieldHTML(a,p)}
    <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
-   ${durFieldHTML(a,p,EDEV)}
-   <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`,true)}
+</div>`,'ndayblk',mode==='root');
+  const dact=blk('Da atividade','vale para qualquer dia',`
+   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div></div>
+   <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
+   ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
+   <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`);
+  const ttl=mode==='place'?'Adicionar ao roteiro?':mode==='edit'?'Editar '+esc(a.name):mode==='root'?'Nova atividade':'Nova atividade em '+dayShort(day0);
+  const ban=mode==='place'?(o.fresh?`${esc(a.name)} foi criada. Escolha o dia e o horário, ou deixe fora do roteiro por enquanto. Os campos em dourado valem só para este dia.`:'Os campos em dourado valem só para este dia.'):mode==='root'?'Aqui você cria só a atividade, sem dia. Ao salvar, o app pergunta em que dia e horário colocar.':mode==='new'?`Você está criando a atividade e já adicionando a ${dayShort(day0)}. Os campos em dourado valem só para este dia.`:'';
+  const btns=mode==='place'?`<button class="btn pri" data-act="saveedit" id="savebtn" data-lbl="Adicionar a {d}">Adicionar</button><button class="btn" data-act="${o.fresh?'placeskip':'sheetclose'}">${o.fresh?'Deixar fora do roteiro':'Cancelar'}</button>`
+    :`<button class="btn pri" data-act="saveedit" id="savebtn"${mode==='new'?' data-lbl="Criar e adicionar a {d}"':''}>${mode==='root'?'Criar atividade':'Salvar'}</button><button class="btn" data-act="sheetclose">Cancelar</button>`;
+  const body=mode==='place'?`<input type="radio" name="cat" value="${a.cat}" checked hidden>${nday}`:mode==='edit'?nday+dact+`
   ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
    <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para quem tem gastos restritos</span></label>`:''}
@@ -4429,7 +4469,26 @@ function editSheet(pid,newDay,newCat){ if(!canEdit()){ toast('Somente leitura ne
   ${grp('Funcionamento',openHoursHTML(a),wd.length>0||!!a.openH||!!a.openX,'atracao,refeicao,outro,compras,bemestar,noite,experiencia,lazer,logistica')}
   ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>${seatGridHTML(a)}<div class="help" data-cats="logistica">Logística é uma tarefa: aparece no dia com ✓ e não conta como atividade.</div><div class="help" data-cats="lazer">Lazer livre é sem ingresso. Se tiver ingresso, é Atração.</div><div class="help" data-cats="evento">Evento tem sempre horário marcado.</div>`,true)}
   ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
-  <div class="btns"><button class="btn pri" data-act="saveedit">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
+`:dact+nday+`
+  ${hideMoney()?'':grp('Valores',`
+   <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
+   <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para quem tem gastos restritos</span></label>`:''}
+   <div class="field" data-cats="atracao"><label>Custo</label>${optc('cost',a.cost||'',[['','Não se aplica','var(--muted)'],['free','🆓 Grátis','var(--okfill)'],['paid','💰 Pago','var(--gold)']])}</div>`,true)}
+  ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro')}
+  ${grp('Compra e reserva',`
+   <div class="field"><label>Compra antecipada</label>${optc('buy',a.buy,[['na','Não precisa','var(--muted)'],['todo','🎟 A comprar ou reservar','var(--must)'],['done','✔ Já comprado ou reservado','var(--okfill)']])}</div>
+   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','∞ Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
+   <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
+   <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
+   <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
+   <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
+   <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'))}
+  ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
+  ${grp('Funcionamento',openHoursHTML(a),wd.length>0||!!a.openH||!!a.openX,'atracao,refeicao,outro,compras,bemestar,noite,experiencia,lazer,logistica')}
+  ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>${seatGridHTML(a)}<div class="help" data-cats="logistica">Logística é uma tarefa: aparece no dia com ✓ e não conta como atividade.</div><div class="help" data-cats="lazer">Lazer livre é sem ingresso. Se tiver ingresso, é Atração.</div><div class="help" data-cats="evento">Evento tem sempre horário marcado.</div>`,true)}
+  ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
+`;
+  openSheet(`<h3>${ttl}</h3><div id="editform" data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
   syncSched(); syncCat(); editSync();
 }
 function syncSched(){
@@ -4444,10 +4503,18 @@ function diffInto(upd,base,o,n){ o=o||{}; n=n||{}; new Set([...Object.keys(o),..
   if(JSON.stringify(a)===JSON.stringify(b)) return;
   if((k==='f'||k==='age'||k==='seat'||k==='sect')&&a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){ diffInto(upd,base+'.'+k,a,b); return; }
   upd[base+'.'+k]= b===undefined?DEL:b; }); }
+/* v83: pôr uma atividade existente num dia (depois de criar pelo Mais ou pela lupa). */
+function savePlace(root){ const a=S.acts[root.dataset.act]; if(!a) return; const g=n=>{const e=root.querySelector(`[name="${n}"]:checked`)||root.querySelector(`[name="${n}"]:not([type=radio])`);return e?e.value:'';};
+  const day=g('day'); if(!day){ toast('Escolha o dia'); return; } const tm=g('time'); const upd={};
+  const np={act:a.id,keep:true,day,role:g('role')||'fixo',slot:tm?'':(a.cat==='refeicao'?'almoco':a.cat==='atracao'?'tarde':''),time:tm,tag:g('tag').trim(),done:false,order:0};
+  const v=agDur(root); if(v>0) np.dur=v; const ea=earlyRead(root,a.cat,{}); if(ea!=null) np.early=ea;
+  np.order=computeOrder(day,np); let k='p_'+a.id+'_'+day.slice(8); while(S.plan[k]) k+='_'+Math.random().toString(36).slice(2,4); upd['plan.'+k]=np;
+  if(a.cat==='evento'||((a.sched==='date'||a.sched==='time')&&!a.schedDate)){ upd['acts.'+a.id+'.schedDate']=day; if(a.sched==='time'||a.cat==='evento') upd['acts.'+a.id+'.schedTime']=tm; }
+  UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add(k); saveUI(); closeSheet(); commit(upd); toast(`${a.name}: ${dayShort(day)}${tm?' às '+tm:''}`); }
 function saveEdit(){
-  const root=$('#editform'); const pid=root.dataset.pid; const g=n=>{const e=root.querySelector(`[name="${n}"]:checked`)||root.querySelector(`[name="${n}"]:not([type=radio])`);return e?e.value:'';};
+  const root=$('#editform'); if(root.dataset.mode==='place'){ savePlace(root); return; } const pid=root.dataset.pid; const g=n=>{const e=root.querySelector(`[name="${n}"]:checked`)||root.querySelector(`[name="${n}"]:not([type=radio])`);return e?e.value:'';};
   const isNew=!pid; const cat=g('cat'); const name=g('name').trim(); if(!name){toast('Dê um nome à atividade');return;}
-  const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act];
+  const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act]; const isRoot=root.dataset.mode==='root'&&ACTV.includes(cat);
   const f={}; (FIELDS[cat]||[]).forEach(([k])=>{ const el=root.querySelector(`[name="f_${k}"]`); let v; if(!el) v=String(((old.f)||{})[k]||''); else if(el.type==='radio') v=chipVal(root,k); else if(el.type==='checkbox') v=el.checked?'sim':''; else v=k==='list'?String(el.value).split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):String(el.value).trim(); if(v) f[k]=v; });
   if(SEATC.includes(cat)&&root.querySelector('#seatgrid')) delete f.sector;
   RANGEF.concat(ONEF).forEach(k=>{ const a=root.querySelector(`[name="f_${k}_a"]`); if(!a) return; const b=root.querySelector(`[name="f_${k}_b"]`); const o=((root.querySelector(`[name="f_${k}_o"]`)||{}).value||'').trim();
@@ -4463,7 +4530,7 @@ function saveEdit(){
     if(VENUE.includes(cat)){ const vals=[...new Set(Object.values(openH||{}))]; if(openH&&vals.length===1&&vals[0]) f.hours=vals[0]; else if(openH&&Object.values(openH).some(Boolean)) f.hours=openHText({openH}); else if(openH) delete f.hours; } }
   let openX=old.openX||null; if(root.querySelector('#oxbox')){ openX={}; root.querySelectorAll('#oxbox .oxr').forEach(r=>{ const d=r.querySelector('.oxd').value, t=r.querySelectorAll('input.tin'); const x=t[0].value, y=t[1].value; if(d) openX[d]=x?(y?x+'–'+y:x):''; }); if(!Object.keys(openX).length) openX=null; }
   const details=g('details').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf(': ');return i<0?{k:'',v:s}:{k:s.slice(0,i),v:s.slice(i+2)};});
-  const day=g('day'); const sched=g('sched'); const buy=g('buy');
+  const day=isRoot?'':g('day'); const sched=g('sched'); const buy=g('buy');
   let schedDone=g('schedDone')==='1'; if(sched!=='date'&&sched!=='time') schedDone=false;
   if(buy==='done'&&old.buy!=='done'&&sched==='date'&&!schedDone) schedDone=true;
   const act=Object.assign({},old,isOwner()?{priv:!!(root.querySelector('[name="priv"]')||{}).checked}:{},{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')?day:'',schedTime:sched==='time'?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,openH,openX,f,details,notes:''});
@@ -4476,15 +4543,13 @@ function saveEdit(){
   const upd={};
   const pl={day,time:g('time'),slot:g('time')?'':((S.plan[pid]||{}).slot||''),role:g('role'),tag:g('tag').trim()};
   { const cur=isNew?{}:S.plan[pid]; const DC=ACTV.concat('hotel','carro');
-    if(DC.includes(cat)){ const v=hhmmMin(g('pdur')); const orig=isNew?0:(EVL[old.cat]?evDurMin(old,cur,ev):dayDurMin(old,cur)); const was=(orig||0)===(v||0);
-      pl.dur=was&&cat===old.cat?cur.dur:(v==null?0:v); if(isNew&&!v) pl.dur=undefined; }
+    if(DC.includes(cat)){ const v=agDur(root); pl.dur=v>0?v:undefined; }
     else pl.dur=cur.dur;
-    const eg=EARLY_GRP.find(x=>x[1].split(',').includes(cat));
-    if(eg&&earlyOn({cat})){ const m=hhmmMin(g('pearly_'+eg[0]))||0; pl.early=(cur.early==null&&m===(EARLY_DEF[cat]||0))?undefined:m; } else pl.early=undefined; }
+    pl.early=earlyRead(root,cat,cur); }
   if(isNew){
     act.id='x'+uid(); upd['acts.'+act.id]=act;
-    const np=Object.assign({act:act.id,done:false,order:0},pl); np.order=computeOrder(day,np);
-    upd['plan.p_'+act.id+'_'+day.slice(8)]=np;
+    if(!isRoot){ const np=Object.assign({act:act.id,done:false,order:0},pl); np.order=computeOrder(day,np);
+      upd['plan.p_'+act.id+'_'+day.slice(8)]=np; }
   } else {
     diffInto(upd,'acts.'+act.id,old,act);
     const cur=S.plan[pid]; const np=Object.assign({},cur,pl);
@@ -4493,6 +4558,7 @@ function saveEdit(){
     if(cat==='carro'){ const ok=ev==='end'?'start':'end', fk=ok==='end'?'dropoffTime':'pickupTime'; actPlacements(act.id).forEach(([qid,q])=>{ if(qid!==pid&&evOf(act,qid,q)===ok&&f[fk]&&q.time!==f[fk]) upd['plan.'+qid+'.time']=f[fk]; }); }
     if(day!==UI.day) UI.day=day;
   }
+  if(isRoot){ commit(upd); toast('Atividade criada'); setTimeout(()=>{ try{ geocode(S.acts[act.id],{}); }catch(e){} },300); editSheet(null,'',cat,{place:act.id,fresh:true}); return; }
   if(isNew){ UI.tab='dias'; UI.day=day; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); }
   closeSheet(); commit(upd); toast('Salvo');
   setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
@@ -4507,6 +4573,8 @@ document.addEventListener('click',e=>{
   const act=t.dataset.act, pid=t.dataset.pid, id=t.dataset.id, v=t.dataset.v, day=t.dataset.day;
   switch(act){
     case 'fstep': fstepGo(t); break;
+    case 'qdur': { const r=$('#editform'); const i=r&&r.querySelector('[name="pdur"]'); if(i){ i.value=hhmm(+v); i.dispatchEvent(new Event('change',{bubbles:true})); } break; }
+    case 'placeskip': closeSheet(); render(); toast('Fica fora do roteiro, na lista de atividades'); break;
     case 'encx': encOpen(pid); break;
     case 'encview': if(UI.enc){ UI.enc.view={day,st:+v}; encRender(); } break;
     case 'encback': if(UI.enc){ UI.enc.view=null; encRender(); } break;
@@ -4515,7 +4583,6 @@ document.addEventListener('click',e=>{
     case 'pmvno': UI.pmv=null; closeSheet(); render(); break;
     case 'adjarr': { const q=S.plan[pid]; if(!q) break; const w=document.createElement('div'); w.className='field'; w.innerHTML='<label>Chegada na hospedagem</label><input class="tin">'; const i=w.querySelector('input'); i.value=q.time||evTime(S.acts[q.act],'start')||''; i.addEventListener('change',()=>{ const u={['plan.'+pid+'.time']:i.value||DEL}; if(i.value) u['plan.'+pid+'.order']=computeOrder(q.day,Object.assign({},q,{time:i.value}),pid); commit(u); toast(i.value?'Chegada às '+i.value:'Chegada sem horário'); }); tpkOpen(i); break; }
     case 'toevento': { const r=$('#editform'); const x=r&&r.querySelector('[name="cat"][value="evento"]'); if(x){ x.checked=true; x.dispatchEvent(new Event('change',{bubbles:true})); { const l=x.closest('label'); if(l&&l.scrollIntoView) l.scrollIntoView({block:'nearest'}); } } break; }
-    case 'sugdur': { const i=t.closest('.durf')&&t.closest('.durf').querySelector('input'); const sg=+t.dataset.sug||0; if(i&&sg){ i.value=hhmm(sg); i.dispatchEvent(new Event('change',{bubbles:true})); } break; }
     case 'tab': UI.tab=v; saveUI(); closeSheet(); render(); window.scrollTo(0,0); break;
     case 'day': if(UI.multi){ UI.sel=UI.sel.includes(v)?UI.sel.filter(x=>x!==v):[...UI.sel,v]; } else { UI.day=v; UI.sel=[v]; } saveUI(); render(); if(!UI.multi) window.scrollTo(0,0); break;
     case 'day1': UI.multi=false; UI.day=v; UI.sel=[v]; UI.centerDay=true; saveUI(); render(); window.scrollTo(0,0); break;
@@ -4675,8 +4742,9 @@ document.addEventListener('click',e=>{
     case 'poptswap': closeSheet(); optSwap(pid); break;
     case 'pgo': cardSheet(pid); break;
     case 'pgoviagem': closeSheet(); UI.pcard=null; UI.pmode=''; saveUI(); { const p=S.plan[pid]; UI.day=p.day; UI.open.add(pid); render(); setTimeout(()=>{ const el=document.querySelector(`[data-pid="${pid}"].card`); if(el) el.scrollIntoView({block:'center'}); },60); } break;
-    case 'pfit': { const [a,b]=String(v).split('-').map(Number); UI.fit={day,s:a,e:b}; UI.optFor=null; UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=''; openSheet(`<h3 data-back="acts">Encaixar: ${fmtM(a)} a ${fmtM(b)} (${fmtD(b-a)})</h3><div class="help">Mostra só o que cabe nesse tempo (pela duração). INCLUIR já vem com o dia e o horário ${fmtM(a)}.</div>${actListHTML(false)}`); break; }
-    case 'optadd': { const p=S.plan[pid]; UI.optFor={pid,day:p.day}; UI.al=UI.al||{q:'',f:'all',sort:'durd'}; UI.al.q=''; openSheet(`<h3 data-back="acts">Opção de ${esc(S.acts[p.act].name)}</h3><div class="help">Toque em INCLUIR na atividade que será opção dela em ${dayShort(p.day)}.</div>${actListHTML(false)}`); break; }
+    case 'pfit': { const [a,b]=String(v).split('-').map(Number); UI.fit={day,s:a,e:b}; UI.optFor=null; UI.alCtx='day'; UI.al=Object.assign(UI.al||{sort:'az'},{q:'',f:'out',fam:'all',fitMode:true}); listSheet(); break; }
+    case 'optadd': { const p=S.plan[pid]; UI.optFor={pid,day:p.day}; UI.fit=null; UI.al=UI.al||{q:'',f:'all',sort:'az'}; UI.al.q=''; listSheet(); break; }
+    case 'alfm': UI.al=UI.al||{q:'',f:'out',sort:'az'}; UI.al.fam=v; alRefresh(); break;
     case 'unplace': closeSheet(); commit({['plan.'+pid]:DEL}); toast('Tirado do dia. Continua na biblioteca.'); break;
     case 'deactivate': case 'delact': delAsk(id); break;
     case 'delask': delAsk(id); break;
@@ -4757,8 +4825,8 @@ document.addEventListener('click',e=>{
     case 'goday': closeSheet(); UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.centerDay=true; saveUI(); render(); window.scrollTo({top:0}); break;
     case 'gocat': closeSheet(); UI.tab='dias'; UI.multi=true; UI.sel=DAYS.map(d=>d.iso); UI.cat=v; saveUI(); render(); window.scrollTo({top:0}); break;
     case 'infoacc': UI.infoOpen[v]=!UI.infoOpen[v]; saveUI(); render(); break;
-    case 'openadd': UI.optFor=null; UI.fit=null; addSheet(day||UI.day); break;
-    case 'search': UI.optFor=null; UI.fit=null; searchSheet(''); setTimeout(()=>{const i=$('#sq'); if(i) i.focus();},300); break;
+    case 'openadd': UI.optFor=null; UI.fit=null; UI.alCtx='day'; UI.alDay=day||UI.day; addSheet(day||UI.day); break;
+    case 'search': UI.optFor=null; UI.fit=null; UI.alCtx='lib'; searchSheet(''); setTimeout(()=>{const i=$('#sq'); if(i) i.focus();},300); break;
     case 'addfilter': addSheet(day,v,($('#addq')||{}).value); break;
     case 'addplace': { closeSheet(); UI.day=day; saveUI(); if(UI.tab!=='dias'){UI.tab='dias';} addPlace(id,day); toast('Adicionado a '+dayShort(day)); break; }
     case 'create': lequeSheet(day); break;
@@ -4766,12 +4834,12 @@ document.addEventListener('click',e=>{
     case 'lqfams': { const b=$('#catleque')||$('#lqbox'); if(b) b.innerHTML=lqFamsHTML(); break; }
     case 'lqhome': { const b=$('#catleque')||$('#lqbox'); if(b) b.innerHTML=lqFamsHTML(); const q=$('#lqq'); if(q) q.value=''; break; }
     case 'lqfam': { const f=famRow(v); if(!f) break; const inForm=!!t.closest('#catleque');
-      if(f[3].length===1&&!inForm){ editSheet(null,UI.lqDay||UI.day,f[3][0]); break; }
+      if(f[3].length===1&&!inForm){ editSheet(null,UI.lqDay!=null?UI.lqDay:UI.day,f[3][0]); break; }
       const b=inForm?$('#catleque'):$('#lqbox'); if(b) b.innerHTML=lqTypesHTML(v); break; }
     case 'lqtype': { if(!CAT[v]) break; if(t.closest('#catleque')){ const r=$('#editform'); const inp=r&&r.querySelector('[name="cat"]'); if(!inp) break; const lb=inp.closest('label');
         lb.style.setProperty('--c',CAT[v].color); lb.innerHTML=`<input type="radio" name="cat" value="${v}" checked>${ico(v)} ${esc(CAT[v].label)}`; const fm=$('#catfam'); if(fm) fm.textContent=famRow(famOf(v))[1]; $('#catleque').hidden=true;
         lb.querySelector('input').dispatchEvent(new Event('change',{bubbles:true})); break; }
-      editSheet(null,UI.lqDay||UI.day,v); break; }
+      editSheet(null,UI.lqDay!=null?UI.lqDay:UI.day,v); break; }
     case 'alfam': { UI.alShut=UI.alShut||{}; UI.alShut[v]=!UI.alShut[v]; alRefresh(); break; }
     case 'bakrestore': { const b=bakBest(); if(!b){ toast('Não há cópia neste aparelho'); break; }
       if(!confirm('Restaurar a cópia de '+bakLabel(b)+'? Ela substitui o que está na nuvem para esta viagem.')) break;
@@ -4828,7 +4896,7 @@ document.addEventListener('change',e=>{
   if(el.classList&&el.classList.contains('seat')){ const v=el.value.trim().toUpperCase(); commit({['acts.'+el.dataset.id+'.seat.'+el.dataset.t]:v||DEL}); return; }
   if(UI.enc&&el.closest&&el.closest('.enc')){ const E=UI.enc; if(el.name==='edur'){ E.dur=hhmmMin(el.value)||0; if(E.view&&!E.dur) E.view=null; encRender(); return; } if(el.name==='encsc'){ E.scope=el.value; encRender(); return; }
     if(el.name==='encd'){ E.days=[...document.querySelectorAll('.enc input[name="encd"]:checked')].map(x=>x.value); encRender(); return; } if(el.name==='encc'){ E.city=el.value; encRender(); return; } }
-  if(el.closest&&el.closest('#editform')){ if(/^earlyo_/.test(el.name)){ const h=el.closest('#editform').querySelector(`[name="pearly_${el.name.slice(7)}"]`); if(h) h.value=hhmm(+el.value); } if(['time','pdur'].includes(el.name)||/^(earlyo_|pearly_)/.test(el.name)){ editSync(); return; } }
+  if(el.closest&&el.closest('#editform')){ if(/^earlyo_/.test(el.name)){ const h=el.closest('#editform').querySelector(`[name="pearly_${el.name.slice(7)}"]`); if(h) h.value=hhmm(+el.value); } if(['time','pdur','pend'].includes(el.name)) agendaCalc(el.closest('#editform'),el.name); if(['time','pdur','pend','day'].includes(el.name)||/^(earlyo_|pearly_)/.test(el.name)){ editSync(); return; } }
   const b=el.dataset&&el.dataset.bind; if(!b) return;
   const val= el.type==='checkbox'? el.checked : el.value;
   commit({[b]:val},true);
@@ -4856,6 +4924,16 @@ function normalizeUpd(upd){
 }
 let migrating=false;
 const DATA_PATCHES=[
+ /* v83: a duração passa a existir só no card do dia. Cada card sem duração própria recebe a que ele mostra hoje
+    (a antiga da atividade, ou 01:00 no check-in, 00:40 na retirada e 00:30 na devolução do carro), mantendo início e fim.
+    Só acrescenta p.dur; não apaga nada. Depois desta versão o código não lê mais a duração da atividade. */
+ {id:'duracao-do-dia',run(){ const u={}; try{ bakSave(true); }catch(e){}
+   const old=a=>{ const raw=String(a.dur||'').trim(); if(!raw) return 0; const pts=raw.split(/\s+(?:a|até|-|–)\s+/).map(x=>durMin1(x)).filter(x=>x!=null); return pts.length?Math.max(...pts):(durMin(raw)||0); };
+   const EV={hotel:{start:60},carro:{start:40,end:30}};
+   Object.entries(S.plan).forEach(([k,p])=>{ if(!p||p.dur!=null) return; const a=S.acts[p.act]; if(!a) return; let m=0;
+     if(EVL[a.cat]){ const ev=evOf(a,k,p); m=ev==='mid'?0:((EV[a.cat]||{})[ev]||0); } else if(ACTV.includes(a.cat)) m=old(a);
+     if(m>0) u['plan.'+k+'.dur']=m; });
+   return u; }},
  {id:'opcoes-ligadas',run(){ const u={}; const byDay={};
    Object.entries(S.plan).forEach(([k,p])=>{ (byDay[p.day]=byDay[p.day]||[]).push([k,p]); });
    Object.entries(S.plan).forEach(([k,p])=>{ if(p.role!=='opc'||p.parent) return; const L=(byDay[p.day]||[]).filter(([x,q])=>x!==k&&q.role==='fixo'&&!(S.acts[q.act]&&EVL[S.acts[q.act].cat]));
