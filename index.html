@@ -3069,6 +3069,7 @@ function cpSheet(aid,cid){
 /* ===== Modo planejamento (v69, mockup Planejamento 1) =====
    Um dia por tela, escala de horas proporcional. A escala vai de 8h a 22h e se adapta (amplia) se houver atividade antes ou depois.
    Barra grossa: duração das fixas; sem duração = ponto "sem duração". Lacunas ≥ 45 min entre fixas, com Encaixar. */
+const PCMIN=50;
 function planDur(a,p){ if(EVL[a.cat]) return evDurMin(a,p); if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)){ const f=a.f||{}; const d=hm(f.dep||p.time||''), o=arrOf(f); const r=o&&hm(o.t); if(d!=null&&r!=null) return (r-d+1440)%1440; return 0; }
   return dayDurMin(a,p)||durMin((a.f||{}).dur||'')||0; }
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
@@ -3078,8 +3079,10 @@ function planGaps(it){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st
   for(let i=1;i<F.length;i++){ const e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
   let T0=480, T1=1320; T.forEach(x=>{ T0=Math.min(T0,Math.floor(x.st/60)*60); T1=Math.max(T1,Math.ceil((x.st+(x.dur||30))/60)*60); }); T1=Math.min(T1,1440+120);
-  const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0)); const PX=Math.max(.42,Math.min(1.1,avail/(T1-T0)));
-  const y=m=>Math.round((m-T0)*PX); const H=y(T1); UI.psc={T0,T1,PX};
+  const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0));
+  /* v85: no mínimo 48 px por hora, e a escala cresce até o bloco mais curto (com duração) ter altura para o nome e o horário. A tela rola. */
+  const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
+  const y=m=>Math.round((m-T0)*PX); const H=Math.max(y(T1),...T.map(x=>y(x.st)+Math.max(PCMIN,Math.round((x.dur||0)*PX))))+12; UI.psc={T0,T1,PX};
   const G=planGaps(it); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
   const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
   let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
@@ -3088,12 +3091,13 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   h+=`<div class="prail"></div>`;
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
-    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(36,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
+    const dr=pDrag(x.a); h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
   h+='</div>';
   if(NT.length) h+=`<div class="pnt"><small>Sem horário</small>${NT.map(x=>`<div class="pc static ${x.sug?'sug':''}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${pcInner(x)}</div>`).join('')}</div>`;
   h+=`<div class="pleg"><span><i class="lb"></i> fixa com duração</span><span><i class="ld"></i> sem duração</span><span>tracejado = sugestão</span></div><div class="phelp">Toque para abrir o card. Segure e arraste para mudar o horário. Puxe a alça de cima para mudar o início e a de baixo para mudar o fim.</div>`;
   return h; }
-function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; const t=x.st!=null?`${x.early?'Chegar ':''}${fmtM(x.st)}${end}`:'';
+function pcInner(x){ const end=x.st!=null&&x.dur&&x.dur>x.early?'–'+fmtM(x.st+x.dur):''; /* v85: com chegar antes, a chegada fica separada do horário da atividade ("Chegar 18:55 · 19:55–21:50"). */
+  const t=x.st==null?'':x.early&&x.mk!=null?`Chegar ${fmtM(x.st)} · ${fmtM(x.mk)}${end}`:`${fmtM(x.st)}${end}`;
   return `${ico(x.a.cat)}<button class="grow pcn" data-act="pgo" data-pid="${x.pid}"><b>${esc(x.a.name)}</b><small class="${x.dur||EVL[x.a.cat]?'':'nod'}">${t}${!x.dur&&!EVL[x.a.cat]?(t?' · ':'')+'sem duração':''}</small></button>${markOf(x.a,x.p)?`<span class="pmk">${CLOCKSVG}${esc(markOf(x.a,x.p))}</span>`:''}${x.a.cat==='parada'?'':`<button class="popt ${x.n?'has':''}" data-act="popt" data-pid="${x.pid}" aria-label="${x.n} opções">+${x.n}<small>${x.n===1?'opção':'opções'}</small></button>`}`; }
 /* v82: no planejador, tocar no bloco abre o card por cima, sem sair do planejador. */
 function cardSheetHTML(pid){ const p=S.plan[pid]; if(!p||!S.acts[p.act]) return ''; const a=S.acts[p.act];
@@ -3208,9 +3212,9 @@ function pdMove(e){ const o=PD; if(!o) return; const dy=pdXY(e)-o.y0;
   if(e.cancelable) e.preventDefault(); const {T0,PX}=UI.psc; const dm=Math.round(dy/PX/PSNAP)*PSNAP;
   if(o.mode==='move'){ o.nst=Math.max(0,Math.min(1435,o.st+dm)); o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.top=o.el.style.top; }
   else if(o.mode==='top'){ const end=o.st+o.dur; const up=o.mark?Math.min(o.mk0,end-5):end-5; o.nst=Math.max(o.lo,Math.min(up,o.st+dm)); o.ndur=end-o.nst;
-    o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; o.el.style.height=Math.max(36,Math.round(o.ndur*PX))+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b){ b.style.top=o.el.style.top; b.style.height=Math.round(o.ndur*PX)+'px'; }
+    o.el.style.top=Math.round((o.nst-T0)*PX)+'px'; o.el.style.height=Math.max(PCMIN,Math.round(o.ndur*PX))+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b){ b.style.top=o.el.style.top; b.style.height=Math.round(o.ndur*PX)+'px'; }
     pdLim(o.lo,o.loName); }
-  else { o.ndur=Math.max(o.early+5,Math.min(720,o.hi-o.st,o.dur+dm)); const hh=Math.max(36,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
+  else { o.ndur=Math.max(o.early+5,Math.min(720,o.hi-o.st,o.dur+dm)); const hh=Math.max(PCMIN,Math.round(o.ndur*PX)); o.el.style.height=hh+'px'; const b=$(`[data-bar="${o.pid}"]`); if(b) b.style.height=Math.round(o.ndur*PX)+'px'; }
   const st=o.nst!=null?o.nst:o.st, du=o.ndur!=null?o.ndur:o.dur; const sm=o.el.querySelector('.pcn small'); if(sm){ sm.textContent=(o.mode==='top'&&o.mark?'Chegar ':'')+fmtM(st)+(du?'–'+fmtM(st+du):'')+(o.mode!=='move'?' · '+fmtD(du):''); sm.className=''; }
   pdEdges(o.el,st,du); o.el.classList.toggle('pclash',pdClash(o.pid,st,du)); }
 /* v82: linha do limite de cima (fim da atividade anterior) enquanto puxa a borda de cima. */
@@ -3857,7 +3861,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v84';
+const APP_VER='v85';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4233,7 +4237,7 @@ function alRefresh(){ if(sheetIsOpen()&&$('#sheet #sq')){ const y=$('#sheet').sc
 /* ----- Fluxo Incluir ----- */
 function incOpen(actId,o){ o=o||{}; const a=S.acts[actId]; if(!a) return; const ev=!!EVL[a.cat];
   const src=o.pid&&S.plan[o.pid];
-  UI.inc={act:actId,mode:o.mode||'add',pid:o.pid||'',day:o.day||'',end:'',role:ev?'fixo':(o.role||(src&&o.mode==='move'?(src.role||'fixo'):'')),time:o.time||(src&&o.mode==='move'?(src.time||''):''),parent:'',back:sheetIsOpen()&&$('#sheet #sq')?'list':''};
+  UI.inc={act:actId,dur:o.dur||0,mode:o.mode||'add',pid:o.pid||'',day:o.day||'',end:'',role:ev?'fixo':(o.role||(src&&o.mode==='move'?(src.role||'fixo'):'')),time:o.time||(src&&o.mode==='move'?(src.time||''):''),parent:'',back:sheetIsOpen()&&$('#sheet #sq')?'list':''};
   incRender(); }
 function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) return; const c=(CAT[a.cat]||CAT.outro).color, ev=EVL[a.cat];
   const strip=`<div class="incst">${DAYS.map(d=>{ const on=I.day===d.iso||I.end===d.iso; const dots=dayPl(d.iso).slice(0,5).map(x=>`<i style="background:${(CAT[x.a.cat]||CAT.outro).color}"></i>`).join(''); return `<button class="${on?'on':''} ${ev&&I.day&&d.iso<I.day&&!I.end?'dim':''}" data-act="incday" data-day="${d.iso}"><small>${WD[d.wd]}</small><b>${d.n}</b><span>${dots}</span></button>`; }).join('')}</div>`;
@@ -4253,6 +4257,7 @@ function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!
     const pn=I.parent&&S.plan[I.parent]&&S.acts[S.plan[I.parent].act];
     h+=`<button class="btn pri incgo" data-act="incgo" ${I.day&&I.parent?'':'disabled'}>${pn?`Incluir como opção de ${esc(pn.name)}`:'Escolha a atividade principal'}</button>`; }
   else { h+=step(3,'Horário (opcional)',!!I.role,false)+`<div class="inct"><input type="time" id="inct" value="${esc(I.time||'')}" aria-label="Horário"><button class="btn" data-act="inctclear">Sem horário</button></div>`;
+    if(I.dur){ const t=hm(I.time||''); h+=`<div class="help">Duração ${fmtD(I.dur)}, do tamanho da lacuna${t!=null?`: das ${fmtM(t)} às ${fmtM((t+I.dur)%1440)}`:''}. Dá para mudar depois no card.</div>`; }
     if(I.day){ const t=I.time; let put=false; const rows=L.map(x=>{ let pre=''; if(!put&&t&&x.p.time&&x.p.time>t){ put=true; pre=`<div class="incins">${icn('plus')} ${esc(a.name)} entra aqui · ${esc(t)}</div>`; } return pre+`<div class="incr" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${ico(x.a.cat)}<span>${x.p.time?`<b>${esc(x.p.time)}</b> `:''}${esc(x.a.name)}</span></div>`; }).join('');
       h+=`<div class="incprev"><div class="help" style="margin:0 0 4px">${esc(dayShort(I.day))}</div>${rows||'<div class="help">Dia livre.</div>'}${t&&!put?`<div class="incins">${icn('plus')} ${esc(a.name)} entra aqui · ${esc(t)}</div>`:''}</div>`; }
     const ok=I.day&&I.role; const lbl=!ok?'Escolha o dia e o papel':I.time?`${I.mode==='move'?'Mover para':'Incluir em'} ${dayShort(I.day)} · ${I.time} · ${I.role==='sug'?'sugestão':'fixa'}`:`${I.mode==='move'?'Mover':'Incluir'} e abrir ${dayShort(I.day)}`;
@@ -4267,7 +4272,7 @@ function incGo(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) r
     pid=mk(I.day,'start',''); mk(I.end,'end','e'); if(a.cat==='hotel') DAYS.filter(d=>d.iso>I.day&&d.iso<I.end).forEach(d=>mk(d.iso,'mid','m'));
     commit(upd); }
   else { if(!I.day||!I.role) return; if(I.role==='opc'&&!I.parent) return;
-    const o={role:I.role,time:I.role==='opc'?'':I.time,slot:''};
+    const o={role:I.role,time:I.role==='opc'?'':I.time,slot:'',dur:I.role!=='opc'&&I.time?I.dur:0};
     if(I.mode==='move'&&I.pid&&S.plan[I.pid]){ pid=I.pid; const np=Object.assign({},S.plan[pid],{day:I.day,role:I.role,time:o.time}); if(I.role==='opc') np.parent=I.parent; else delete np.parent; np.order=I.role==='opc'?orderAfter(I.day,I.parent):computeOrder(I.day,np,pid); commit({['plan.'+pid]:np}); }
     else { pid=addPlace(a.id,I.day,o); if(I.role==='opc') commit({['plan.'+pid+'.parent']:I.parent,['plan.'+pid+'.order']:orderAfter(I.day,I.parent)}); }
     stay=I.role==='opc'||!!o.time; }
@@ -4301,7 +4306,7 @@ function delAct(id){ const a=S.acts[id]; if(!a) return; const upd={['acts.'+id]:
 function addPlace(actId,day,o){
   const a=S.acts[actId]; o=o||{};
   const p={act:actId,keep:true,day,ev:o.ev||undefined,role:o.role||'opc',slot:o.slot||(a.cat==='refeicao'?'almoco':a.cat==='atracao'?'tarde':''),time:o.time||'',tag:o.tag||'',done:false,order:0};
-  if(!p.ev) delete p.ev; p.order=computeOrder(day,p);
+  if(!p.ev) delete p.ev; if(o.dur>0) p.dur=o.dur; p.order=computeOrder(day,p);
   let pid='p_'+actId+'_'+day.slice(8); while(S.plan[pid]) pid+='_'+Math.random().toString(36).slice(2,4);
   UI.open.add(pid);
   commit({['plan.'+pid]:p});
@@ -4445,6 +4450,8 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const mode=place?'place':!isNew?'edit':(!newDay&&ACTV.includes(a.cat))?'root':'new';
   const day0=newDay||(DAYS.some(d=>d.iso===UI.day)?UI.day:((DAYS[0]||{}).iso||''));
   const p=!isNew?S.plan[pid]:{day:day0,role:place?'fixo':'opc',slot:'',time:'',tag:'',done:false};
+  /* v85: criar pelo Encaixar de uma lacuna já vem com o início, o fim e a duração da lacuna. */
+  if(mode==='new'&&UI.fit&&UI.fit.day===day0){ p.time=fmtM(UI.fit.s); p.dur=UI.fit.e-UI.fit.s; p.role='fixo'; }
   const sel=(name,val,opts)=>`<select name="${name}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const optc=(name,val,opts)=>`<div class="opts">${opts.map(([v,l,c])=>`<label${c?` style="--c:${c}"`:''}><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}>${l}</label>`).join('')}</div>`;
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
@@ -4602,7 +4609,7 @@ function saveEdit(){
     if(day!==UI.day) UI.day=day;
   }
   if(isRoot){ commit(upd); toast('Atividade criada'); setTimeout(()=>{ try{ geocode(S.acts[act.id],{}); }catch(e){} },300); editSheet(null,'',cat,{place:act.id,fresh:true}); return; }
-  if(isNew){ UI.tab='dias'; UI.day=day; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); }
+  if(isNew){ UI.fit=null; UI.tab='dias'; UI.day=day; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); }
   closeSheet(); commit(upd); toast('Salvo');
   setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
 }
@@ -4799,7 +4806,7 @@ document.addEventListener('click',e=>{
     case 'delok': delAct(id); break;
     case 'unask': unAsk(pid); break;
     case 'unplaceok': { const fromList=SHSTK.some(x=>/data-back="acts"/.test(x.html)); if(fromList) backToList(); else closeSheet(); commit(unPlace(pid)); toast('Tirado do dia'); break; }
-    case 'incopen': { const of=UI.optFor; if(of&&sheetIsOpen()&&S.plan[of.pid]){ UI.optFor=null; const k=addPlace(id,of.day,{role:'opc',time:''}); commit({['plan.'+k+'.parent']:of.pid,['plan.'+k+'.order']:orderAfter(of.day,of.pid)}); UI.optOpen=UI.optOpen||new Set(); UI.optOpen.add(of.pid); UI.open.delete(k); closeSheet(); render(); toast(`${S.acts[id].name}: opção de ${S.acts[S.plan[of.pid].act].name}`); break; } UI.optFor=null; const ft=UI.fit; UI.fit=null; if(ft&&sheetIsOpen()){ incOpen(id,{day:ft.day,time:fmtM(ft.s),role:'fixo'}); break; } incOpen(id,{day:day||''}); break; }
+    case 'incopen': { const of=UI.optFor; if(of&&sheetIsOpen()&&S.plan[of.pid]){ UI.optFor=null; const k=addPlace(id,of.day,{role:'opc',time:''}); commit({['plan.'+k+'.parent']:of.pid,['plan.'+k+'.order']:orderAfter(of.day,of.pid)}); UI.optOpen=UI.optOpen||new Set(); UI.optOpen.add(of.pid); UI.open.delete(k); closeSheet(); render(); toast(`${S.acts[id].name}: opção de ${S.acts[S.plan[of.pid].act].name}`); break; } UI.optFor=null; const ft=UI.fit; UI.fit=null; if(ft&&sheetIsOpen()){ incOpen(id,{day:ft.day,time:fmtM(ft.s),role:'fixo',dur:ft.e-ft.s}); break; } incOpen(id,{day:day||''}); break; }
     case 'incday': { const I=UI.inc; if(!I) break; const ti=$('#inct'); if(ti) I.time=ti.value||''; const a=S.acts[I.act]; if(EVL[a.cat]){ if(!I.day||I.end||day<=I.day){ I.day=day; I.end=''; } else I.end=day; } else { I.day=day; I.parent=''; } incRender(); break; }
     case 'incrole': { const I=UI.inc; if(!I) break; const ti=$('#inct'); if(ti) I.time=ti.value||''; I.role=v; incRender(); break; }
     case 'incpar': { if(UI.inc){ UI.inc.parent=pid; incRender(); } break; }
