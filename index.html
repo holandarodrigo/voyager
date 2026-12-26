@@ -1314,6 +1314,43 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 #catleque{margin-top:10px}
 .alfam{display:flex;align-items:center;gap:8px;width:100%;margin:18px 0 2px;padding:6px 2px;border:0;background:none;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:left}
 .alfam b{color:var(--ink);font-size:12px}.alfam .grow{flex:1}.alfam i{font-style:normal;font-size:16px}
+
+/* v87: cidades por período */
+.nights{margin:4px 0 8px}
+.nlab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.nrow{display:flex;gap:6px}
+.nt{flex:1;min-width:0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.2}
+.nt b{display:block;color:var(--ink);font-size:14px}
+.nt i,.nleg i{display:block;height:6px;border-radius:3px;margin-top:5px;background:var(--okfill)}
+.nt.bad i,.nleg i.bad{background:var(--bad)}.nt.bad b{color:var(--bad)}
+.nt.two i,.nleg i.two{background:var(--gold)}
+.nt.trn i,.nleg i.trn{background:var(--muted)}
+.nleg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.nleg i{display:inline-block;width:10px;margin:0 5px 0 0;vertical-align:middle}
+.trv.city{align-items:flex-start;background:var(--paper)}
+.trv.city .grip{color:var(--muted);padding:2px 2px 0 0;cursor:grab;touch-action:none;display:inline-flex}
+.trv.city .grip svg{width:18px;height:18px;fill:currentColor}
+.trv.whole>.grow>b{color:var(--gold)}
+.tagw{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--ongold);background:var(--gold);border-radius:999px;padding:1px 8px;vertical-align:2px}
+.stl{display:flex;width:100%;gap:8px;align-items:center;margin:8px 0 0;padding:0;background:none;border:0;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.stl .si{color:var(--c-hotel);display:inline-flex;width:16px;justify-content:center;font-weight:800}
+.stl .si svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stl .grow{flex:1;min-width:0}
+.stl small{display:block;color:var(--muted);font-size:12px}
+.stl .cv{color:var(--muted);display:inline-flex}.stl .cv svg{width:16px;height:16px}
+.stl.bad .si,.stl.bad b{color:var(--bad)}
+.trv.lift{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:14px}
+.ordm{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.ordm button{background:none;border:0;color:var(--info);font:inherit;font-weight:700;padding:0;cursor:pointer}
+.acl{margin:-6px 0 12px}
+.acl .ac{display:flex;width:100%;gap:10px;align-items:center;padding:10px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.acl .ac:first-child{border-top:0}
+.acl .ac small{display:block;color:var(--muted);font-size:12.5px}
+.acl .ac svg,.chosen svg{width:16px;height:16px;color:var(--muted);flex:none}
+.acsrc{font-size:12px;color:var(--muted);padding:6px 2px 0}
+.chosen{display:flex;gap:8px;align-items:center;margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+.chosen b{color:var(--ink)}
+.chosen button{background:none;border:0;color:var(--info);font:inherit;font-weight:700;padding:0;margin-left:auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2904,8 +2941,56 @@ function routeURL(iso,list){
   return {url,n:st.length+1};
 }
 /* ----- Cidades por período (viagens com várias cidades) ----- */
-function places(){ const m=(trip().places)||{}; return Object.entries(m).filter(([,x])=>x&&x.city).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(a.start||'').localeCompare(b.start||'')); }
-function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(nc) return {id:'night',city:nc}; const p=places().find(x=>(!x.start||x.start<=iso)&&(!x.end||iso<=x.end)); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
+function places(){ const m=(trip().places)||{}; return Object.entries(m).filter(([,x])=>x&&x.city).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.end||'9').localeCompare(b.end||'9')); }
+/* v87: o período mais curto que contém o dia (Canela 25–26 vence Gramado da viagem inteira). */
+function plSpan(x){ const a=x.start||'0000-01-01', b=x.end||'9999-12-31'; return (Date.parse(b)-Date.parse(a))||0; }
+function placeAt(iso){ return places().filter(x=>(!x.start||x.start<=iso)&&(!x.end||iso<=x.end)).sort((a,b)=>plSpan(a)-plSpan(b))[0]||null; }
+function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(nc){ const k=cityName(nc).toLowerCase(); const m=places().find(x=>cityName(x.city).toLowerCase()===k&&x.lat!=null); return m?Object.assign({},m,{id:'night',city:nc}):{id:'night',city:nc}; } const p=placeAt(iso); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
+/* v87: ordem só de exibição na lista de Cidades por período. */
+function placesShown(){ const L=places(), o=(trip().placeOrder)||[]; if(!Array.isArray(o)||!o.length) return L; const by=Object.fromEntries(L.map(x=>[x.id,x])); const out=o.map(id=>by[id]).filter(Boolean); L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
+function placeWhole(x){ const T=trip(); return (!x.start||x.start<=T.start)&&(!x.end||x.end>=T.end); }
+/* v87: situação de cada noite da viagem (do 1º ao penúltimo dia). */
+function nightsInfo(){ return DAYS.slice(0,-1).map(d=>{ const n=stayAt(d.iso).length; const e=n?null:dayEnds(d.iso).e; return {d,iso:d.iso,k:n>1?'two':n?'ok':e&&e.kind==='transito'?'trn':'bad'}; }); }
+function stayPlace(x){ const pl=places(); if(!pl.length) return null; const k=cityName(x.a.city||'').toLowerCase(); if(k){ const m=pl.filter(p=>cityName(p.city).toLowerCase()===k&&(!p.end||x.st<=p.end)&&(!p.start||(x.en||x.st)>=p.start)); if(m.length) return m.sort((a,b)=>plSpan(a)-plSpan(b))[0]; } return placeAt(x.st); }
+const PL_GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+function citiesHTML(){
+  const N=nightsInfo(), pl=placesShown(), S0=stays();
+  const lab={ok:'com hospedagem',bad:'sem hospedagem',two:'duas na mesma noite',trn:'em trânsito'};
+  const strip=N.length?`<div class="nights"><div class="nlab">Noites da viagem</div><div class="nrow">${N.map(x=>`<span class="nt ${x.k}" title="${lab[x.k]}"><small>${WD[x.d.wd]}</small><b>${x.d.n}</b><i></i></span>`).join('')}</div><div class="nleg">${['ok','bad','two','trn'].filter(k=>N.some(x=>x.k===k)).map(k=>`<span><i class="${k}"></i>${lab[k]}</span>`).join('')}</div></div>`:'';
+  const nn=n=>n===1?'1 noite':n+' noites';
+  const stl=x=>{ const n=x.en?Math.round((Date.parse(x.en)-Date.parse(x.st))/864e5):0; const dl=iso=>{ const d=DAYS.find(y=>y.iso===iso); return d?`${WD[d.wd]} ${d.n}`:fmtDM(iso); };
+    return `<button class="stl" data-act="edit" data-pid="${x.stP[0]}"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CAT.hotel.svg}"></path></svg></span><span class="grow"><b>${esc(x.a.name||'Hospedagem')}</b><small>Check-in ${dl(x.st)}${x.en?` · check-out ${dl(x.en)} · ${nn(n)}`:''}</small></span><span class="cv">${icn('chev')}</span></button>`; };
+  const bad=x=>`<button class="stl bad" data-act="plnight" data-v="${x.iso}"><span class="si">!</span><span class="grow"><b>${WD[x.d.wd]} ${x.d.n} ${x.k==='two'?'com duas hospedagens':'sem hospedagem'}</b><small>${x.k==='two'?'Toque para abrir o dia e conferir':'Toque para abrir o dia e cadastrar onde vocês dormem'}</small></span><span class="cv">${icn('chev')}</span></button>`;
+  const probs=N.filter(x=>x.k==='bad'||x.k==='two');
+  const rows=pl.map(x=>{ const mine=S0.filter(y=>{ const p=stayPlace(y); return p&&p.id===x.id; }); const pb=probs.filter(y=>{ const p=placeAt(y.iso); return p&&p.id===x.id; }); const w=placeWhole(x);
+    const reg=[x.admin1,x.country].filter(Boolean).join(', ');
+    return `<div class="trv city${w?' whole':''}" data-pl="${x.id}">${pl.length>1?`<span class="grip" aria-label="Segure e arraste para mudar a ordem">${PL_GRIP}</span>`:''}<div class="grow"><b>${esc(x.city)}</b>${w&&pl.length>1?'<span class="tagw">viagem inteira</span>':''}<small>${reg?esc(reg)+' · ':''}${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small>${mine.map(stl).join('')}${pb.map(bad).join('')}</div><button class="btn" data-act="placeedit" data-id="${x.id}" aria-label="Editar ${esc(x.city)}">${icn('edit')}</button></div>`; }).join('');
+  const loose=probs.filter(y=>!placeAt(y.iso)).map(bad).join('');
+  const man=Array.isArray(trip().placeOrder)&&trip().placeOrder.length&&placesShown().map(x=>x.id).join()!==places().map(x=>x.id).join();
+  const help=pl.length>1?(man?`<div class="ordm">Ordem manual.<button data-act="plorder0">Voltar à ordem por data</button></div>`:`<div class="help" style="margin-top:10px">Ordem por data. Segure o pontilhado e arraste para mudar; a ordem vale só para esta lista.</div>`):'';
+  return strip+loose+(rows||`<div class="help">Nenhuma cidade cadastrada. Cadastre ao menos uma: ela define a previsão do tempo, a moeda e a busca no Maps.</div>`)+help+`<div class="btns" style="margin-top:10px"><button class="btn" data-act="placenew">＋ Cidade e período</button></div>`;
+}
+/* v87: segurar e arrastar uma cidade pelo pontilhado. */
+function plDrag(e){ const g=e.target.closest&&e.target.closest('.trv.city .grip'); if(!g) return; const row=g.closest('.trv.city'), box=row.parentElement; e.preventDefault();
+  const rows=[...box.querySelectorAll(':scope > .trv.city')]; const y0=e.clientY; const r0=row.getBoundingClientRect(); row.classList.add('lift'); try{ g.setPointerCapture(e.pointerId); }catch(_){}
+  let to=rows.indexOf(row);
+  const mv=ev=>{ const dy=ev.clientY-y0; row.style.transform=`translateY(${dy}px)`; const mid=r0.top+r0.height/2+dy; to=0; rows.forEach((r,i)=>{ if(r===row) return; const b=r.getBoundingClientRect(); if(mid>b.top+b.height/2) to++; }); };
+  const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); row.classList.remove('lift'); row.style.transform='';
+    const ids=rows.map(r=>r.dataset.pl); const from=ids.indexOf(row.dataset.pl); if(from===to) return; ids.splice(from,1); ids.splice(to,0,row.dataset.pl);
+    commit({'meta.trip.placeOrder':ids.join()===places().map(x=>x.id).join()?DEL:ids}); };
+  g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); }
+document.addEventListener('pointerdown',plDrag);
+/* v87: autocompletar da cidade pelo Open-Meteo (o mesmo serviço da previsão). */
+let PL_AC={t:null,res:[],q:''};
+function plAcInput(inp){ const r=inp.closest('#placeform'); if(!r) return; ['lat','lon','admin1','country'].forEach(n=>{ const h=r.querySelector(`[name="${n}"]`); if(h) h.value=''; }); const ch=r.querySelector('.chosen'); if(ch) ch.remove();
+  const box=r.querySelector('.acl'); const q=cityName(inp.value.trim()); clearTimeout(PL_AC.t); if(q.length<2){ box.innerHTML=''; return; }
+  PL_AC.t=setTimeout(async()=>{ PL_AC.q=q; try{ const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&name='+encodeURIComponent(q))).json(); if(PL_AC.q!==q) return; PL_AC.res=(g&&g.results)||[];
+      box.innerHTML=PL_AC.res.length?PL_AC.res.map((x,i)=>`<button type="button" class="ac" data-act="placepick" data-v="${i}">${icn('pin')}<span><b>${esc(x.name)}</b><small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></span></button>`).join('')+'<div class="acsrc">Lista do Open-Meteo, o mesmo serviço da previsão do tempo.</div>':'<div class="acsrc">Nenhuma cidade com esse nome. Pode salvar assim mesmo.</div>';
+    }catch(err){ box.innerHTML='<div class="acsrc">Sem internet para buscar a cidade. Pode salvar assim mesmo.</div>'; } },350); }
+function plChosenHTML(a1,c){ return `<div class="chosen">${icn('pin')}<span><b>${esc(a1||'')}</b>${a1&&c?', ':''}${esc(c||'')}</span><button type="button" data-act="placeacx">Trocar</button></div>`; }
+function plPick(i){ const x=PL_AC.res[+i]; const r=$('#placeform'); if(!x||!r) return; const set=(n,v)=>{ const h=r.querySelector(`[name="${n}"]`); if(h) h.value=v==null?'':v; };
+  set('city',x.name); set('lat',x.latitude); set('lon',x.longitude); set('admin1',x.admin1||''); set('country',x.country||''); r.querySelector('.acl').innerHTML=''; r.querySelector('.acl').insertAdjacentHTML('beforebegin',plChosenHTML(x.admin1,x.country)); }
+document.addEventListener('input',e=>{ if(e.target&&e.target.name==='city'&&e.target.closest&&e.target.closest('#placeform')) plAcInput(e.target); });
 /* ----- Previsão do tempo hora a hora (Open-Meteo, sem chave) ----- */
 const WX={};   // por cidade: {key,data,loading,err}
 const WXC={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',56:'🌧',57:'🌧',61:'🌦',63:'🌧',65:'🌧',66:'🌧',67:'🌧',71:'🌨',73:'🌨',75:'🌨',77:'🌨',80:'🌦',81:'🌧',82:'⛈',85:'🌨',86:'🌨',95:'⛈',96:'⛈',99:'⛈'};
@@ -2938,10 +3023,11 @@ function wxHTML(iso){
 function placeSheet(id){
   const x=id? (((trip().places)||{})[id]||{}) : {start:DAYS[0].iso,end:DAYS[DAYS.length-1].iso};
   openSheet(`<h3>${id?'Editar cidade':'Nova cidade'}</h3><div id="placeform" data-id="${id||''}">
-  <div class="field"><label>Cidade</label><input type="text" name="city" value="${esc(x.city||'')}" placeholder="Ex.: Canela RS"></div>
+  <div class="field"><label>Cidade</label><input type="text" name="city" value="${esc(x.city||'')}" placeholder="Digite e escolha na lista" autocomplete="off"></div>
+  <input type="hidden" name="lat" value="${esc(x.lat==null?'':x.lat)}"><input type="hidden" name="lon" value="${esc(x.lon==null?'':x.lon)}"><input type="hidden" name="admin1" value="${esc(x.admin1||'')}"><input type="hidden" name="country" value="${esc(x.country||'')}">
+  ${x.admin1||x.country?plChosenHTML(x.admin1,x.country):''}<div class="acl"></div>
   <div class="two"><div class="field"><label>De</label><input type="date" name="start" value="${esc(x.start||'')}"></div><div class="field"><label>Até</label><input type="date" name="end" value="${esc(x.end||'')}"></div></div>
-  <div class="two"><div class="field"><label>Latitude (opcional)</label><input type="text" name="lat" inputmode="decimal" value="${esc(x.lat==null?'':x.lat)}"></div><div class="field"><label>Longitude (opcional)</label><input type="text" name="lon" inputmode="decimal" value="${esc(x.lon==null?'':x.lon)}"></div></div>
-  <div class="help">A cidade de cada dia define a previsão do tempo e a busca no Maps. Dias fora dos períodos usam a cidade padrão da viagem.</div>
+  <div class="help">A cidade de cada dia define a previsão do tempo e a busca no Maps. Escolher na lista grava o estado e o país, e evita trazer o tempo de outra cidade com o mesmo nome.</div>
   <div class="btns"><button class="btn pri" data-act="placesave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="placedel" data-id="${id}">Excluir</button>`:''}</div></div>`);
 }
 function multiView(){
@@ -3862,7 +3948,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v86';
+const APP_VER='v87';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -3888,9 +3974,9 @@ function maisView(){
     h+=`<div class="mgrp">${mrow(icn('swap'),'Trocar de viagem','','data-act="trips"')}${isOwner()?mrow(icn('plus'),'Nova viagem','','data-act="tripnew"')+mrow(icn('copy'),'Duplicar esta viagem','','data-act="tripdup"'):''}</div>`;
     if(isOwner()){
       const photo=`<div class="btns"><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${T.photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${T.avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 1800×1000 px (9:5), com os rostos no centro. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>`;
-      const cities=`${places().map(x=>`<div class="trv"><div class="grow"><b>${esc(x.city)}</b><small>${x.start?fmtDM(x.start):'…'} a ${x.end?fmtDM(x.end):'…'}</small></div><button class="btn" data-act="placeedit" data-id="${x.id}" aria-label="Editar ${esc(x.city)}">${icn('edit')}</button></div>`).join('')||`<div class="help">Nenhuma cidade cadastrada. Cadastre ao menos uma: ela define a previsão do tempo, a moeda e a busca no Maps.</div>`}<div class="btns" style="margin-top:6px"><button class="btn" data-act="placenew">＋ Cidade e período</button></div>`;
+      const cities=citiesHTML();
       const pl=places();
-      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?`${pl.length} ${pl.length>1?'cidades':'cidade'} · ${esc(pl.map(x=>x.city).join(', '))}`:'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
+      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?(()=>{ const nb=nightsInfo().filter(x=>x.k==='bad').length; return `${pl.length} ${pl.length>1?'cidades':'cidade'} · ${nb?(nb===1?'1 noite sem hospedagem':nb+' noites sem hospedagem'):esc(placesShown().map(x=>x.city).join(', '))}`; })():'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
     }
   }
   if(tab==='ativ'){ h+=`<div class="alwrap">${actListHTML(true)}</div>`; }
@@ -4646,8 +4732,12 @@ document.addEventListener('click',e=>{
     case 'filtro': filtroDlg(); break;
     case 'qopen': quickSheet(pid); break;
     case 'placenew': placeSheet(null); break;
+    case 'placepick': plPick(v); break;
+    case 'placeacx': { const r=$('#placeform'); if(r){ const i=r.querySelector('[name="city"]'); i.focus(); plAcInput(i); } break; }
+    case 'plorder0': commit({'meta.trip.placeOrder':DEL}); break;
+    case 'plnight': UI.tab='dias'; UI.multi=false; UI.day=v; UI.sel=[v]; UI.centerDay=true; saveUI(); render(); window.scrollTo(0,0); break;
     case 'placeedit': placeSheet(id); break;
-    case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
+    case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; if(q('admin1')) o.admin1=q('admin1'); if(q('country')) o.country=q('country'); } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
     case 'placedel': if(confirm('Excluir esta cidade?')){ closeSheet(); commit({['meta.trip.places.'+id]:DEL}); } break;
     case 'tickets': ticketsSheet(day); break;
     case 'copytxt': (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast(v)); break;
