@@ -1634,7 +1634,7 @@ const VENUE=['atracao','refeicao','outro','compras','bemestar','noite','experien
 const SEATC=['atracao','evento'];
 const SPORT={v:['Corrida','Bike','Musculação','Beach tennis','Futevôlei','Natação','Futebol','Surfe','Crossfit','Stand up paddle','Mergulho ou snorkel','Caiaque','Vôlei de praia','Trilha','Kitesurf','Outro esporte'],i:['Ski','Snowboard','Patinação no gelo','Trenó','Hiking na neve','Escalada no gelo','Outro esporte']};
 const CHIPF={
-  atype:{g:[['Parques',['Parque temático','Parque aquático','Parque de neve','Parque natural ou jardim']],['Animais',['Zoológico ou aquário','Fazendinha']],['Cultura',['Museu','Exposição','Castelo ou palácio','Igreja ou templo','Sítio histórico ou monumento']],['Vistas',['Mirante ou torre']],['Visitas',['Fábrica ou vinícola','Casa temática','Restaurante temático']],['Diversão',['Escape room','Kart','Jogos e diversão']],['Natureza',['Cachoeira ou caverna']],['',['Outro']]]},
+  atype:{g:[['Parques e natureza',['Parque temático','Parque aquático','Parque de neve','Parque natural ou jardim','Cachoeira ou caverna','Zoológico ou aquário','Fazendinha']],['Cultura e vistas',['Museu','Exposição','Castelo ou palácio','Igreja ou templo','Sítio histórico ou monumento','Mirante ou torre']],['Visitas temáticas',['Fábrica ou vinícola','Casa temática','Restaurante temático']],['Diversão',['Escape room','Kart','Jogos e diversão']],['',['Outro']]]},
   ptype:{g:[['Sem veículo',['A pé','Free walking tour','Tour guiado','Tour fotográfico','Tour gastronômico','Tour noturno']],['Veículo',['Bike','Patinete','Segway','Moto','Carro (rota cênica)','Buggy','Jipe 4x4','Quadriciclo']],['Turístico',['Bus tour (hop-on hop-off)','Bonde','Trem turístico','Charrete','Tuk-tuk']],['Água',['Barco ou catamarã','Gôndola','Lancha ou airboat']],['Ar',['Balão','Helicóptero ou ultraleve','Teleférico panorâmico']],['Natureza',['Cavalgada','Safári','Tour de vinícolas']],['Na neve',['Motoneve','Trenó de cães']],['',['Outro']]]},
   mode:{o:[['local','Local específico'],['regiao','Região']]},
   ctype:{o:['Shopping','Outlet','Feira','Mercado de rua','Loja','Outro']},
@@ -1643,7 +1643,7 @@ const CHIPF={
   etype:{o:['Show','Teatro','Jogo','Festival','Celebração religiosa','Outro']},
   ntype:{o:['Bar','Pub','Balada','Roteiro de bares','Outro']},
   xtype:{o:['Culinária','Degustação','Oficina','Dança cultural','Direção','Tiro','Outro']},
-  ltype:{o:['Praia','Piscina','Parque','Mirante','Outro']},
+  ltype:{o:['Praia','Piscina','Parque ou praça','Outro']},
   gtype:{o:['Lavanderia','Câmbio','Farmácia','Chip ou eSIM','Guarda-volumes','Correio','Consulta','Outro']},
   wtype:{o:['Família e amigos','Reunião','Trabalho remoto','Outro']}
 };
@@ -1652,7 +1652,7 @@ const CHKF=['class','rent'];
 const FAMS=[['transp','Transporte','voo',['voo','onibus','trem','maritimo','app','metro','carro']],['hosp','Hospedagem','hotel',['hotel']],['comer','Comer e beber','refeicao',['refeicao','noite']],['ver','Ver e passear','atracao',['atracao','passeio','evento','lazer']],['fazer','Fazer','esporte',['esporte','experiencia','bemestar','compras']],['tarefa','Tarefas e pessoas','logistica',['logistica','encontro','outro']]];
 const famOf=cat=>(FAMS.find(f=>f[3].includes(cat))||FAMS[5])[0];
 const famRow=k=>FAMS.find(f=>f[0]===k);
-const TDESC={voo:'Aeroporto',onibus:'Rodoviária',trem:'Estação',maritimo:'Balsa, ferry, cruzeiro',app:'Uber, táxi, transfer',metro:'Metrô, bonde, teleférico',carro:'Retirada e devolução',hotel:'Hotel, Airbnb',refeicao:'Almoço e jantar',noite:'Bar, pub, balada',atracao:'Com ingresso',passeio:'O trajeto é o programa',evento:'Show, teatro, jogo',lazer:'Praia, parque, sem ingresso',esporte:'Praticar',experiencia:'Aula ou degustação',bemestar:'Spa, termas',compras:'Lojas, feiras, outlet',logistica:'Câmbio, farmácia, chip',encontro:'Família ou trabalho',outro:'O que não cabe'};
+const TDESC={voo:'Aeroporto',onibus:'Rodoviária',trem:'Estação',maritimo:'Balsa, ferry, cruzeiro',app:'Uber, táxi, transfer',metro:'Metrô, bonde, teleférico',carro:'Retirada e devolução',hotel:'Hotel, Airbnb',refeicao:'Almoço e jantar',noite:'Bar, pub, balada',atracao:'Lugar para visitar',passeio:'O trajeto é o programa',evento:'Show, teatro, jogo',lazer:'Praia, parque, sem ingresso',esporte:'Praticar',experiencia:'Aula ou degustação',bemestar:'Spa, termas',compras:'Lojas, feiras, outlet',logistica:'Câmbio, farmácia, chip',encontro:'Família ou trabalho',outro:'O que não cabe'};
 const TSHORT={app:'App ou táxi',metro:'Metrô e transporte',onibus:'Ônibus ou van'};
 const tLabel=k=>TSHORT[k]||(CAT[k]||CAT.outro).label;
 const lqTile=(c,icon,b,small,act,v)=>`<button type="button" class="ftile" style="--c:${c}" data-act="${act}" data-v="${v}"><span class="fic">${icon}</span><b>${esc(b)}</b><small>${esc(small)}</small></button>`;
@@ -2904,7 +2904,7 @@ function aiWebPrompt(a,need){
 Campos: ${keys}. "openH" é um objeto com o horário de cada dia da semana em que abre, chave 0=domingo ... 6=sábado e valor "HH:MM–HH:MM" (dia fechado fica de fora). "openX" é um objeto só com datas especiais entre ${trip().start||''} e ${trip().end||''} (feriados, véspera de Natal e Ano-Novo), chave "AAAA-MM-DD" e valor "HH:MM–HH:MM" ou "" se fechar; sem data especial, deixe de fora. "ageFree"/"ageHalf" são idades máximas para grátis e meia/infantil.
 Fontes, por ordem de confiança: 1) site oficial, perfil oficial ou órgão público; 2) Google Maps/perfil da empresa, Tripadvisor, Booking, bilheterias oficiais; 3) imprensa e guias de viagem; 4) blogs e fóruns.
 Para cada campo, traga até 3 fontes com o valor que CADA uma informa e a data da informação. Se fontes boas discordarem, marque "conflict": true. Não invente: campo sem fonte fica de fora.
-${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (ingresso para entrar), evento (show ou espetáculo com hora marcada; restaurante temático ou jantar com show vai em atracao, tipo Restaurante temático), passeio (se mover é o programa), lazer (lugar sem ingresso: parque, mirante, praia), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Tipo de passeio inclui Safári, Lancha ou airboat, Helicóptero ou ultraleve; experiência inclui Direção e Tiro. Subtipo de atracao: Parque temático, Parque aquático, Parque de neve, Parque natural ou jardim, Zoológico ou aquário, Fazendinha, Museu, Exposição, Castelo ou palácio, Igreja ou templo, Fábrica ou vinícola, Casa temática, Restaurante temático, Mirante ou torre, Cachoeira ou caverna; de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
+${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (lugar para visitar, pago ou grátis, inclusive mirante), evento (show ou espetáculo com hora marcada; restaurante temático ou jantar com show vai em atracao, tipo Restaurante temático), passeio (se mover é o programa), lazer (tempo solto sem visita: praia, piscina, parque ou praça), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Tipo de passeio inclui Safári, Lancha ou airboat, Helicóptero ou ultraleve; experiência inclui Direção e Tiro. Subtipo de atracao: Parque temático, Parque aquático, Parque de neve, Parque natural ou jardim, Zoológico ou aquário, Fazendinha, Museu, Exposição, Castelo ou palácio, Igreja ou templo, Fábrica ou vinícola, Casa temática, Restaurante temático, Mirante ou torre, Cachoeira ou caverna; de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
 `:''}Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
 }
 /* Escolhe o valor de cada campo pela regra: nível da fonte, depois data. Divergência entre níveis 1–2 (ou 1–3 sem oficial) = conflito. */
@@ -3225,9 +3225,9 @@ const CLSR=[
   ['evento','Festival',/\b(desfile|parada|festival|cortejo)\b/],
   ['evento','Celebração religiosa',/\b(missa|culto|novena)\b/],
   ['evento','Jogo',/\b(jogo|partida)\b/],
-  ['lazer','Mirante',/\b(mirante|belvedere)\b/],
+  ['atracao','Mirante ou torre',/\b(mirante|belvedere)\b/],
   ['lazer','Praia',/\b(praia)\b/],
-  ['lazer','Parque',/\b(pedalinho|praca)\b/],
+  ['lazer','Parque ou praça',/\b(pedalinho|praca)\b/],
   ['passeio','Teleférico panorâmico',/\b(bondinhos?|teleferico)\b/],
   ['passeio','Trem turístico',/\b(trem|maria fumaca)\b/],
   ['passeio','Cavalgada',/\b(cavalgada)\b/],
@@ -3242,16 +3242,16 @@ const CLSR=[
   ['atracao','Exposição',/(exposicao|expo\b|mini mundo|miniatura|modelismo|carros|a vapor)/],
   ['atracao','Fábrica ou vinícola',/\b(fabrica|vinicola|cervejaria)\b/],['atracao','Parque natural ou jardim',/\b(jardim)\b/],['atracao','Cachoeira ou caverna',/\b(cascata|cachoeira|caverna|gruta)\b/],
   ['atracao','Igreja ou templo',/\b(catedral|igreja|templo)\b/],['atracao','Mirante ou torre',/\b(torre|observatorio|observatory|sky ?deck|empire state)\b/],['atracao','Kart',/\b(kart\w*)\b/],['atracao','Escape room',/\b(escape ?room|sala de fuga)\b/],['atracao','Casa temática',/(casa do papai noel|vila d[eao] )/],['atracao','Parque temático',/\b(parque|park)\b/]];
-function clsSuggest(a){ if(a&&a.cat==='refeicao'&&clsShow(a)) return {cat:'atracao',sub:'Restaurante temático'}; if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)){ if(c==='atracao'&&(a.f||{}).atype) continue; return {cat:c,sub}; } return null; }
+function clsSuggest(a){ if(a&&a.cat==='refeicao'&&clsShow(a)) return {cat:'atracao',sub:'Restaurante temático'}; if(a&&a.cat==='lazer'&&(((a.f||{}).ltype==='Mirante')||/\b(mirante|belvedere)\b/.test(lqNorm(a.name||'')))) return {cat:'atracao',sub:'Mirante ou torre'}; if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)){ if(c==='atracao'&&(a.f||{}).atype) continue; return {cat:c,sub}; } return null; }
 const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo|tematic\w*)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&d.k||''):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
-function clsList(){ return Object.entries(S.acts).filter(([,a])=>a&&!a.clsOk&&(a.cat==='atracao'||clsShow(a))).map(([id,a])=>({id,a,s:clsSuggest(a),rs:a.cat==='refeicao'})).sort((x,y)=>x.a.name.localeCompare(y.a.name)); }
+function clsList(){ return Object.entries(S.acts).filter(([,a])=>a&&!a.clsOk&&(a.cat==='atracao'||clsShow(a)||(a.cat==='lazer'&&clsSuggest(a)))).map(([id,a])=>({id,a,s:clsSuggest(a),rs:a.cat==='refeicao'})).sort((x,y)=>x.a.name.localeCompare(y.a.name)); }
 function clsSub(cat,sub){ return sub?`${tLabel(cat)} · ${sub}`:tLabel(cat); }
 function clsSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.clsBak=Date.now(); } const L=clsList(), b=bakBest();
   const sg=L.filter(x=>x.s&&!x.rs), ns=L.filter(x=>!x.s&&!x.rs), rs=L.filter(x=>x.rs); const G={}; sg.forEach(x=>{ (G[x.s.cat]=G[x.s.cat]||[]).push(x); });
   const row=x=>{ const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?(x.s.cat==='atracao'&&x.a.cat==='atracao'?`Continua Atração · tipo <i>${esc(x.s.sub)}</i>`:x.a.cat!=='atracao'?`${esc(tLabel(x.a.cat))} → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`):x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
   let h=`<h3>Revisar classificação</h3><div id="clsform">`;
   h+=`<div class="clsbak">${b?`Cópia de segurança feita neste aparelho em ${esc(bakLabel(b))}.`:'Não consegui fazer a cópia neste aparelho. Baixe o arquivo antes de continuar.'}<br><button class="btn" data-act="export">Baixar o backup em arquivo</button></div>`;
-  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades estão':'atividade está'} como Atração. A sugestão vem do nome, pela regra: ingresso para entrar é Atração, show com hora marcada é Evento, se mover é o programa é Passeio, ficar num lugar sem ingresso é Lazer livre e provar com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
+  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades para revisar':'atividade para revisar'}. A sugestão vem do nome, pela regra: lugar para visitar, pago ou grátis, é Atração; show com hora marcada é Evento; se mover é o programa é Passeio; tempo solto sem visita (praia, piscina, parque ou praça) é Lazer livre; fazer algo com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
   ['evento','passeio','lazer','experiencia','atracao'].forEach(c=>{ const X=G[c]; if(!X) return; h+=`<div class="clsg" style="--c:${CAT[c].color}">${ico(c)}<b>${c==='atracao'?'Atração com tipo':esc(tLabel(c))} · ${X.length}</b>${X.length>1?`<button class="btn" data-act="clsall" data-v="${c}">Aceitar os ${X.length}</button>`:''}</div>${X.map(row).join('')}`; });
   if(rs.length) h+=`<div class="clsg" style="--c:${CAT.refeicao.color}">${ico('refeicao')}<b>Restaurantes com show ou temáticos · ${rs.length}</b>${rs.length>1?`<button class="btn" data-act="clsall" data-v="rs">Aceitar os ${rs.length}</button>`:''}</div>${rs.map(row).join('')}`;
   if(ns.length) h+=`<div class="clsg" style="--c:${CAT.atracao.color}">${ico('atracao')}<b>Ficam Atração · ${ns.length}</b>${ns.length>1?`<button class="btn" data-act="clskeepall">Manter as ${ns.length}</button>`:''}</div>${ns.map(row).join('')}`;
@@ -3295,7 +3295,7 @@ function clsSave(){ const r=$('#clsedit'); if(!r) return; const id=r.dataset.id,
 /* v92: aviso no formulário. Só sugere; trocar é um toque seu. */
 function clsHint(){ const r=$('#editform'), b=$('#clshint'); if(!r||!b) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const nm=((r.querySelector('[name="name"]')||{}).value||'').trim();
   if(r.dataset.clsno===nm+'|'+c){ b.hidden=true; return; }
-  const s=c==='atracao'||c==='refeicao'?clsSuggest({cat:c,name:nm}):null; if(!s||(c==='atracao'&&s.cat==='atracao')){ b.hidden=true; return; }
+  const s=c==='atracao'||c==='refeicao'||c==='lazer'?clsSuggest({cat:c,name:nm}):null; if(!s||(c==='atracao'&&s.cat==='atracao')){ b.hidden=true; return; }
   b.style.setProperty('--c',CAT[s.cat].color); b.hidden=false;
   b.innerHTML=`Pelo nome, parece <b>${esc(clsSub(s.cat,s.sub))}</b>.<br><button type="button" class="btn" data-act="clshintgo" data-v="${s.cat}" data-id="${esc(s.sub)}">Trocar para ${esc(tLabel(s.cat))}</button> <button type="button" class="btn" data-act="clshintno">Deixar ${esc(tLabel(c))}</button>`; }
 function clsSwitch(v,sub){ const r=$('#editform'); const inp=r&&r.querySelector('[name="cat"]'); if(!inp||!CAT[v]) return; const lb=inp.closest('label');
@@ -4326,7 +4326,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v96';
+const APP_VER='v97';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5561,6 +5561,7 @@ const DATA_PATCHES=[
    Object.values(S.acts).forEach(a=>{ if(a.cat!=='carro') return; const f=a.f||{};
      [['pickup','pickupTime'],['dropoff','dropoffTime']].forEach(([k,t])=>{ if(f[t]) return; const r=split(f[k]); if(r){ u['acts.'+a.id+'.f.'+t]=r[0]; u['acts.'+a.id+'.f.'+k]=r[1]||DEL; } }); });
    return u; }},
+ {id:'lazer-v97',run(){ const u={}; Object.values(S.acts).forEach(a=>{ if(a&&a.cat==='lazer'&&(a.f||{}).ltype==='Parque') u['acts.'+a.id+'.f.ltype']='Parque ou praça'; }); return u; }},
  {id:'exp-v94-sub',run(){ const u={}; Object.entries((S.meta&&S.meta.exp)||{}).forEach(([dk,m])=>Object.entries(m||{}).forEach(([id,e])=>{ if(e&&EXK_OLD[e.k]) u['meta.exp.'+dk+'.'+id+'.k']=EXK_OLD[e.k]; })); return u; }},
  {id:'tipos-v93',run(){ const u={}, M={'Lancha':'Lancha ou airboat','Helicóptero':'Helicóptero ou ultraleve'};
    Object.values(S.acts).forEach(a=>{ const v=a&&a.f&&a.f.ptype; if(a.cat==='passeio'&&M[v]) u['acts.'+a.id+'.f.ptype']=M[v]; }); return u; }},
