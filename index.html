@@ -1388,6 +1388,23 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 #legform .opts label .ico{background:var(--c);color:var(--onc)}
 .lres{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.45}
 .lres b{font-weight:800}
+
+/* v90: início e fim agora */
+.nowb{width:36px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--soft);color:var(--ink)}
+.nowb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nowb.on{background:var(--gold);color:var(--ongold)}
+.realn{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.realn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.realn b{color:var(--gold);font-weight:800}
+.realn.ok b{color:var(--ok)}
+.nrow2{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:10px}
+.nrow2 .lbl{font-weight:800;font-size:14px}
+.nrow2 .btn{min-height:44px}
+.nrow2 input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--field);text-align:center;font-weight:700}
+#nowform .plan{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+#nowform .plan b{color:var(--ink)}
+.openb{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--warnbg);color:var(--noteink);font-size:13.5px;line-height:1.45}
+.openb .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -3050,6 +3067,32 @@ function routeSave(){ const r=$('#routeform'); if(!r) return; const id=r.dataset
       const ge=a.geo||{}; const q=[o.addr,o.city].filter(Boolean).join(', '); const old=(a.route||{})[iso]||{}; if(ge['r'+iso]&&q!==[old.addr,old.city].filter(Boolean).join(', ')) upd['acts.'+id+'.geo.r'+iso]=DEL; }
     else { R[iso]={k:'mar'}; pp.forEach(([pid])=>{ upd['plan.'+pid]=DEL; }); } });
   upd['acts.'+id+'.route']=R; closeSheet(); commit(upd); toast('Roteiro salvo'); }
+/* v90: Início e Fim agora. Durante a viagem grava o real (p.rs, p.re) ao lado do planejado; antes, ajusta o planejado. */
+function dayTZ(iso){ const pl=dayPlace(iso); if(pl&&pl.tz) return pl.tz; const k=cityName((pl&&pl.city)||'').toLowerCase(); const m=places().find(x=>x.tz&&cityName(x.city).toLowerCase()===k); return m?m.tz:(trip().tz||''); }
+function nowHM(iso){ const tz=dayTZ(iso); const d=new Date(); if(tz){ try{ const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d); const m=p.match(/(\d{1,2}):(\d{2})/); if(m) return String(+m[1]%24).padStart(2,'0')+':'+m[2]; }catch(e){} } return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function realMode(p){ const st=tripStatus(trip()); return (st==='trip'||st==='done')&&p&&p.day<=todayISO(); }
+const NOWCLK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+function realHTML(a,p){ if(!p||!p.rs) return ''; const s0=hm(p.rs), e0=hm(p.re);
+  if(e0==null) return `<div class="realn">${NOWCLK}<span>Real: começou às <b>${esc(p.rs)}</b></span></div>`;
+  const rd=(e0-s0+1440)%1440, pd=planDur(a,p); let df='';
+  if(pd>0){ const d=rd-pd; df=Math.abs(d)<5?', como o planejado':`, ${fmtMin(Math.abs(d))} a ${d>0?'mais':'menos'} que o planejado`; }
+  return `<div class="realn ok">${NOWCLK}<span>Real <b>${esc(p.rs)}–${esc(p.re)}</b>${df}</span></div>`; }
+function nowSheet(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; if(!a) return; const rm=realMode(p);
+  if(!rm&&ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)){ editSheet(pid); return; }
+  const st=hm(p.time), pd=planDur(a,p); const pe=st!=null&&pd>0?hhmm((st+pd)%1440):'';
+  const plan=p.time?`Planejado <b>${esc(p.time)}${pe?'–'+pe:''}</b>${pd>0?', '+fmtMin(pd):''}`:'Sem horário planejado';
+  const vs=rm?(p.rs||''):(p.time||''), ve=rm?(p.re||''):pe;
+  const open=rm?placements(p.day).filter(([k,q])=>k!==pid&&q.rs&&!q.re&&S.acts[q.act]):[];
+  const ob=open.length?(()=>{ const [k,q]=open[0]; const n=S.acts[q.act].name; const at=vs||nowHM(p.day); return `<div class="openb">${esc(n)} ainda está aberto, começou às ${esc(q.rs)}.<br><button class="btn" data-act="nowclose" data-pid="${k}" data-v="${at}">Encerrar às ${at}</button></div>`; })():'';
+  const pl=dayPlace(p.day); const tz=dayTZ(p.day);
+  const help=rm?`Agora em ${esc(cityName((pl&&pl.city)||'')||'viagem')}: <b>${nowHM(p.day)}</b>${tz?', no fuso da cidade do dia':', pelo relógio do celular (a cidade não tem fuso)'}. Tocar em Agora no Fim e salvar marca o card como feito.`:'Antes da viagem, Início muda o horário do card no dia e Fim muda a duração. Durante a viagem, os mesmos botões gravam o horário real, sem mexer no planejado.';
+  const row=(l,n,v,k)=>`<div class="nrow2"><span class="lbl">${l}</span>${tinH(n,v)}<button type="button" class="btn pri" data-act="nownow" data-v="${k}">Agora</button></div>`;
+  openSheet(`<h3>${esc(a.name)}</h3><div id="nowform" data-pid="${pid}" data-mode="${rm?'real':'plan'}"><div class="plan">${rm?plan:'Antes da viagem, aqui você ajusta o planejado.'}</div>${ob}${row('Início','nw_s',vs,'s')}${row('Fim','nw_e',ve,'e')}<div class="help">${help}</div><div class="btns"><button class="btn pri" data-act="nowsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`); }
+function nowSave(){ const r=$('#nowform'); if(!r) return; const pid=r.dataset.pid, p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; const s0=r.querySelector('[name="nw_s"]').value.trim(), e0=r.querySelector('[name="nw_e"]').value.trim();
+  const hs=hm(s0), he=hm(e0); if(hs!=null&&he!=null&&he<hs){ toast('O fim não pode ser antes do início'); return; } const upd={};
+  if(r.dataset.mode==='real'){ upd['plan.'+pid+'.rs']=s0||DEL; upd['plan.'+pid+'.re']=e0||DEL; if(e0&&!p.done) upd['plan.'+pid+'.done']=true; if(e0&&!s0){ toast('Coloque também o início'); return; } }
+  else { if(s0) upd['plan.'+pid+'.time']=s0; if(hs!=null&&he!=null&&he>hs) upd['plan.'+pid+'.dur']=he-hs; else if(e0&&hs==null){ toast('Coloque também o início'); return; } if(s0&&typeof computeOrder==='function') upd['plan.'+pid+'.order']=computeOrder(p.day,Object.assign({},p,{time:s0}),pid); }
+  closeSheet(); commit(upd); if(r.dataset.mode==='real'&&e0&&!p.done) toast('Marcada como feita'); }
 /* v87: ordem só de exibição na lista de Cidades por período. */
 function placesShown(){ const L=places(), o=(trip().placeOrder)||[]; if(!Array.isArray(o)||!o.length) return L; const by=Object.fromEntries(L.map(x=>[x.id,x])); const out=o.map(id=>by[id]).filter(Boolean); L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
 function placeWhole(x){ const T=trip(); return (!x.start||x.start<=T.start)&&(!x.end||x.end>=T.end); }
@@ -3088,14 +3131,14 @@ function plDrag(e){ const g=e.target.closest&&e.target.closest('.trv.city .grip'
 document.addEventListener('pointerdown',plDrag);
 /* v87: autocompletar da cidade pelo Open-Meteo (o mesmo serviço da previsão). */
 let PL_AC={t:null,res:[],q:''};
-function plAcInput(inp){ const r=inp.closest('#placeform'); if(!r) return; ['lat','lon','admin1','country'].forEach(n=>{ const h=r.querySelector(`[name="${n}"]`); if(h) h.value=''; }); const ch=r.querySelector('.chosen'); if(ch) ch.remove();
+function plAcInput(inp){ const r=inp.closest('#placeform'); if(!r) return; ['lat','lon','admin1','country','tz'].forEach(n=>{ const h=r.querySelector(`[name="${n}"]`); if(h) h.value=''; }); const ch=r.querySelector('.chosen'); if(ch) ch.remove();
   const box=r.querySelector('.acl'); const q=cityName(inp.value.trim()); clearTimeout(PL_AC.t); if(q.length<2){ box.innerHTML=''; return; }
   PL_AC.t=setTimeout(async()=>{ PL_AC.q=q; try{ const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&name='+encodeURIComponent(q))).json(); if(PL_AC.q!==q) return; PL_AC.res=(g&&g.results)||[];
       box.innerHTML=PL_AC.res.length?PL_AC.res.map((x,i)=>`<button type="button" class="ac" data-act="placepick" data-v="${i}">${icn('pin')}<span><b>${esc(x.name)}</b><small>${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></span></button>`).join('')+'<div class="acsrc">Lista do Open-Meteo, o mesmo serviço da previsão do tempo.</div>':'<div class="acsrc">Nenhuma cidade com esse nome. Pode salvar assim mesmo.</div>';
     }catch(err){ box.innerHTML='<div class="acsrc">Sem internet para buscar a cidade. Pode salvar assim mesmo.</div>'; } },350); }
 function plChosenHTML(a1,c){ return `<div class="chosen">${icn('pin')}<span><b>${esc(a1||'')}</b>${a1&&c?', ':''}${esc(c||'')}</span><button type="button" data-act="placeacx">Trocar</button></div>`; }
 function plPick(i){ const x=PL_AC.res[+i]; const r=$('#placeform'); if(!x||!r) return; const set=(n,v)=>{ const h=r.querySelector(`[name="${n}"]`); if(h) h.value=v==null?'':v; };
-  set('city',x.name); set('lat',x.latitude); set('lon',x.longitude); set('admin1',x.admin1||''); set('country',x.country||''); r.querySelector('.acl').innerHTML=''; r.querySelector('.acl').insertAdjacentHTML('beforebegin',plChosenHTML(x.admin1,x.country)); }
+  set('city',x.name); set('lat',x.latitude); set('lon',x.longitude); set('tz',x.timezone||''); set('admin1',x.admin1||''); set('country',x.country||''); r.querySelector('.acl').innerHTML=''; r.querySelector('.acl').insertAdjacentHTML('beforebegin',plChosenHTML(x.admin1,x.country)); }
 document.addEventListener('input',e=>{ if(e.target&&e.target.name==='city'&&e.target.closest&&e.target.closest('#placeform')) plAcInput(e.target); });
 /* ----- Previsão do tempo hora a hora (Open-Meteo, sem chave) ----- */
 const WX={};   // por cidade: {key,data,loading,err}
@@ -3130,7 +3173,7 @@ function placeSheet(id){
   const x=id? (((trip().places)||{})[id]||{}) : {start:DAYS[0].iso,end:DAYS[DAYS.length-1].iso};
   openSheet(`<h3>${id?'Editar cidade':'Nova cidade'}</h3><div id="placeform" data-id="${id||''}">
   <div class="field"><label>Cidade</label><input type="text" name="city" value="${esc(x.city||'')}" placeholder="Digite e escolha na lista" autocomplete="off"></div>
-  <input type="hidden" name="lat" value="${esc(x.lat==null?'':x.lat)}"><input type="hidden" name="lon" value="${esc(x.lon==null?'':x.lon)}"><input type="hidden" name="admin1" value="${esc(x.admin1||'')}"><input type="hidden" name="country" value="${esc(x.country||'')}">
+  <input type="hidden" name="lat" value="${esc(x.lat==null?'':x.lat)}"><input type="hidden" name="lon" value="${esc(x.lon==null?'':x.lon)}"><input type="hidden" name="admin1" value="${esc(x.admin1||'')}"><input type="hidden" name="country" value="${esc(x.country||'')}"><input type="hidden" name="tz" value="${esc(x.tz||'')}">
   ${x.admin1||x.country?plChosenHTML(x.admin1,x.country):''}<div class="acl"></div>
   <div class="two"><div class="field"><label>De</label><input type="date" name="start" value="${esc(x.start||'')}"></div><div class="field"><label>Até</label><input type="date" name="end" value="${esc(x.end||'')}"></div></div>
   <div class="help">A cidade de cada dia define a previsão do tempo e a busca no Maps. Escolher na lista grava o estado e o país, e evita trazer o tempo de outra cidade com o mesmo nome.</div>
@@ -3485,8 +3528,8 @@ function cardHTML(pid,p,i,list){
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
-  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
+  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
 }
@@ -4064,7 +4107,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v89';
+const APP_VER='v90';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4853,6 +4896,10 @@ document.addEventListener('click',e=>{
     case 'qopen': quickSheet(pid); break;
     case 'placenew': placeSheet(null); break;
     case 'placepick': plPick(v); break;
+    case 'nowsheet': nowSheet(pid); break;
+    case 'nowsave': nowSave(); break;
+    case 'nownow': { const r=$('#nowform'); if(!r) break; const q=S.plan[r.dataset.pid]; const i=r.querySelector(`[name="nw_${v}"]`); if(i&&q){ i.value=nowHM(q.day); i.dispatchEvent(new Event('change',{bubbles:true})); } break; }
+    case 'nowclose': { const q=S.plan[pid]; if(!q) break; const u={['plan.'+pid+'.re']:v}; if(!q.done) u['plan.'+pid+'.done']=true; commit(u); toast('Encerrada às '+v); const b=t.closest('.openb'); if(b) b.remove(); break; }
     case 'legedit': legSheet(day||($('#legform')||{dataset:{}}).dataset.day,pid); break;
     case 'legsave': legSave(); break;
     case 'routeopen': routeSheet(id,v||''); break;
@@ -4862,7 +4909,7 @@ document.addEventListener('click',e=>{
     case 'plorder0': commit({'meta.trip.placeOrder':DEL}); break;
     case 'plnight': UI.tab='dias'; UI.multi=false; UI.day=v; UI.sel=[v]; UI.centerDay=true; saveUI(); render(); window.scrollTo(0,0); break;
     case 'placeedit': placeSheet(id); break;
-    case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; if(q('admin1')) o.admin1=q('admin1'); if(q('country')) o.country=q('country'); } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
+    case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; if(q('admin1')) o.admin1=q('admin1'); if(q('country')) o.country=q('country'); if(q('tz')) o.tz=q('tz'); } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
     case 'placedel': if(confirm('Excluir esta cidade?')){ closeSheet(); commit({['meta.trip.places.'+id]:DEL}); } break;
     case 'tickets': ticketsSheet(day); break;
     case 'copytxt': (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast(v)); break;
