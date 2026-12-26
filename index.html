@@ -1411,6 +1411,25 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .pc.hr{left:calc(58px + (100% - 58px)/2 + 2px)}
 .ptrj.bad{color:var(--bad)}
 .pchg{color:var(--bad);font-weight:800}.pchg.warn{color:var(--warn)}
+/* v92: Revisar classificação */
+.clsbak{margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
+.clsbak .btn{margin-top:8px;min-height:36px;width:auto;padding:6px 14px;font-size:13.5px}
+.clsg{display:flex;align-items:center;gap:8px;margin:16px 0 4px}
+.clsg .ico{background:var(--c);color:var(--onc)}
+.clsg b{flex:1;font-size:15px}
+.clsg .btn{flex:none;width:auto;min-height:36px;padding:6px 14px;font-size:13.5px}
+.clsr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.clsr .grow{flex:1;min-width:0}
+.clsr .grow b{display:block;font-size:14.5px;line-height:1.3}
+.clsr .grow small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.clsr .grow small i{font-style:normal;color:var(--ink);font-weight:700}
+.clsr .cb{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-weight:700;font-size:13px}
+.clsr .cb.ok{background:var(--c);border-color:var(--c);color:var(--onc)}
+.clsr.done{opacity:.6}
+.clshint{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 16%,var(--soft));font-size:13.5px;line-height:1.45}
+.clshint b{font-weight:800}
+.clshint .btn{margin-top:8px;min-height:36px;width:auto;padding:6px 14px;font-size:13.5px}
+.clsfam{margin:12px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .nrow2{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;gap:8px;align-items:center;margin-bottom:10px}
 .nrow2 .lbl{font-weight:800;font-size:14px}
 .nrow2 .btn{min-height:44px}
@@ -2839,7 +2858,8 @@ function aiWebPrompt(a,need){
 Campos: ${keys}. "openH" é um objeto com o horário de cada dia da semana em que abre, chave 0=domingo ... 6=sábado e valor "HH:MM–HH:MM" (dia fechado fica de fora). "openX" é um objeto só com datas especiais entre ${trip().start||''} e ${trip().end||''} (feriados, véspera de Natal e Ano-Novo), chave "AAAA-MM-DD" e valor "HH:MM–HH:MM" ou "" se fechar; sem data especial, deixe de fora. "ageFree"/"ageHalf" são idades máximas para grátis e meia/infantil.
 Fontes, por ordem de confiança: 1) site oficial, perfil oficial ou órgão público; 2) Google Maps/perfil da empresa, Tripadvisor, Booking, bilheterias oficiais; 3) imprensa e guias de viagem; 4) blogs e fóruns.
 Para cada campo, traga até 3 fontes com o valor que CADA uma informa e a data da informação. Se fontes boas discordarem, marque "conflict": true. Não invente: campo sem fonte fica de fora.
-Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
+${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (ingresso para entrar), evento (show ou espetáculo com hora marcada; jantar com show de ingresso e hora marcada também), passeio (se mover é o programa), lazer (lugar sem ingresso: parque, mirante, praia), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Subtipo de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
+`:''}Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
 }
 /* Escolhe o valor de cada campo pela regra: nível da fonte, depois data. Divergência entre níveis 1–2 (ou 1–3 sem oficial) = conflito. */
 function aiDecide(a,raw,chunks){
@@ -2917,7 +2937,7 @@ async function aiRun(){
       add('name',doc.name); add('city',doc.city); add('date',doc.date); add('time',doc.time); add('paid',doc.paid);
       Object.entries(doc.f||{}).forEach(([k,v])=>{ if(aiFieldKeys(base.cat).includes(k)) add(k,v); });
       if(doc.age){ add('ageFree',doc.age.free); add('ageHalf',doc.age.half); } }
-    let entry='', chunks=[], webErr='';
+    let entry='', chunks=[], webErr='', aiTipo=null;
     if(web&&base.name){
       const have=new Set(props.map(p=>p.k));
       const WEBF={atracao:['hours','openDays','price','address'],refeicao:['cuisine','rating','priceRange','hours','address','phone'],hotel:['address','phone','checkin','checkout','parking'].concat(hkind(base.f)==='casa'?[]:['breakfast','breakfastHours','reception']),outro:['hours','address']};
@@ -2927,11 +2947,11 @@ async function aiRun(){
       const need2=[...new Set(need)].filter(k=>!have.has(k));
       if(need2.length){ step('Pesquisando na web…'); const tmp=Object.assign({},base,{id:ctx.actId||'__new'});
         try{ const w=await AIX.web(aiWebPrompt(tmp,need2)); entry=w.entry||''; chunks=w.chunks||[];
-          aiDecide(base,jsonFrom(w.text),chunks).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
+          (J=>{ aiTipo=CLSAI.includes(base.cat)?clsAiTipo(J,base):null; return aiDecide(base,J,chunks); })(jsonFrom(w.text)).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
         catch(we){ console.error(we); if(!alive()) return; webErr=aiErr(we); } }
     }
     if(!alive()) return;
-    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,file:keep?file:null,ftipo:fTipo,fwho:fWho};
+    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,file:keep?file:null,ftipo:fTipo,fwho:fWho};
     aiReview();
   }catch(e){ console.error(e); if(!alive()) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 }
@@ -2951,6 +2971,7 @@ function aiReview(){
   openSheet(`<h3>✨ Conferir · ${esc(a.name||'novo card')}</h3><div id="aireview">
    ${R.webErr?`<div class="aibad"><b>⚠ A pesquisa na web falhou</b><small>${esc(R.webErr)}</small><small>O que veio do documento continua disponível abaixo.</small></div>`:''}
    ${R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`}
+   ${R.tipo?`<label class="airow"><input type="checkbox" name="aitipo"><div class="grow"><b>Tipo sugerido pela IA</b><span>${esc(clsSub(R.tipo.cat,R.tipo.sub))}</span><small class="cur">atual: ${esc(tLabel(a.cat))} · só muda se você marcar</small></div></label>`:''}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
    ${codes.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>${esc(CODELBL[a.cat]||'Códigos')} (${codes.length})</b><span>${codes.map(c=>esc((c.t?c.t+': ':'')+c.v+(c.traveler?' · '+c.traveler:''))).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${seatsD.length?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
@@ -2967,6 +2988,7 @@ function aiApply(){
   const R=UI.aiRes; if(!R) return; const root=$('#aireview'); const sel=new Set([...root.querySelectorAll('[name="aip"]:checked')].map(e=>+e.value));
   const isNew=!R.ctx.actId; const a=isNew?Object.assign(clean(R.base),{id:'x'+uid()}):clean(S.acts[R.ctx.actId]); a.f=a.f||{}; a.src=a.src||{};
   let date='',time='';
+  if(R.tipo&&root.querySelector('[name="aitipo"]:checked')){ a.cat=R.tipo.cat; const k=TYPEK[a.cat]; if(k&&R.tipo.sub&&!a.f[k]) a.f[k]=R.tipo.sub; a.clsOk=true; }
   R.props.forEach((p,i)=>{ if(p.conflict||!sel.has(i)) return; const v=p.value;
     if(p.k==='name') a.name=String(v); else if(p.k==='city') a.city=String(v); else if(p.k==='date') date=String(v).slice(0,10); else if(p.k==='time') time=String(v).slice(0,5);
     else if(p.k==='paid') a.paid=String(v); else if(p.k==='dur'){ if(ROUTE.includes(a.cat)) a.f.dur=String(v); else { a.details=(a.details||[]).filter(d=>d.k!=='Duração sugerida pela IA'); a.details.push({k:'Duração sugerida pela IA',v:String(v)}); } }
@@ -3141,6 +3163,69 @@ function flowPush(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act
   else msg=`${a.name}: começa às ${ntS}${d?`, até ${fmtM((nt+d)%1440)}`:''}${own&&end!=null?' (mantive a duração, porque não cabia até o fim planejado)':''}`;
   if(typeof computeOrder==='function') upd['plan.'+pid+'.order']=computeOrder(p.day,Object.assign({},p,{time:ntS}),pid);
   commit(upd); toast(msg); }
+/* v92: Revisar classificação. Ferramenta do admin no Mais: lista as atividades de tipo genérico (Atração)
+   e sugere um tipo pela regra de 17/12 (o que você vai fazer lá?). Nada muda até confirmar; campos que o
+   novo tipo não usa ficam guardados. A sugestão vem só do nome; quem decide é você. */
+const CLSR=[
+  ['experiencia','Degustação',/\b(degusta\w*)\b|fabrica[^()]*\((tour|visita)\)/],
+  ['experiencia','Oficina',/\b(oficina|workshop|aula|curso)\b/],
+  ['evento','Show',/\b(show|concert|concerto|acendimento|despertar|espetaculo|apresentacao)\b/],
+  ['evento','Teatro',/\b(teatro|musical|peca)\b/],
+  ['evento','Festival',/\b(desfile|parada|festival|cortejo)\b/],
+  ['evento','Celebração religiosa',/\b(missa|culto|novena)\b/],
+  ['evento','Jogo',/\b(jogo|partida)\b/],
+  ['lazer','Mirante',/\b(mirante|belvedere)\b/],
+  ['lazer','Praia',/\b(praia)\b/],
+  ['lazer','Parque',/\b(pedalinho|praca)\b/],
+  ['passeio','Teleférico panorâmico',/\b(bondinhos?|teleferico)\b/],
+  ['passeio','Trem turístico',/\b(trem|maria fumaca)\b/],
+  ['passeio','Cavalgada',/\b(cavalgada)\b/],
+  ['passeio','Balão',/\b(balao)\b/],
+  ['passeio','Barco ou catamarã',/\b(barco|catamara|escuna)\b/],
+  ['passeio','A pé',/\b(caminho|centro de|calcadao)\b/],
+  ['passeio','Tour guiado',/\b(tour|city tour)\b/]];
+function clsSuggest(a){ if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)) return {cat:c,sub}; return null; }
+const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&d.k||''):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
+function clsList(){ return Object.entries(S.acts).filter(([,a])=>a&&!a.clsOk&&(a.cat==='atracao'||clsShow(a))).map(([id,a])=>({id,a,s:clsSuggest(a),rs:a.cat==='refeicao'})).sort((x,y)=>x.a.name.localeCompare(y.a.name)); }
+function clsSub(cat,sub){ return sub?`${tLabel(cat)} · ${sub}`:tLabel(cat); }
+function clsSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.clsBak=Date.now(); } const L=clsList(), b=bakBest();
+  const sg=L.filter(x=>x.s), ns=L.filter(x=>!x.s&&!x.rs), rs=L.filter(x=>x.rs); const G={}; sg.forEach(x=>{ (G[x.s.cat]=G[x.s.cat]||[]).push(x); });
+  const row=x=>{ const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
+  let h=`<h3>Revisar classificação</h3><div id="clsform">`;
+  h+=`<div class="clsbak">${b?`Cópia de segurança feita neste aparelho em ${esc(bakLabel(b))}.`:'Não consegui fazer a cópia neste aparelho. Baixe o arquivo antes de continuar.'}<br><button class="btn" data-act="export">Baixar o backup em arquivo</button></div>`;
+  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades estão':'atividade está'} como Atração. A sugestão vem do nome, pela regra: ingresso para entrar é Atração, show com hora marcada é Evento, se mover é o programa é Passeio, ficar num lugar sem ingresso é Lazer livre e provar com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
+  ['evento','passeio','lazer','experiencia'].forEach(c=>{ const X=G[c]; if(!X) return; h+=`<div class="clsg" style="--c:${CAT[c].color}">${ico(c)}<b>${esc(tLabel(c))} · ${X.length}</b>${X.length>1?`<button class="btn" data-act="clsall" data-v="${c}">Aceitar os ${X.length}</button>`:''}</div>${X.map(row).join('')}`; });
+  if(rs.length) h+=`<div class="clsg" style="--c:${CAT.refeicao.color}">${ico('refeicao')}<b>Restaurantes com show · ${rs.length}</b></div>${rs.map(row).join('')}`;
+  if(ns.length) h+=`<div class="clsg" style="--c:${CAT.atracao.color}">${ico('atracao')}<b>Ficam Atração · ${ns.length}</b>${ns.length>1?`<button class="btn" data-act="clskeepall">Manter as ${ns.length}</button>`:''}</div>${ns.map(row).join('')}`;
+  h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="sheetclose">Fechar</button></div></div>`;
+  openSheet(h); }
+function clsApply(ids){ const upd={}; ids.forEach(id=>{ const a=S.acts[id]; const x=clsSuggest(a); if(!x) return; upd['acts.'+id+'.cat']=x.cat; const k=TYPEK[x.cat]; if(k&&!(a.f||{})[k]) upd['acts.'+id+'.f.'+k]=x.sub; upd['acts.'+id+'.clsOk']=true; }); if(Object.keys(upd).length){ commit(upd); toast(ids.length>1?`${ids.length} atividades reclassificadas`:'Reclassificada'); } clsSheet(); }
+function clsKeep(ids){ const upd={}; ids.forEach(id=>{ if(S.acts[id]) upd['acts.'+id+'.clsOk']=true; }); if(Object.keys(upd).length) commit(upd); clsSheet(); }
+function clsEdit(id,cat){ const a=S.acts[id]; if(!a) return; const s=clsSuggest(a); const cur=cat||(s?s.cat:a.cat); const k=TYPEK[cur], F=k&&CHIPF[k]; const sv=(a.f||{})[k]||(s&&s.cat===cur?s.sub:'');
+  const opts=F?(F.g?F.g.flatMap(g=>g[1]):F.o.map(o=>Array.isArray(o)?o[1]:o)):[];
+  let h=`<h3>${esc(a.name)}</h3><div id="clsedit" data-id="${id}"><div class="help" style="margin:-6px 0 8px">Hoje: ${esc(tLabel(a.cat))}${s?` · sugestão: ${esc(clsSub(s.cat,s.sub))}`:''}</div>`;
+  FAMS.forEach(f=>{ const T=f[3].filter(t=>t!=='parada'&&!(ROUTE.includes(t)||t==='carro'||t==='hotel')); if(!T.length) return; h+=`<div class="clsfam">${esc(f[1])}</div><div class="opts">${T.map(t=>`<label style="--c:${(CAT[t]||CAT.outro).color}"><input type="radio" name="clst" value="${t}" ${t===cur?'checked':''} data-act="clspick" data-id="${id}" data-v="${t}">${ico(t)}${esc(tLabel(t))}</label>`).join('')}</div>`; });
+  if(opts.length) h+=`<div class="clsfam">${esc(tLabel(cur))}: qual tipo?</div><div class="opts">${opts.map(o=>`<label style="--c:${(CAT[cur]||CAT.outro).color}"><input type="radio" name="clss" value="${esc(o)}" ${o===sv?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
+  h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="clssave">Salvar</button><button class="btn" data-act="clsopen">Voltar à lista</button></div></div>`;
+  openSheet(h); }
+function clsSave(){ const r=$('#clsedit'); if(!r) return; const id=r.dataset.id, a=S.acts[id]; if(!a) return; const t=(r.querySelector('[name="clst"]:checked')||{}).value; if(!t){ toast('Escolha um tipo'); return; }
+  const sv=(r.querySelector('[name="clss"]:checked')||{}).value; const upd={['acts.'+id+'.cat']:t,['acts.'+id+'.clsOk']:true}; const k=TYPEK[t]; if(k&&sv) upd['acts.'+id+'.f.'+k]=sv;
+  commit(upd); toast(t===a.cat?'Mantida como '+tLabel(t):'Agora é '+tLabel(t)); clsSheet(); }
+/* v92: aviso no formulário. Só sugere; trocar é um toque seu. */
+function clsHint(){ const r=$('#editform'), b=$('#clshint'); if(!r||!b) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const nm=((r.querySelector('[name="name"]')||{}).value||'').trim();
+  if(r.dataset.clsno===nm+'|'+c){ b.hidden=true; return; }
+  const s=c==='atracao'?clsSuggest({cat:'atracao',name:nm}):null; if(!s){ b.hidden=true; return; }
+  b.style.setProperty('--c',CAT[s.cat].color); b.hidden=false;
+  b.innerHTML=`Pelo nome, parece <b>${esc(clsSub(s.cat,s.sub))}</b>.<br><button type="button" class="btn" data-act="clshintgo" data-v="${s.cat}" data-id="${esc(s.sub)}">Trocar para ${esc(tLabel(s.cat))}</button> <button type="button" class="btn" data-act="clshintno">Deixar Atração</button>`; }
+function clsSwitch(v,sub){ const r=$('#editform'); const inp=r&&r.querySelector('[name="cat"]'); if(!inp||!CAT[v]) return; const lb=inp.closest('label');
+  lb.style.setProperty('--c',CAT[v].color); lb.innerHTML=`<input type="radio" name="cat" value="${v}" checked>${ico(v)} ${esc(CAT[v].label)}`; const fm=$('#catfam'); if(fm) fm.textContent=famRow(famOf(v))[1];
+  lb.querySelector('input').dispatchEvent(new Event('change',{bubbles:true}));
+  const k=TYPEK[v]; if(k&&sub){ const x=[...r.querySelectorAll(`[name="f_${k}"]`)].find(o=>o.value===sub); if(x&&!r.querySelector(`[name="f_${k}"]:checked`)){ x.checked=true; x.dispatchEvent(new Event('change',{bubbles:true})); } }
+  toast('Agora é '+tLabel(v)+'. Salve para gravar.'); }
+/* v92: a IA de completar sugere o tipo na mesma chamada da pesquisa (atração e restaurante). Só sugere. */
+const CLSAI=['atracao','refeicao'];
+function clsAiTipo(J,a){ const t=String((J&&J.tipo)||'').split('|'); const c=(t[0]||'').trim(), sub=(t[1]||'').trim(); if(!CAT[c]||c===a.cat||!['atracao','evento','passeio','lazer','experiencia','refeicao','noite','compras','bemestar'].includes(c)) return null;
+  const k=TYPEK[c], F=k&&CHIPF[k]; const ok=F?(F.g?F.g.flatMap(g=>g[1]):F.o.map(o=>Array.isArray(o)?o[1]:o)):[]; return {cat:c,sub:ok.includes(sub)?sub:''}; }
 /* v87: ordem só de exibição na lista de Cidades por período. */
 function placesShown(){ const L=places(), o=(trip().placeOrder)||[]; if(!Array.isArray(o)||!o.length) return L; const by=Object.fromEntries(L.map(x=>[x.id,x])); const out=o.map(id=>by[id]).filter(Boolean); L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
 function placeWhole(x){ const T=trip(); return (!x.start||x.start<=T.start)&&(!x.end||x.end>=T.end); }
@@ -4160,7 +4245,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v91';
+const APP_VER='v92';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4186,9 +4271,10 @@ function maisView(){
     h+=`<div class="mgrp">${mrow(icn('swap'),'Trocar de viagem','','data-act="trips"')}${isOwner()?mrow(icn('plus'),'Nova viagem','','data-act="tripnew"')+mrow(icn('copy'),'Duplicar esta viagem','','data-act="tripdup"'):''}</div>`;
     if(isOwner()){
       const photo=`<div class="btns"><label class="btn">Trocar foto do topo<input type="file" accept="image/*" id="photofile" style="display:none"></label>${T.photo?`<button class="btn" data-act="cropopen">${icn('crop')} Enquadrar</button><button class="btn" data-act="photodel">Remover foto</button>`:''}</div><div class="btns" style="margin-top:8px"><label class="btn">Imagem redonda (outras abas)<input type="file" accept="image/*" id="avatarfile" style="display:none"></label>${T.avatar?'<button class="btn" data-act="avatardel">Usar a capa</button>':''}</div><div class="help">Ideal: 1800×1000 px (9:5), com os rostos no centro. Em Enquadrar você ajusta, com zoom, a capa e o ícone da lista de viagens separadamente.</div>`;
+      const nCls=clsList().length;
       const cities=citiesHTML();
       const pl=places();
-      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?(()=>{ const nb=nightsInfo().filter(x=>x.k==='bad').length; return `${pl.length} ${pl.length>1?'cidades':'cidade'} · ${nb?(nb===1?'1 noite sem hospedagem':nb+' noites sem hospedagem'):esc(placesShown().map(x=>x.city).join(', '))}`; })():'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
+      h+=`<div class="mlab">Esta viagem</div><div class="mgrp">${mrow(icn('pend'),'Revisar classificação',nCls?`${nCls} ${nCls>1?'atividades':'atividade'} para revisar · só o administrador vê`:'Tudo revisado · só o administrador vê','data-act="clsopen"')}${mrow(icn('cal'),'Título e datas',`${esc(T.title||'')} · ${fmtDM(T.start)} a ${fmtDM(T.end)}`,'data-act="tripedit"')}${mrow(icn('pal'),'Identidade visual',esc(themeOf(T.themeId)[1])+' · '+esc(PALETTES[palOf(T.paletteId)].n),'data-act="theme"')}${exp('foto','Foto do topo e imagem redonda',T.photo?'Com foto':'Sem foto',icn('img'),photo)}${exp('cid','Cidades por período',pl.length?(()=>{ const nb=nightsInfo().filter(x=>x.k==='bad').length; return `${pl.length} ${pl.length>1?'cidades':'cidade'} · ${nb?(nb===1?'1 noite sem hospedagem':nb+' noites sem hospedagem'):esc(placesShown().map(x=>x.city).join(', '))}`; })():'Nenhuma',icn('pin'),cities)}${mrow(icn('home'),'Casa',esc(homeAddr()||'Não cadastrada'),'data-act="homeedit"')}${exp('fx','Moeda e câmbio','',icn('coin'),fxConfigHTML())}</div>`;
     }
   }
   if(tab==='ativ'){ h+=`<div class="alwrap">${actListHTML(true)}</div>`; }
@@ -4645,7 +4731,7 @@ function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelect
   const cz=v==='cruzeiro'; [['f_checkin_a','Check-in a partir de','Embarque até'],['f_checkout_a','Check-out até','Desembarque a partir de']].forEach(([n,a,b])=>{ const i=r.querySelector(`[name="${n}"]`); const l=i&&i.closest('.field')&&i.closest('.field').querySelector('label'); if(l) l.textContent=cz?b:a; });
   const al=r.querySelector('[name="aloc"]'); const afl=al&&al.closest('.field')&&al.closest('.field').querySelector('label'); if(afl){ if(!afl.dataset.l0) afl.dataset.l0=afl.textContent; afl.textContent=cz?'Porto de embarque':afl.dataset.l0; } }
 function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return `<div class="field"><label>${pk[1]}</label><input type="text" name="f_${pk[0]}" value="${esc(f[pk[0]]||'')}" placeholder="${esc(pk[2])}"></div>`; }
-function syncCat(){ const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const solo=!DURC().includes(c);
+function syncCat(){ setTimeout(clsHint,0); const r=$('#editform'); if(!r) return; const e=r.querySelector('[name="cat"]:checked'); const c=e?e.value:''; const solo=!DURC().includes(c);
   { const jr=r.querySelector('.jrow'); if(jr) jr.classList.toggle('solo',solo); const js=$('#jsum'); if(js) js.hidden=solo; const l=$('#ltday'); if(l) l.textContent=solo?timeLabel(c,EDEV):agLabel(c,EDEV); const le=$('#lend'); if(le) le.textContent=endLabel(c,EDEV); }
   if(r.dataset.mode==='root'){ const act=ACTV.includes(c); const nb=$('#ndayblk'); if(nb) nb.hidden=act; const sb=$('#savebtn'); if(sb){ sb.dataset.lbl=act?'Criar atividade':'Criar e adicionar a {d}'; } }
   r.querySelectorAll('[data-cats]').forEach(x=>{ x.style.display=x.dataset.cats.split(',').includes(c)?'':'none'; }); syncHK(); syncNew(); editSync(); }
@@ -4767,7 +4853,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
 </div>`,'ndayblk',mode==='root');
   const dact=blk('Da atividade','vale para qualquer dia',`
-   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div></div>
+   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
    ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
    <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`);
@@ -4950,6 +5036,16 @@ document.addEventListener('click',e=>{
     case 'placenew': placeSheet(null); break;
     case 'placepick': plPick(v); break;
     case 'nowsheet': nowSheet(pid); break;
+    case 'clsopen': clsSheet(); break;
+    case 'clsok': clsApply([id]); break;
+    case 'clsall': clsApply(clsList().filter(x=>x.s&&x.s.cat===v).map(x=>x.id)); break;
+    case 'clskeep': clsKeep([id]); break;
+    case 'clskeepall': clsKeep(clsList().filter(x=>!x.s).map(x=>x.id)); break;
+    case 'clsedit': clsEdit(id); break;
+    case 'clspick': clsEdit(id,v); break;
+    case 'clssave': clsSave(); break;
+    case 'clshintgo': clsSwitch(v,id); break;
+    case 'clshintno': { const r=$('#editform'); if(r){ const e=r.querySelector('[name="cat"]:checked'); r.dataset.clsno=((r.querySelector('[name="name"]')||{}).value||'').trim()+'|'+(e?e.value:''); } clsHint(); break; }
     case 'flowpush': flowPush(pid); break;
     case 'nowsave': nowSave(); break;
     case 'nownow': { const r=$('#nowform'); if(!r) break; const q=S.plan[r.dataset.pid]; const i=r.querySelector(`[name="nw_${v}"]`); if(i&&q){ i.value=nowHM(q.day); i.dispatchEvent(new Event('change',{bubbles:true})); } break; }
@@ -5275,7 +5371,7 @@ document.addEventListener('change',e=>{
   commit({[b]:val},true);
 });
 document.addEventListener('paste',e=>{ const t=e.target; if(!(t.classList&&t.classList.contains('cpn'))) return; const txt=(e.clipboardData||window.clipboardData).getData('text'); if(/[\n;]/.test(txt.trim())){ e.preventDefault(); t.value=txt; cpAdd(t.dataset.id); } });
-document.addEventListener('input',e=>{ if(e.target.id==='lqq'){ const b=$('#lqbox'); if(b) b.innerHTML=lqFindHTML(e.target.value); return; } if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='leitq'){ const q=e.target.value; clearTimeout(window.__lq); window.__lq=setTimeout(()=>leitFind(q),200); return; } if(e.target.id==='alqi'){ const q=e.target.value; UI.al.q=q; clearTimeout(window.__sqi); window.__sqi=setTimeout(()=>{ render(); const i=$('#alqi'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='inct'&&UI.inc){ UI.inc.time=e.target.value||''; clearTimeout(window.__it); window.__it=setTimeout(()=>{ const y=$('#sheet').scrollTop; incRender(); $('#sheet').scrollTop=y; },700); return; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ UI.al.q=q; actsSheet(); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
+document.addEventListener('input',e=>{ if(e.target.name==='name'&&e.target.closest&&e.target.closest('#editform')) clsHint(); if(e.target.id==='lqq'){ const b=$('#lqbox'); if(b) b.innerHTML=lqFindHTML(e.target.value); return; } if(e.target.classList&&e.target.classList.contains('cpt')){ UI.cpt=UI.cpt||{}; UI.cpt[e.target.dataset.id]=e.target.value; } if(e.target.classList&&e.target.classList.contains('codein')){ const t=e.target; t.style.height='auto'; t.style.height=t.scrollHeight+'px'; } if(e.target.id==='leitq'){ const q=e.target.value; clearTimeout(window.__lq); window.__lq=setTimeout(()=>leitFind(q),200); return; } if(e.target.id==='alqi'){ const q=e.target.value; UI.al.q=q; clearTimeout(window.__sqi); window.__sqi=setTimeout(()=>{ render(); const i=$('#alqi'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='inct'&&UI.inc){ UI.inc.time=e.target.value||''; clearTimeout(window.__it); window.__it=setTimeout(()=>{ const y=$('#sheet').scrollTop; incRender(); $('#sheet').scrollTop=y; },700); return; } if(e.target.id==='sq'){ const q=e.target.value; clearTimeout(window.__sq); window.__sq=setTimeout(()=>{ UI.al.q=q; actsSheet(); const i=$('#sq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); return; } if(e.target.id==='addq'){ const day=e.target.dataset.day; const q=e.target.value; clearTimeout(window.__aq); window.__aq=setTimeout(()=>{ addSheet(day,'all',q); const i=$('#addq'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length);} },250); } });
 document.addEventListener('DOMContentLoaded',()=>{});
 
 /* ---------- Atualização de roteiro (v2) ---------- */
