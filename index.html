@@ -1319,12 +1319,12 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .nights{margin:4px 0 8px}
 .nlab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .nrow{display:flex;gap:6px}
-.nt{flex:1;min-width:0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.2}
-.nt b{display:block;color:var(--ink);font-size:14px}
-.nt i,.nleg i{display:block;height:6px;border-radius:3px;margin-top:5px;background:var(--okfill)}
-.nt.bad i,.nleg i.bad{background:var(--bad)}.nt.bad b{color:var(--bad)}
-.nt.two i,.nleg i.two{background:var(--gold)}
-.nt.trn i,.nleg i.trn{background:var(--muted)}
+.nrow .nt{flex:1;min-width:0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.2}
+.nrow .nt b{display:block;color:var(--ink);font-size:14px}
+.nrow .nt i,.nleg i{display:block;height:6px;border-radius:3px;margin-top:5px;background:var(--okfill)}
+.nrow .nt.bad i,.nleg i.bad{background:var(--bad)}.nrow .nt.bad b{color:var(--bad)}
+.nrow .nt.two i,.nleg i.two{background:var(--gold)}
+.nrow .nt.trn i,.nleg i.trn{background:var(--muted)}
 .nleg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
 .nleg i{display:inline-block;width:10px;margin:0 5px 0 0;vertical-align:middle}
 .trv.city{align-items:flex-start;background:var(--paper)}
@@ -3948,7 +3948,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v87';
+const APP_VER='v87.1';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
