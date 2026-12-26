@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E2A2F">
-<script>try{var t=localStorage.getItem('voyager_theme_last')||localStorage.getItem('guia_gramado_2026_theme_last');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').content='#0B0F14';}}catch(e){}</script>
+<meta name="theme-color" content="#000F48">
+<script>try{var t=localStorage.getItem('voyager_theme_last')||localStorage.getItem('guia_gramado_2026_theme_last');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;}var lg=localStorage.getItem('voyager_logo_last');var LB={azul:'#000F48',vinho:'#5F000B',verde:'#013A18',roxo:'#2E0342',branco:'#F6F6F7'};if(!LB[lg])lg='azul';document.documentElement.dataset.logo=lg;document.querySelector('meta[name=theme-color]').content=LB[lg];}catch(e){}</script>
 <title>Voyager</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1496,6 +1496,29 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 #nowform .plan b{color:var(--ink)}
 .openb{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--warnbg);color:var(--noteink);font-size:13.5px;line-height:1.45}
 .openb .btn{margin-top:8px}
+
+/* v102: identidade visual. O fundo do logo acompanha o tema de cada pessoa, nas 5 cores do modelo. */
+:root{--lgbg:#000F48;--lgink:#FFFFFF;--lgsub:rgba(255,255,255,.72)}
+:root[data-logo="vinho"]{--lgbg:#5F000B}
+:root[data-logo="verde"]{--lgbg:#013A18}
+:root[data-logo="roxo"]{--lgbg:#2E0342}
+:root[data-logo="branco"]{--lgbg:#F6F6F7;--lgink:#0B1A4A;--lgsub:rgba(11,26,74,.70)}
+.splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 24px calc(32px + env(safe-area-inset-bottom));background:var(--lgbg);color:var(--lgink);text-align:center}
+.splash .slogo{width:min(72vw,300px);height:auto}
+.splash .smsg{font-size:14px;color:var(--lgsub);max-width:300px;line-height:1.45}
+.splash .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#E8B04B;color:#1A1205;font-weight:700;font-size:15px}
+.splash .serr{font-size:13px;color:#FFB4B4;max-width:300px}
+:root[data-logo="branco"] .splash .serr{color:#B42318}
+.splash .sdots{display:flex;gap:6px}
+.splash .sdots i{width:6px;height:6px;border-radius:50%;background:#E8B04B;opacity:.35;animation:sdot 1.2s infinite}
+.splash .sdots i:nth-child(2){animation-delay:.2s}.splash .sdots i:nth-child(3){animation-delay:.4s}
+@keyframes sdot{50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.splash .sdots i{animation:none;opacity:.8}}
+.mav .avi.avs,.trow .ph .avs{position:relative;display:block;width:100%;height:100%;background:var(--lgbg)}
+.mav .avi.avs img,.trow .ph .avs img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:72%;max-height:62%}
+.mfoot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 6px}
+.mfoot img{width:112px;height:auto;opacity:.9}
+.mfoot small{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1759,6 +1782,11 @@ function lsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
 const THEMES=[['ouro','Ouro','#E8B04B','#0D1117','hospedagem'],['ambar','Âmbar','#F59E0B','#110F0A','hospedagem'],['tangerina','Tangerina','#FB923C','#120E0B','restaurante'],['coral','Coral','#F87171','#130D0E','restaurante'],['rubi','Rubi','#E11D48','#120A0D'],['framboesa','Framboesa','#DB2777','#120B10'],['orquidea','Orquídea','#C084FC','#0F0C14','atração'],['violeta','Violeta','#8B5CF6','#0D0B16'],['indigo','Índigo','#6366F1','#0B0D18'],['royal','Azul royal','#3B82F6','#0A0F1A'],['ceu','Céu','#38BDF8','#0A1218','voo'],['petroleo','Petróleo','#0EA5A4','#081314'],['esmeralda','Esmeralda','#10B981','#0A1410','carro'],['musgo','Musgo','#65A30D','#0E120A'],['lima','Lima','#A3E635','#0F130A'],['areia','Areia','#D6B98C','#12100D'],['bronze','Bronze','#CD7F32','#110D09'],['prata','Prata','#CBD5E1','#0E1114'],['rosa','Rosa quartzo','#F9A8D4','#130E12','atração'],['vinho','Vinho','#BE123C','#100A0C'],
   ['marfim','Marfim e terracota','#B4532A','#F5F1E8','',1],['linho','Linho e petróleo','#0F766E','#F2EEE6','',1],['perola','Pérola e índigo','#4338CA','#F1F0EC','',1],['areiaclara','Areia e vinho','#9F1239','#F3EDE7','',1]];
 const themeOf=id=>THEMES.find(t=>t[0]===id)||THEMES[0];
+/* v102: cada tema usa a cor de logo mais próxima das 5 do modelo; dourados e laranja ficam no azul (dourado sobre dourado some); temas claros, no branco. */
+const LOGO_OF={coral:'vinho',rubi:'vinho',framboesa:'vinho',rosa:'vinho',vinho:'vinho',petroleo:'verde',esmeralda:'verde',musgo:'verde',lima:'verde',orquidea:'roxo',violeta:'roxo'};
+const LOGO_BG={azul:'#000F48',vinho:'#5F000B',verde:'#013A18',roxo:'#2E0342',branco:'#F6F6F7'};
+const logoKey=t=>t[5]?'branco':(LOGO_OF[t[0]]||'azul');
+const logoSrc=()=>document.documentElement.dataset.logo==='branco'?'img/logo-claro.png':'img/logo.png';
 /* v98: cada pessoa pode ter o seu tema e a sua paleta neste celular; sem escolha, vale o padrão da viagem (o administrador escolhe). */
 const LS_MYTH='voyager_'+CUR_TRIP+'_myth';
 function myTh(){ try{ const o=JSON.parse(localStorage.getItem(LS_MYTH)||'null'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
@@ -1791,7 +1819,7 @@ let THEME_ON='';
 function applyTheme(){
   applyPalette(effPal());
   const t=themeOf(effTheme()), th=t[5]?'light':'dark', r=document.documentElement;
-  if(r.dataset.theme!==th) r.dataset.theme=th; retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
+  if(r.dataset.theme!==th) r.dataset.theme=th; const lk=logoKey(t); if(r.dataset.logo!==lk){ r.dataset.logo=lk; lsSet('voyager_logo_last',lk); } retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
     const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
   lsSet(LS_THEME+'last',th);
@@ -2103,7 +2131,7 @@ function render(){ FLWC={n:(FLWC.n||0)+1};
   const app=$('#app'); const y=window.scrollY;
   if(UI.phase==='login'){ app.innerHTML=loginHTML(); return; }
   if(UI.phase==='missing'){ app.innerHTML=missingHTML(); return; }
-  if(UI.phase==='boot'){ app.innerHTML='<div class="login"><div><h2>Carregando o guia…</h2><p>Sincronizando com o Firebase.</p></div></div>'; return; }
+  if(UI.phase==='boot'){ app.innerHTML=bootHTML(); return; }
   buildDays();
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
   if(!Array.isArray(UI.sel)) UI.sel=[UI.day]; UI.sel=UI.sel.filter(x=>DAYS.some(d=>d.iso===x));
@@ -2138,10 +2166,12 @@ async function missProbe(){ if(!CLOUD.ref) return; UI.missDiag='busy'; render();
   try{ const d=await CLOUD.getDocSrv(CLOUD.ref); UI.missDiag=d.exists()?'srv-yes':'srv-no'; }catch(e){ UI.missDiag='srv-err:'+(e.code||e.message||'erro'); }
   try{ const ix=await CLOUD.getDoc(CLOUD.idx); const m=(ix.exists()&&ix.data().list)||{}; UI.missTrips=Object.entries(m).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(b.start||'').localeCompare(a.start||'')); }catch(e){ UI.missTrips=[]; }
   if(UI.phase==='missing') render(); }
-function loginHTML(){
-  return `<div class="login"><div><h2>${esc(CFG.title||'Voyager')}</h2><p>Entre com a conta Google autorizada para ver e editar o roteiro.</p>
-  <button class="btn pri" data-act="signin">Entrar com Google</button>${UI.err?`<p style="margin-top:14px;color:var(--bad)">${esc(UI.err)}</p>`:''}</div></div>`;
+function splashOn(){ const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=LOGO_BG[document.documentElement.dataset.logo]||LOGO_BG.azul; THEME_ON=null; }
+function loginHTML(){ splashOn();
+  return `<div class="splash"><img class="slogo" src="${logoSrc()}" alt="Voyager: planeje, organize, viaje"><p class="smsg">Entre com a conta Google autorizada para ver e editar o roteiro.</p>
+  <button class="sbtn" data-act="signin">Entrar com Google</button>${UI.err?`<p class="serr">${esc(UI.err)}</p>`:''}</div>`;
 }
+function bootHTML(){ splashOn(); return `<div class="splash"><img class="slogo" src="${logoSrc()}" alt="Voyager: planeje, organize, viaje"><div class="sdots" aria-label="Carregando"><i></i><i></i><i></i></div><p class="smsg">Abrindo sua viagem…</p></div>`; }
 function countdownHTML(){
   const t=todayISO(), a=DAYS[0].iso, b=DAYS[DAYS.length-1].iso, st=tripStatus(trip());
   const days=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
@@ -2155,7 +2185,7 @@ const svgI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" a
 function rangeTxt(t){ t=t||trip(); if(!t.start||!t.end) return ''; const a=t.start.split('-'), b=t.end.split('-'); const n=x=>+x;
   return a[1]===b[1]? `${n(a[2])} a ${n(b[2])} de ${MESES[n(a[1])-1].slice(0,3)}` : `${n(a[2])} ${MESES[n(a[1])-1].slice(0,3)} a ${n(b[2])} ${MESES[n(b[1])-1].slice(0,3)}`; }
 /* Avatar redondo das outras abas: imagem própria (meta.trip.avatar) ou a capa; enquadramento próprio. */
-function avImg(T){ T=T||trip(); const src=T.avatar||T.photo; if(!src) return `<span class="avi">${esc((T.title||'V').slice(0,1))}</span>`;
+function avImg(T){ T=T||trip(); const src=T.avatar||T.photo; if(!src) return `<span class="avi avs"><img src="img/simbolo.png" alt=""></span>`;
   return T.avatarPos? pimg(src,xyOf(T.avatarPos,'50% 50%'),T.avatarZoom) : pimg(src,thumbXY(T),T.thumbPos?T.thumbZoom:T.photoZoom); }
 /* Orçamento: saldo = orçamento − tudo que já tem valor; cota = saldo ÷ dias que faltam (todos, se não iniciou; de hoje em diante, viajando). */
 function budgetInfo(){ const b=parseBRL(trip().budget); if(!(b>0)||hideMoney()) return null; const tot=tripExpense().total, saldo=b-tot, st=tripStatus(trip()), td=todayISO();
@@ -4305,7 +4335,7 @@ async function tripList(){ let m={}; if(!isOwner()){ (GUEST_TRIPS||[]).forEach(x
 async function tripsSheet(){
   openSheet(`<h3>Viagens</h3><div class="help">Carregando…</div>`);
   const L=await tripList(); const G={trip:'Viajando',conf:'Confirmadas',plan:'Planejamento',done:'Concluídas',arch:'Arquivadas'};
-  const row=x=>`<button class="trow ${x.id===tripKey()?'cur':''}" data-act="tripgo" data-v="${esc(x.id)}"><span class="ph">${x.photo?pimg(x.photo,xyOf(x.tpos||x.pos,'50% 30%'),x.tz):''}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.start?fmtDM(x.start)+' a '+fmtDM(x.end):'sem datas'}${x.city?' · '+esc(x.city):''}${x.id===tripKey()?' · aberta':''}</small></span></button>`;
+  const row=x=>`<button class="trow ${x.id===tripKey()?'cur':''}" data-act="tripgo" data-v="${esc(x.id)}"><span class="ph">${x.photo?pimg(x.photo,xyOf(x.tpos||x.pos,'50% 30%'),x.tz):'<span class="avs"><img src="img/simbolo.png" alt=""></span>'}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.start?fmtDM(x.start)+' a '+fmtDM(x.end):'sem datas'}${x.city?' · '+esc(x.city):''}${x.id===tripKey()?' · aberta':''}</small></span></button>`;
   let h='<h3>Viagens</h3>';
   TST_ORDER.forEach(g=>{ const R=L.filter(x=>tripStatus(x)===g).sort((a,b)=>g==='done'||g==='arch'?(b.start||'').localeCompare(a.start||''):(a.start||'').localeCompare(b.start||'')); if(R.length) h+=`<div class="tgl" style="--sc:${TST[g][2]}">${icn(TST[g][1])}${G[g]}</div>`+R.map(row).join(''); });
   h+=`<div class="btns" style="margin-top:6px">${isOwner()?'<button class="btn pri" data-act="tripnew">＋ Nova viagem</button>':''}<button class="btn" data-act="sheetclose">Fechar</button></div>`;
@@ -4398,7 +4428,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v101';
+const APP_VER='v102';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4439,7 +4469,7 @@ function maisView(){
     const b=bakBest();
     h+=`<div class="mcard"><div class="mch"><span class="mci">${icn('cloud')}</span><div class="grow"><b>Backup</b><small>${CFG.firebase?'Nuvem ao vivo':'Só neste aparelho'}${b&&CFG.firebase?` · cópia neste aparelho: ${esc(bakLabel(b))}`:''}</small></div></div><div class="btns"><button class="btn" data-act="export">Exportar (JSON)</button>${isOwner()?'<label class="btn">Importar<input type="file" accept="application/json" id="importfile" style="display:none"></label>':''}<button class="btn" data-act="leitexp">Transcrições (JSON)</button></div>${b&&CFG.firebase&&isOwner()?`<div class="help" style="margin:0">Este celular guarda a última versão boa da viagem (renovada a cada 10 min). Voltar troca a viagem atual por ela, para todos. Use se algo sumiu ou foi apagado sem querer.</div><div class="btns"><button class="btn" data-act="bakrestore">Voltar a viagem para ${esc(bakWhen(b))}</button></div>`:''}${leitMissing().length?`<div class="help" style="margin:0">${leitMissing().length} ${leitMissing().length>1?'arquivos ainda não têm':'arquivo ainda não tem'} transcrição (enviados antes da v49 ou sem leitura da IA).</div><div class="btns"><button class="btn" data-act="leitfill">Ler os que faltam</button></div>`:''}</div>`;
     h+=`<div class="mcard"><div class="mch">${UI.user&&UI.user.photoURL?`<img class="mci mph" src="${esc(UI.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="mci">${icn('user')}</span>`}<div class="grow"><b>Conta</b><small>${UI.user?`Conectado como ${esc(UI.user.email||'')}. Alterações aparecem na hora para quem estiver logado.`:(CFG.firebase?'Firebase configurado.':'Modo local: os dados ficam só neste aparelho.')}</small></div></div>${UI.user?'<div class="btns"><button class="btn" data-act="signout">Sair</button></div>':''}</div>`;
-    h+=`<div class="help" style="text-align:center;margin-top:4px">Voyager ${APP_VER}</div>`;
+    h+=`<div class="mfoot"><img src="${logoSrc()}" alt="Voyager"><small>Versão ${APP_VER}</small></div>`;
   }
   return h;
 }
