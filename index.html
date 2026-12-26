@@ -3069,7 +3069,7 @@ function cpSheet(aid,cid){
 /* ===== Modo planejamento (v69, mockup Planejamento 1) =====
    Um dia por tela, escala de horas proporcional. A escala vai de 8h a 22h e se adapta (amplia) se houver atividade antes ou depois.
    Barra grossa: duração das fixas; sem duração = ponto "sem duração". Lacunas ≥ 45 min entre fixas, com Encaixar. */
-const PCMIN=50;
+const PCMIN=44;
 function planDur(a,p){ if(EVL[a.cat]) return evDurMin(a,p); if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)){ const f=a.f||{}; const d=hm(f.dep||p.time||''), o=arrOf(f); const r=o&&hm(o.t); if(d!=null&&r!=null) return (r-d+1440)%1440; return 0; }
   return dayDurMin(a,p)||durMin((a.f||{}).dur||'')||0; }
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
@@ -3078,7 +3078,8 @@ function planItems(iso){ const L=placements(iso); return L.filter(([,p])=>!optKi
 function planGaps(it){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st-y.st); const G=[];
   for(let i=1;i<F.length;i++){ const e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
-  let T0=480, T1=1320; T.forEach(x=>{ T0=Math.min(T0,Math.floor(x.st/60)*60); T1=Math.max(T1,Math.ceil((x.st+(x.dur||30))/60)*60); }); T1=Math.min(T1,1440+120);
+  /* v86: a escala vai da hora cheia antes da primeira atividade até a hora cheia depois da última (sem horário: 8h a 22h). */
+  let T0=480, T1=1320; if(T.length){ T0=Math.min(...T.map(x=>Math.floor(x.st/60)*60)); T1=Math.max(...T.map(x=>Math.ceil((x.st+(x.dur||30))/60)*60)); if(T1-T0<120) T1=T0+120; } T1=Math.min(T1,1440+120);
   const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0));
   /* v85: no mínimo 48 px por hora, e a escala cresce até o bloco mais curto (com duração) ter altura para o nome e o horário. A tela rola. */
   const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
@@ -3861,7 +3862,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v85';
+const APP_VER='v86';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
