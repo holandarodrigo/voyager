@@ -1,13 +1,13 @@
 rules_version = '2';
-// Storage (v39, 12/12/2026). Publicar no console: Storage > Regras.
-// Administradores: tudo. Convidado: lê os arquivos das viagens em que está (acl.emails)
+// Storage (v98, 26/12/2026). Publicar no console: Storage > Regras.
+// Administrador (um só, o dono): tudo. Convidado: lê os arquivos das viagens em que está (acl.emails)
 // e envia se puder editar (acl.edit). PDF ou imagem de até 20 MB.
 service firebase.storage {
   match /b/{bucket}/o {
     function signed() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return request.auth.token.email.lower(); }
     function admin() {
-      return signed() && me() in ['holanda_rodrigo@hotmail.com', 'cynthia.pimenta@hotmail.com'];
+      return signed() && me() in ['holanda_rodrigo@hotmail.com'];
     }
     function acl(tripId) {
       return firestore.get(/databases/(default)/documents/trips/$(tripId)).data.get('acl', {'emails': [], 'edit': []});
