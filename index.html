@@ -1431,12 +1431,12 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .nfh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .nfh .grow{flex:1;font-weight:800;font-size:14px}
 .nfh .grow small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:1px}
-.nfh b{min-width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);font-size:13px}
-.nfh .chev{color:var(--muted);font-size:12px}
+.nfgo{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 12px;border-radius:999px;background:var(--gold);color:var(--ongold);font-weight:800;font-size:13px}
+.nfgo i{font-style:normal;font-size:11px}
 .nfb.on .tl{padding:0 8px 8px;opacity:.82}
 .rnf{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:0;background:var(--soft);color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rnf span:first-child{flex:1;text-align:left}
-.rnf b{color:var(--ink)}
+.rnf .nfgo{padding:4px 10px;font-size:12px}
 /* v92: Revisar classificação */
 .clsbak{margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
 .clsbak .btn{margin-top:8px;min-height:36px;width:auto;padding:6px 14px;font-size:13.5px}
@@ -2383,12 +2383,15 @@ function diasView(){
   if(!list.length) h+='<div class="empty emptyl"><img class="esym" src="img/simbolo.png" alt=""><span>Nada neste dia ainda. Use “Adicionar” para trazer uma atividade.</span></div>';
   else if(!shown.length) h+='<div class="empty">Nada desta categoria neste dia.</div>';
   const LGS=shown.length&&(UI.cat||'all')==='all'?dayLegs(d.iso):{};
-  /* v104: viagem concluída. O que não foi feito (sugestão ou opção solta) fica guardado num bloco recolhido no fim do dia. */
-  const NF=tripStatus(trip())==='done'?shown.filter(([,p])=>isNaoFeita(p)):[]; const main=shown.filter(x=>!NF.includes(x));
-  const li=([pid,p])=>{ const i=list.findIndex(([k])=>k===pid); return legLiHTML(d.iso,LGS,pid)+tlLi(pid,p,i,list,(CAT[S.acts[p.act].cat]||CAT.outro).color); };
-  if(main.length) h+='<ol class="tl">'+main.map(li).join('')+'</ol>';
+  /* v104: a partir do dia seguinte ao fim da viagem concluída, o que não foi feito (sugestão, opção solta ou opção de
+     uma atividade) sai da linha do dia e fica num bloco recolhido no fim do dia. Durante a viagem tudo continua no dia. */
+  const NF=nfOn()?list.filter(([,p])=>catMatch(S.acts[p.act])&&isNaoFeita(p)):[]; const LM=NF.length?list.filter(x=>!NF.includes(x)):list; const main=shown.filter(x=>!NF.includes(x));
+  const li=([pid,p],L)=>{ const i=L.findIndex(([k])=>k===pid); return legLiHTML(d.iso,LGS,pid)+tlLi(pid,p,i,L,(CAT[S.acts[p.act].cat]||CAT.outro).color); };
+  if(main.length) h+='<ol class="tl">'+main.map(x=>li(x,LM)).join('')+'</ol>';
   else if(NF.length) h+='<div class="empty">Nada feito neste dia.</div>';
-  if(NF.length){ const op=!!(UI.nfOpen&&UI.nfOpen.has(d.iso)); h+=`<section class="nfb ${op?'on':''}"><button class="nfh" data-act="nft" data-day="${d.iso}" aria-expanded="${op}"><span class="grow">Não feitas<small>Sugestões e opções que ficaram de fora</small></span><b>${NF.length}</b><span class="chev">${op?'▴':'▾'}</span></button>${op?'<ol class="tl">'+NF.map(li).join('')+'</ol>':''}</section>`; }
+  if(NF.length){ const op=!!(UI.nfOpen&&UI.nfOpen.has(d.iso)); const nS=NF.filter(([,p])=>p.role!=='opc').length, nO=NF.length-nS;
+    const sub=[nS?nS+(nS>1?' sugestões':' sugestão'):'',nO?nO+(nO>1?' opções':' opção'):''].filter(Boolean).join(' e ');
+    h+=`<section class="nfb ${op?'on':''}"><button class="nfh" data-act="nft" data-day="${d.iso}" aria-expanded="${op}"><span class="grow">Não feitas · ${NF.length}<small>${sub} que ${NF.length>1?'ficaram':'ficou'} de fora</small></span><span class="nfgo">${op?'Fechar':'Ver'}<i>${op?'▴':'▾'}</i></span></button>${op?'<ol class="tl">'+NF.map(x=>li(x,list)).join('')+'</ol>':''}</section>`; }
   return h;
 }
 /* ----- Hospedagem e carro ativos no dia ----- */
@@ -3556,7 +3559,7 @@ function multiView(){
   const ds=selDays();
   if(!ds.length) return '<div class="empty" style="margin-top:12px">Nenhum dia selecionado. Toque nos dias acima ou em “Todos”.</div>';
   let total=0; let h='';
-  const fimV=tripStatus(trip())==='done'; ds.forEach(iso=>{ const d=DAYS.find(x=>x.iso===iso); const list=placements(iso); const all=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list)); const shown=fimV?all.filter(([,p])=>!isNaoFeita(p)):all; const nNf=all.length-shown.length; if(!shown.length&&!nNf) return; total+=shown.length;
+  const fimV=nfOn(); ds.forEach(iso=>{ const d=DAYS.find(x=>x.iso===iso); const list=placements(iso); const all=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list)); const shown=fimV?all.filter(([,p])=>!isNaoFeita(p)):all; const nNf=fimV?list.filter(([,p])=>catMatch(S.acts[p.act])&&isNaoFeita(p)).length:0; if(!shown.length&&!nNf) return; total+=shown.length;
     h+=`<section class="mday"><h3><button data-act="day1" data-v="${iso}">${WD[d.wd]} ${d.n}${dayTitle(d)?' · '+esc(dayTitle(d)):''}</button><small>${shown.length}</small></h3><ol class="tl">`+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid); const c=(CAT[S.acts[p.act].cat]||CAT.outro).color;
       return tlLi(pid,p,i,list,c); }).join('')+'</ol>'+(nNf?`<div class="help" style="margin:4px 0 0">+${nNf} não ${nNf>1?'feitas':'feita'}, guardada${nNf>1?'s':''} no fim do dia</div>`:'')+'</section>'; });
   const cl=(CATF.find(x=>x[0]===(UI.cat||'all'))||[0,(CAT[UI.cat]||{}).label||'Tudo'])[1];
@@ -4311,6 +4314,8 @@ function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S
 const RESF=FAMS.filter(f=>['ver','comer','fazer','tarefa'].includes(f[0]));
 const resFix=p=>p.role==='fixo'||!!p.done;
 const isNaoFeita=p=>!!p&&p.role!=='fixo'&&!p.done&&!p.ghost;
+/* v104: o bloco Não feitas só entra no dia seguinte ao fim de uma viagem concluída. */
+const nfOn=()=>{ const t=trip(); return tripStatus(t)==='done'&&!!t.end&&todayISO()>t.end; };
 function resStats(){ const r={fam:{},tr:{},hotel:new Set(),nights:0}; RESF.forEach(f=>r.fam[f[0]]=[0,0]);
   Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
     if(r.fam[fk]) r.fam[fk][resFix(p)?0:1]++; else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&p.role==='fixo') (r.tr[a.cat]=r.tr[a.cat]||new Set()).add(a.id); });
@@ -4330,11 +4335,11 @@ function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=
     const dots=L.filter(x=>isF(x)&&R.fam[famOf(x.a.cat)]).map(x=>`<span style="background:var(--c-${x.a.cat})"></span>`).join('')+[...new Set(L.filter(x=>isF(x)&&TRANSP.includes(x.a.cat)).map(x=>x.a.cat))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${CAT[c].color}">${ico(c)}</span>`).join('');
     const ex=money?dayExpense(d.iso).total:0, ct=money?cotaFor(d.iso):null, op=!!UI.resOpen[d.iso];
     h+=`<button class="rst ${i===0?'first':''} ${i===DAYS.length-1?'last':''}" data-act="resday" data-day="${d.iso}" aria-expanded="${op}"><span class="dn"><small>${WD[d.wd].toUpperCase()}</small><b>${d.n}</b></span><span class="ln"><i></i></span><span class="tx"><b>${esc(dayTitle(d)||'')}</b><span class="dots">${dots}</span></span><span class="vl">${money?`<b>${fmtBRL(ex)}</b>${ct!=null?`<small>cota ${fmtBRL(ct)}</small>`:''}`:''}</span></button>`;
-    if(op){ const NFR=fim?L.filter(x=>!isF(x)):[], LR=fim?L.filter(x=>isF(x)):L; const rsi=x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
+    if(op){ const nfo2=nfOn(); const NFR=nfo2?L.filter(x=>!isF(x)):[], LR=nfo2?L.filter(x=>isF(x)):L; const rsi=x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
         const tag=isF(x)?'':(fim?'':x.p.role==='sug'?'sugestão':'opção');
         return `<button class="rsi ${isF(x)?'':'op'}" data-act="goto" data-pid="${x.pid}" style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${ico(x.a.cat)}<span>${esc(x.a.name)}${tag?`<span class="r">${tag}</span>`:''}</span><span class="v">${val}</span></button>`; };
       const nfo=!!(UI.resNf&&UI.resNf.has(d.iso));
-      h+=`<div class="rex">${LR.map(rsi).join('')||(NFR.length?'<div class="help">Nada feito neste dia.</div>':'<div class="help">Nada no roteiro deste dia.</div>')}${NFR.length?`<button class="rnf" data-act="resnf" data-day="${d.iso}" aria-expanded="${nfo}"><span>Não feitas</span><b>${NFR.length}</b><span class="chev">${nfo?'▴':'▾'}</span></button>${nfo?NFR.map(rsi).join(''):''}`:''}
+      h+=`<div class="rex">${LR.map(rsi).join('')||(NFR.length?'<div class="help">Nada feito neste dia.</div>':'<div class="help">Nada no roteiro deste dia.</div>')}${NFR.length?`<button class="rnf" data-act="resnf" data-day="${d.iso}" aria-expanded="${nfo}"><span>Não feitas · ${NFR.length}</span><span class="nfgo">${nfo?'Fechar':'Ver'}<i>${nfo?'▴':'▾'}</i></span></button>${nfo?NFR.map(rsi).join(''):''}`:''}
       <div class="rexb">${money?`<button class="btn" data-act="dayexp" data-day="${d.iso}">Extrato do dia · ${fmtBRL(ex)}</button>`:''}<button class="btn" data-act="goday" data-day="${d.iso}">Abrir o dia</button></div></div>`; } });
   return h; }
 function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideMoney(), B=budgetInfo();
