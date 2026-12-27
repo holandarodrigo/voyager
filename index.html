@@ -819,7 +819,7 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .rbp{background:#F4EFE6;color:#141413;border-radius:18px;overflow:hidden;margin-bottom:12px}.rbp .h{background:#B4532A;color:#fff;padding:9px 14px;display:flex;justify-content:space-between;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em}
 .rbp .rt{padding:14px;display:flex;align-items:center;gap:10px}.rbp .rt b{font:800 34px ui-monospace,Menlo,monospace;line-height:1}.rbp .rt small{display:block;font-size:11px;color:#6B6459}.rbp .ar{flex:1;border-top:2px dotted #CFC6B6}
 .rbp .gr{padding:0 14px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rbp .gr small{display:block;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#6B6459}.rbp .gr b{font:700 14px ui-monospace,Menlo,monospace}
-.rbp .cut{border-top:2px dashed #CFC6B6;margin:0 12px}.rbp .nm{padding:12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rbp .nm>button{border:1.5px solid #141413;border-radius:12px;padding:8px 10px;text-align:left;background:none;color:#141413}.rbp .nm b{font:800 28px ui-monospace,Menlo,monospace}
+.rbp .cut{border-top:2px dashed #CFC6B6;margin:0 12px}.rbp .nm{padding:12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rbp .nm>div{border:1.5px solid #141413;border-radius:12px;padding:8px 10px;text-align:left;background:none;color:#141413}.rbp .nm b{font:800 28px ui-monospace,Menlo,monospace}
 .rbp .tt{margin:0 14px 14px;background:#141413;color:#F4EFE6;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 28px);text-align:left}.rbp .tt b{font:800 20px ui-monospace,Menlo,monospace}
 /* ===== v12: filtros, pendências, conflitos, viajantes ===== */
 :root{--roleFixo:#4D7C0F;--onfixo:#FFFFFF;--must:#C2410C;--mustbg:#FFEDD5;--recc:#6D5BD0;--recbg:#EDE9FE;--issue:#B3263E;--issuebg:#FCE3E7}
@@ -1442,6 +1442,9 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .rnf span:first-child{flex:1;text-align:left}
 .rnf .nfgo{padding:4px 10px;font-size:12px}
 .rbp .gr .rtk{display:flex;flex-wrap:wrap;gap:2px 7px;margin-top:2px;font:700 11px ui-monospace,Menlo,monospace;color:#141413}.rbp .gr .rtk>span{display:inline-flex;align-items:center;gap:2px}.rbp .gr .rtk .ico svg{width:12px;height:12px}
+.rkp>button.on{background:color-mix(in srgb,var(--c) 26%,var(--soft));border-color:var(--c)}.rtr>button.on{background:var(--c);color:#1C1A17;border-color:var(--c)}.rtr>button.on .ico{color:#1C1A17}
+.rfb{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 8px;border-radius:12px;background:var(--soft);font-size:13px}.rfb .grow{flex:1;min-width:0}.rfb small{display:block;font-size:11.5px;color:var(--muted)}
+.rfx{position:relative;padding:2px 0 8px 64px}.rfx:before{content:'';position:absolute;left:48.5px;top:0;bottom:0;width:7px;background:var(--gold)}.rfx.last:before{display:none}.rfz{font-size:12px;color:var(--muted);padding:4px 0}
 .rkp i .rkx{font-style:normal;font-weight:800;font-size:14px;color:var(--gold)}.rbp .nm .rkx{font-style:normal;font-weight:800;font-size:13px;color:#8A4B00}
 .rsgl{margin:10px 0 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 /* v92: Revisar classificação */
@@ -2802,16 +2805,16 @@ function legSave(){ const r=$('#legform'); if(!r) return; const iso=r.dataset.da
   closeSheet(); if(Object.keys(upd).length) commit(upd); }
 let LEGRT=0;
 /* Trechos de todos os dias por modal (Resumo). Sem localização e sem modo escolhido, o trecho não entra. */
-function tripModes(){ const C={}, KM={}, D={}; let cur=''; const add=(m,km)=>{ C[m]=(C[m]||0)+1; if(km) KM[m]=(KM[m]||0)+km; D[m]=D[m]||{}; D[m][cur]=(D[m][cur]||0)+1; };
+function tripModes(){ const C={}, KM={}, D={}, T={}; let cur='', fr=null, to=null; const nl=n=>!n?'':n.kind==='pl'?n.a.name:(n.name||''); const add=(m,km)=>{ C[m]=(C[m]||0)+1; if(km) KM[m]=(KM[m]||0)+km; D[m]=D[m]||{}; D[m][cur]=(D[m][cur]||0)+1; T[m]=T[m]||{}; (T[m][cur]=T[m][cur]||[]).push({a:nl(fr),b:nl(to),km:km||null,tm:to&&to.kind==='pl'?(to.p.time||''):''}); };
   DAYS.forEach(d=>{ cur=d.iso; let r; try{ r=dayNodes(d.iso,false); }catch(e){ return; } const {N,ls,gIn,gOut,RMODE}=r;
-    N.forEach((n,i)=>{ if(!i) return; const m=N[i-1];
+    N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; fr=m; to=n;
       if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; }
       const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
       const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
       const md=van?'van':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
       add(md,km); });
-    N.forEach(n=>{ if(n.kind==='pl'&&!n.part&&n.a.cat==='metro') add(metroKind(n.a)); if(n.kind==='pl'&&!n.part&&n.a.cat==='app') add(appKind(n.a)==='van'?'van':'taxi'); }); });
-  return {C,KM,D}; }
+    N.forEach(n=>{ fr=null; to=n; if(n.kind==='pl'&&!n.part&&n.a.cat==='metro') add(metroKind(n.a)); if(n.kind==='pl'&&!n.part&&n.a.cat==='app') add(appKind(n.a)==='van'?'van':'taxi'); }); });
+  return {C,KM,D,T}; }
 function modeList(k){ const TM=tripModes(); const v=MODEV[k]||MODEV.carro; const L=Object.entries(TM.D[k]||{});
   openSheet(`<h3 style="display:flex;align-items:center;gap:8px">${modeIco(k)} ${TM.C[k]||0} ${(TM.C[k]===1?v[2]:v[3])}</h3><div class="help" style="margin:-4px 0 8px">Trechos na linha de cada dia. Toque para abrir a linha.</div>${L.map(([iso,n])=>`<button class="exr" data-act="metro" data-day="${iso}"><span class="grow">${dayShort(iso)}<small>${esc(dayTitle(DAYS.find(d=>d.iso===iso))||'')}</small></span><b>${n}</b></button>`).join('')||'<div class="empty">Nenhum trecho.</div>'}<div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 function metroSheet(iso,refresh){
@@ -4323,6 +4326,7 @@ function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S
    Bolinha só para o que é fixo ou foi feito; sugestões e opções aparecem só ao abrir o dia. */
 const RESF=FAMS.filter(f=>['ver','comer','fazer','tarefa'].includes(f[0]));
 const resFix=p=>p.role==='fixo'||!!p.done;
+const fixW=n=>nfOn()?(n===1?'concluída':'concluídas'):(n===1?'fixa':'fixas');
 /* v106: modal de um card de transporte, para o ícone representativo (bonde e teleférico têm ícone próprio). */
 const tkKind=a=>({voo:'aviao',carro:'carro',onibus:'onibus',trem:'trem',maritimo:'barco'})[a.cat]||(a.cat==='metro'?metroKind(a):a.cat==='app'?(appKind(a)==='van'?'van':'taxi'):'carro');
 const isNaoFeita=p=>!!p&&p.role!=='fixo'&&!p.done&&!p.ghost;
@@ -4340,18 +4344,28 @@ function resStats(){ const r={fam:{},tk:{},hotel:new Set(),nights:0}; RESF.forEa
   r.nights=DAYS.filter(d=>stayAt(d.iso).length).length; return r; }
 function resumoHTML(){ const v=UI.resv||'b'; return `<div class="seg rsg"><button class="${v==='b'?'on g':''}" data-act="resv" data-v="b">Mapa detalhado</button><button class="${v==='a'?'on g':''}" data-act="resv" data-v="a">Bilhete resumido</button></div>`+(v==='a'?resumoA():resumoB()); }
 function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=!hideMoney(); const fim=nfOn();
-  const k=(cat,lab,n,sub,col)=>`<button data-act="gocat" data-v="${cat}"><small>${lab}</small><b style="color:${col||(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`;
+  /* v106: cards de família e de hospedagem e botões de transporte filtram a linha do metrô (todos os dias ficam; em cada um, só o que entra no filtro). */
+  const RF=(UI.resF||[]).length?UI.resF:null, fOn=(t,v)=>!!RF&&RF.some(f=>f.t===t&&f.v===v); const fFam=RF?RF.filter(f=>f.t==='fam'&&f.v!=='hotel').map(f=>f.v):[], fHot=fOn('fam','hotel'), fMd=RF?RF.filter(f=>f.t==='mode').map(f=>f.v):[];
+  const k=(cat,lab,n,sub,col)=>`<button class="${fOn('fam',cat)?'on':''}" style="--c:${col||(CAT[cat]||{}).color}" aria-pressed="${fOn('fam',cat)}" data-act="resfilt" data-t="fam" data-v="${cat}"><small>${lab}</small><b style="color:${col||(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`;
   const FS=RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0);
-  let h=`<div class="rkp">${FS.map(([fk,nm,main])=>{ const [a,b]=R.fam[fk]; return k(fk,nm,a,(fim?'concluídas':'fixas')+(b?` <em class="rkx">+${b}</em> sugest${b===1?'ão':'ões'}`:''),CAT[main].color); }).join('')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
-  const TM=tripModes(); const mo=MODES.map(x=>x[0]).filter(k=>TM.C[k]); if(mo.length) h+=`<div class="rtr">${mo.map(k=>{ const v=MODEV[k], n=TM.C[k]; return `<button type="button" data-act="modelist" data-v="${k}" style="--c:${v[1]}" title="Em quais dias">${modeIco(k)}<b>${n}</b> ${n===1?v[2]:v[3]}${k==='pe'&&TM.KM.pe?` · ${fkm(TM.KM.pe)}`:''}</button>`; }).join('')}</div>`;
+  let h=`<div class="rkp">${FS.map(([fk,nm,main])=>{ const [a,b]=R.fam[fk]; return k(fk,nm,a,fixW(a)+(b?` <em class="rkx">+${b}</em> sugest${b===1?'ão':'ões'}`:''),CAT[main].color); }).join('')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
+  const TM=tripModes(); const mo=MODES.map(x=>x[0]).filter(k=>TM.C[k]); if(mo.length) h+=`<div class="rtr">${mo.map(k=>{ const v=MODEV[k], n=TM.C[k]; return `<button type="button" class="${fOn('mode',k)?'on':''}" aria-pressed="${fOn('mode',k)}" data-act="resfilt" data-t="mode" data-v="${k}" style="--c:${v[1]}" title="Filtrar a linha">${modeIco(k)}<b>${n}</b> ${n===1?v[2]:v[3]}${k==='pe'&&TM.KM.pe?` · ${fkm(TM.KM.pe)}`:''}</button>`; }).join('')}</div>`;
   h+=`<div class="rlg">${FS.map(([,nm,main])=>`<span><i style="background:${CAT[main].color}"></i>${esc(nm.toLowerCase())}</span>`).join('')}<span>toque no dia para ver as sugestões</span></div>`;
+  if(RF){ const nm=RF.map(f=>f.t==='mode'?(MODEV[f.v]||MODEV.carro)[3]:f.v==='hotel'?'Hospedagem':((RESF.find(x=>x[0]===f.v)||[])[1]||'')); h=h.replace(/<div class="rlg">[\s\S]*$/,'')+`<div class="rfb"><span class="grow">Filtro: <b>${nm.map(esc).join(' + ')}</b><small>todos os dias, só o que entra nos filtros</small></span><button class="btn" data-act="resfiltx">Tirar filtro</button></div>`; }
   UI.resOpen=UI.resOpen||{};
   DAYS.forEach((d,i)=>{ const L=dayPl(d.iso).filter(x=>!x.p.ghost&&x.a.cat!=='parada'); const isF=x=>resFix(x.p);
     /* Bolinhas na ordem do roteiro, só para o que é fixo ou foi feito, na cor do tipo. */
-    const dots=L.filter(x=>isF(x)&&R.fam[famOf(x.a.cat)]).map(x=>`<span style="background:var(--c-${x.a.cat})"></span>`).join('')+[...new Set(L.filter(x=>isF(x)&&TRANSP.includes(x.a.cat)).map(x=>tkKind(x.a)))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${MODEV[c][1]}" title="${esc(MODEV[c][2])}">${modeIco(c)}</span>`).join('');
+    const inF=x=>!RF||fFam.includes(famOf(x.a.cat));
+    const dots=L.filter(x=>isF(x)&&R.fam[famOf(x.a.cat)]&&inF(x)).map(x=>`<span style="background:var(--c-${x.a.cat})"></span>`).join('')+(RF?'':[...new Set(L.filter(x=>isF(x)&&TRANSP.includes(x.a.cat)).map(x=>tkKind(x.a)))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${MODEV[c][1]}" title="${esc(MODEV[c][2])}">${modeIco(c)}</span>`).join(''));
     const ex=money?dayExpense(d.iso).total:0, ct=money?cotaFor(d.iso):null, op=!!UI.resOpen[d.iso];
     h+=`<button class="rst ${i===0?'first':''} ${i===DAYS.length-1?'last':''}" data-act="resday" data-day="${d.iso}" aria-expanded="${op}"><span class="dn"><small>${WD[d.wd].toUpperCase()}</small><b>${d.n}</b></span><span class="ln"><i></i></span><span class="tx"><b>${esc(dayTitle(d)||'')}</b><span class="dots">${dots}</span></span><span class="vl">${money?`<b>${fmtBRL(ex)}</b>${ct!=null?`<small>cota ${fmtBRL(ct)}</small>`:''}`:''}</span></button>`;
-    if(op){ const nfo2=nfOn(); const NFR=L.filter(x=>!isF(x)), LR=L.filter(x=>isF(x)); const rsi=x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
+    if(RF){ let rows='';
+      const RW=[]; L.filter(x=>fFam.includes(famOf(x.a.cat))).forEach(x=>{ const fx=isF(x), tag=fx?'':x.p.role==='sug'?'sugestão':'opção'; RW.push([x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'',`<button class="rsi ${fx?'':'op'}" data-act="goto" data-pid="${x.pid}" style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${ico(x.a.cat)}<span>${esc(x.a.name)}${tag?`<span class="r">${tag}</span>`:''}</span><span class="v"></span></button>`]); });
+      fMd.forEach(m=>(((TM.T||{})[m]||{})[d.iso]||[]).forEach(t=>RW.push([t.tm||'',`<button class="rsi" data-act="metro" data-day="${d.iso}" style="--c:${(MODEV[m]||MODEV.carro)[1]}"><span class="t">${t.km?fkm(t.km):''}</span>${modeIco(m)}<span>${esc(t.a&&t.a!==t.b?t.a+' → '+t.b:t.b)}</span><span class="v"></span></button>`])));
+      rows=RW.map((r,j)=>[r[0]||'~',j,r[1]]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]).map(r=>r[2]).join('');
+      if(fHot) rows+=stayAt(d.iso).map(x=>`<button class="rsi" data-act="goto" data-pid="${x.stP[0]}" style="--c:${CAT.hotel.color}"><span class="t">noite</span>${ico('hotel')}<span>${esc(x.a.name)}</span><span class="v"></span></button>`).join('');
+      h+=`<div class="rfx ${i===DAYS.length-1?'last':''}">${rows||'<div class="rfz">nada neste filtro</div>'}</div>`; }
+    else if(op){ const nfo2=nfOn(); const NFR=L.filter(x=>!isF(x)), LR=L.filter(x=>isF(x)); const rsi=x=>{ const v=parseBRL(x.a.paid), mine=firstDay(x.a.id)===d.iso; const val=!money||(x.a.priv&&restrictMoney())?'':v>0?(mine?fmtBRL(v):'já contado'):(x.a.est?'~'+fmtBRL(parseBRL(x.a.est)):'');
         const tag=isF(x)?'':x.p.role==='sug'?'sugestão':'opção';
         return `<button class="rsi ${isF(x)?'':'op'}" data-act="goto" data-pid="${x.pid}" style="--c:${CAT[x.a.cat].color}"><span class="t">${esc(x.p.time||timeOf(x.a,evOf(x.a,x.pid,x.p),x.p)||'—')}</span>${TRANSP.includes(x.a.cat)?modeIco(tkKind(x.a)):ico(x.a.cat)}<span>${esc(x.a.name)}${tag?`<span class="r">${tag}</span>`:''}</span><span class="v">${val}</span></button>`; };
       const nfo=!!(UI.resNf&&UI.resNf.has(d.iso));
@@ -4365,7 +4379,7 @@ function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideM
   return `<div class="rbp"><div class="h"><span>VOYAGER · CARTÃO DE EMBARQUE</span><span>${esc(tripCode())}</span></div>
   <div class="rt"><div><b>${esc(cod(home))}</b><small>${esc(home)}</small></div><span class="ar"></span>${icn('st_trip')}<span class="ar"></span><div style="text-align:right"><b>${esc(cod(dest))}</b><small>${esc(dest)}</small></div></div>
   <div class="gr"><div><small>EMBARQUE</small><b>${fmtDM(T.start)}</b></div><div><small>RETORNO</small><b>${fmtDM(T.end)}</b></div><div><small>DURAÇÃO</small><b>${DAYS.length} DIAS</b></div><div><small>VIAJANTES</small><b>${tv||'—'}</b></div><div><small>TRANSPORTES</small><b>${nv}</b>${TKC.length?`<span class="rtk">${TKC.map(c=>`<span title="${esc(MODEV[c][2])}">${modeIco(c)}${R.tk[c]}</span>`).join('')}</span>`:''}</div><div><small>NOITES</small><b>${R.nights}</b></div></div>
-  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<button data-act="gocat" data-v="${fk}"><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${nfOn()?'concluídas':'fixas'}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> sugest${R.fam[fk][1]===1?'ão':'ões'}</small>`:''}</button>`).join('')}</div>
+  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> sugest${R.fam[fk][1]===1?'ão':'ões'}</small>`:''}</div>`).join('')}</div>
   ${money?`<button class="tt" data-act="extrato"><span><small>TOTAL DA VIAGEM${B?' · SALDO '+fmtBRL(B.saldo):''}</small><br><b>${fmtBRL(TT.total)}</b></span>${svgI('m9 6 6 6-6 6')}</button>`:''}</div>`; }
 function infoView(){
   const checks=S.meta.checks||{};
@@ -5695,6 +5709,8 @@ document.addEventListener('click',e=>{
     case 'resv': UI.resv=v; saveUI(); render(); break;
     case 'mtab': UI.mtab=v; saveUI(); render(); break;
     case 'mopen': UI.mOpen=UI.mOpen||{}; UI.mOpen[v]=!UI.mOpen[v]; render(); break;
+    case 'resfilt': { const ft=t.dataset.t, F=Array.isArray(UI.resF)?UI.resF:[]; UI.resF=F.some(f=>f.t===ft&&f.v===v)?F.filter(f=>!(f.t===ft&&f.v===v)):F.concat([{t:ft,v}]); render(); break; }
+    case 'resfiltx': UI.resF=[]; render(); break;
     case 'resday': UI.resOpen=UI.resOpen||{}; UI.resOpen[day]=!UI.resOpen[day]; render(); break;
     case 'goday': closeSheet(); UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.centerDay=true; saveUI(); render(); window.scrollTo({top:0}); break;
     case 'gocat': closeSheet(); UI.tab='dias'; UI.multi=true; UI.sel=DAYS.map(d=>d.iso); UI.cat=v; saveUI(); render(); window.scrollTo({top:0}); break;
