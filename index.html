@@ -399,6 +399,11 @@ nav.nav .bdg{position:absolute;top:1px;left:calc(50% + 8px);background:var(--gol
 .spent small{font-weight:600;opacity:.8}
 .spendb{min-height:40px;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);border:1px dashed color-mix(in srgb,var(--muted) 55%,var(--line));border-radius:8px;padding:4px 9px}
 .money{font-size:26px!important;font-weight:800;font-variant-numeric:tabular-nums}
+.pern .pnrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pern .pnrow .grow{display:flex;flex-direction:column;min-width:0}.pern .pnrow b{font-size:14px}.pern .pnrow span{font-size:14px}.pern .pnrow small{font-size:12px;color:var(--muted)}
+.pern .pnrow .field{width:118px;flex:none;margin:0}.pern .pnrow .field label{font-size:11px}
+.pern .pnsum{font-size:13px;color:var(--muted);padding:8px 0 2px;border-top:1px solid var(--line)}.pern .pnsum b{color:var(--ink)}.pern .pnsum .ok{color:var(--ok)}.pern .warn{color:#f59e0b}
+.pern1{display:flex;align-items:center;gap:6px;margin:0 0 8px}.pern1 .icn svg{width:16px;height:16px}
 .acci{border-radius:16px}
 .acci>button{align-items:center;gap:12px;padding:12px 14px}
 .acci .aic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
@@ -3083,8 +3088,9 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 {"cat":"uma de: ${cats}","name":"nome curto do serviço ou lugar","city":"cidade","date":"AAAA-MM-DD do uso/evento/check-in/retirada","time":"HH:MM","endDate":"AAAA-MM-DD (check-out/devolução, se houver)",
 "f":{ chaves possíveis por categoria (chave = significado): ${Object.entries(FIELDS).map(([c,L])=>c+': '+L.map(x=>x[0]+'='+x[1]).join('; ')).join(' | ')} },
 "codes":[{"t":"título do grupo (ex.: Planetário, Admissão geral, Ida, Volta)","v":"número/localizador/código","traveler":"nome do passageiro ou titular, se houver"}],
-"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
+"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
+"pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
 ${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}
 ${(!cat||CLSAI.includes(cat))?'Se o documento for de uma atividade (não transporte nem hospedagem), '+clsAsk(R0||{cat:cat||'atracao',catAuto:!cat,f:{},details:[]}):''}`;
@@ -3192,10 +3198,32 @@ async function aiRun(){
     }
     if(!aiTipo&&!doc&&(CLSAI.includes(base.cat)||base.catAuto)&&!web&&base.name){ step('Sugerindo o tipo…'); try{ aiTipo=clsAiTipo(jsonFrom(await AIX.read([{text:`Atividade de viagem: "${base.name}"${base.city?' em '+base.city:''}. `+clsAsk(base)+' Responda SÓ com JSON: {"tipo":{...}}'}])),base); }catch(e){ console.warn('tipo',e); } }
     if(!alive()) return;
-    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,catAuto:!!base.catAuto,file:keep?file:null,ftipo:fTipo,fwho:fWho};
+    const pernas=!ctx.actId&&doc&&PERNC.includes(base.cat)?pernasOf(doc):null;
+    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,catAuto:!!base.catAuto,file:keep?file:null,ftipo:fTipo,fwho:fWho,pernas};
     aiReview();
   }catch(e){ console.error(e); if(!alive()) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 }
+/* v110: passagem por perna. A IA lê as pernas do bilhete (um sentido cada, conexões dentro). Ida e volta vira 2 cards,
+   cada um com o valor da sua perna e no dia dela; só ida vira 1 card. Sem valor separado no bilhete, o total vem dividido
+   em partes iguais para conferir. */
+const PERNC=['voo','onibus','trem','maritimo'];
+const PERNK=['date','time','from','to','dep','arr','arrDate','legs','flightNo','paid','dur'];
+function pernasOf(doc){ const L=(Array.isArray(doc.pernas)?doc.pernas:[]).filter(p=>p&&(p.from||p.to)&&p.date).map(p=>({from:String(p.from||''),to:String(p.to||''),fromCity:String(p.fromCity||''),toCity:String(p.toCity||''),date:String(p.date).slice(0,10),dep:String(p.dep||'').slice(0,5),arr:String(p.arr||'').slice(0,5),arrDate:String(p.arrDate||'').slice(0,10),legs:legsStr(p.legs||''),flightNo:String(p.flightNo||''),v:parseBRL(p.paid)}));
+  if(!L.length) return null; L.sort((a,b)=>a.date.localeCompare(b.date)||a.dep.localeCompare(b.dep));
+  const tot=parseBRL(doc.paid), all=L.every(p=>p.v>0);
+  if(L.length>1&&!all&&tot){ const c=Math.round(tot*100), q=Math.floor(c/L.length); L.forEach((p,i)=>{ p.v=(i===L.length-1?c-q*(L.length-1):q)/100; }); }
+  return {L,tot,split:L.length>1&&!all&&!!tot,round:L.length===2&&nrm(L[1].to)===nrm(L[0].from)}; }
+const pernLbl = (P,i) => P.round?(i?'Volta':'Ida'):'Trecho '+(i+1);
+const pernName = p => (p.fromCity||p.from)+' → '+(p.toCity||p.to);
+function pernHTML(R){ const P=R.pernas; if(!P) return '';
+  if(P.L.length<2) return `<div class="help pern1">${icn('go')} Só ida: o app cria um card, com o valor do bilhete.</div>`;
+  const nl=P.L.length; const tl=P.round?'Ida e volta':nl+' trechos';
+  return `<div class="xsec pern"><h4>${tl}: o app cria ${nl} cards</h4><div class="help" style="margin:-2px 0 8px">Cada card leva o valor da sua perna e entra nos gastos do dia dela.</div>${P.L.map((p,i)=>`<div class="pnrow"><div class="grow"><b>${pernLbl(P,i)} · ${dayShort(p.date)}</b><span>${esc(pernName(p))}</span><small>${[p.dep&&p.arr?p.dep+' → '+p.arr:'',p.legs?(n=>n>1?(n-1)+(n>2?' conexões':' conexão'):'direto')(parseLegs(p.legs).length):'',DAYS.some(d=>d.iso===p.date)?'':'fora das datas da viagem'].filter(Boolean).join(' · ')}</small></div><div class="field"><label for="aipv${i}">Valor</label><input id="aipv${i}" class="money aipv" type="text" inputmode="numeric" autocomplete="off" placeholder="0,00" value="${p.v?fmtNum(p.v):''}"></div></div>`).join('')}
+   <div class="pnsum" id="pnsum">${pernSumTxt(R)}</div>${P.split?'<div class="help">O bilhete não separa o valor por perna, então dividi o total em partes iguais. Corrija se souber o valor de cada uma.</div>':''}</div>`; }
+function pernVals(){ return [...document.querySelectorAll('#aireview .aipv')].map(e=>parseBRL(e.value)); }
+function pernSumTxt(R){ const P=R.pernas; const V=document.querySelector('#aireview .aipv')?pernVals():P.L.map(p=>p.v); const s=Math.round(V.reduce((a,b)=>a+b,0)*100)/100;
+  if(!P.tot) return `Soma das pernas <b>${fmtBRL(s)}</b>`;
+  const ok=Math.abs(s-P.tot)<0.01; return `Total do bilhete <b>${fmtBRL(P.tot)}</b> · soma das pernas <b class="${ok?'ok':'warn'}">${fmtBRL(s)}</b>${ok?'':` <span class="warn">(diferença de ${fmtBRL(Math.abs(P.tot-s))})</span>`}`; }
 function aiGuessWho(R){
   if(R.fwho) return R.fwho;
   const d=R.doc||{}; const h=matchTrav(d.holder); if(h) return h.id;
@@ -3203,7 +3231,7 @@ function aiGuessWho(R){
   const one=[...ids]; return ids.size===1&&one[0]?one[0]:'grupo';
 }
 function aiReview(){
-  const R=UI.aiRes; const a=R.base; const ok=R.props.filter(p=>!p.conflict), bad=R.props.filter(p=>p.conflict);
+  const R=UI.aiRes; const a=R.base; const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))), bad=R.props.filter(p=>p.conflict);
   const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
   const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
     return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
@@ -3212,6 +3240,7 @@ function aiReview(){
   openSheet(`<h3>✨ Conferir · ${esc(a.name||'novo card')}</h3><div id="aireview">
    ${R.webErr?`<div class="aibad"><b>⚠ A pesquisa na web falhou</b><small>${esc(R.webErr)}</small><small>O que veio do documento continua disponível abaixo.</small></div>`:''}
    ${R.tipo||R.catAuto||R.pickOpen||R.pick?aiClsHTML(R):(R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`)}
+   ${pernHTML(R)}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
    ${codes.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>${esc(CODELBL[a.cat]||'Códigos')} (${codes.length})</b><span>${codes.map(c=>esc((c.t?c.t+': ':'')+c.v+(c.traveler?' · '+c.traveler:''))).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${seatsD.length?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
@@ -3243,6 +3272,9 @@ function aiApply(){
     else if(p.k==='legs') a.f.legs=legsStr(v);
     else a.f[p.k]=String(v);
     a.src[p.k]=p.from==='doc'?{site:'documento',em:new Date().toISOString().slice(0,10)}:{site:p.src.site||host(p.src.url),url:p.src.url||'',date:p.src.date||'',tier:p.src.tier}; });
+  const PL=isNew&&R.pernas&&R.pernas.L.length>1?R.pernas.L:null, PV=PL?pernVals():[];
+  if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||''; };
+    setP(a,PL[0],PV[0]); date=PL[0].date; time=PL[0].dep||''; R.pernSet=setP; }
   if(date&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
   const cbox=root.querySelector('[name="aicodes"]');
@@ -3263,6 +3295,8 @@ function aiApply(){
   if(isNew){ let day=R.ctx.day||UI.day; if(date&&DAYS.some(d=>d.iso===date)) day=date;
     const np={act:a.id,day,role:'fixo',slot:'',time:time||'',tag:'',done:false,order:0}; if(EVL[a.cat]){ np.ev='start'; if(!np.time) np.time=evTime(a,'start'); } if(!np.time) np.time=timeOf(a,'start'); np.order=computeOrder(day,np);
     upd['plan.p_'+a.id+'_'+day.slice(8)]=np; UI.open.add('p_'+a.id+'_'+day.slice(8)); }
+  const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j}); delete b.seat; R.pernSet(b,p,PV[j+1]); upd['acts.'+b.id]=b; extra.push(b.id);
+    if(DAYS.some(d=>d.iso===p.date)){ const bp={act:b.id,day:p.date,role:'fixo',slot:'',time:p.dep||timeOf(b,'start'),tag:'',done:false,order:0}; bp.order=computeOrder(p.date,bp); upd['plan.p_'+b.id+'_'+p.date.slice(8)]=bp; } });
   const ed=R.doc&&String(R.doc.endDate||'').slice(0,10);
   if(EVL[a.cat]&&ed&&DAYS.some(d=>d.iso===ed)&&!actPlacements(a.id).some(([,x])=>x.day===ed)&&!Object.keys(upd).some(k=>k==='plan.p_'+a.id+'_'+ed.slice(8))){
     const ep={act:a.id,day:ed,role:'fixo',slot:'',time:evTime(a,'end'),tag:'',done:false,order:0,ev:'end'}; ep.order=computeOrder(ed,ep); upd['plan.p_'+a.id+'_'+ed.slice(8)+'e']=ep; }
@@ -3270,9 +3304,9 @@ function aiApply(){
   if(a.cat==='hotel'&&ed){ const has=iso=>actPlacements(a.id).some(([,x])=>x.day===iso)||Object.entries(upd).some(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id&&v.day===iso);
     const sd=(date&&DAYS.some(d=>d.iso===date))?date:((Object.entries(upd).find(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id)||[])[1]||{}).day||((actPlacements(a.id)[0]||[])[1]||{}).day;
     if(sd) DAYS.filter(d=>d.iso>sd&&d.iso<ed).forEach(d=>{ if(has(d.iso)) return; const mp={act:a.id,day:d.iso,role:'fixo',slot:'',time:'',tag:'',done:false,order:0,ev:'mid'}; mp.order=computeOrder(d.iso,mp); upd['plan.p_'+a.id+'_'+d.iso.slice(8)+'m']=mp; }); }
-  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(isNew?'Card criado com a IA':'Card atualizado com a IA');
+  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(extra.length?(extra.length+1)+' cards criados com a IA, um por perna':isNew?'Card criado com a IA':'Card atualizado com a IA');
   if(keep&&canUpload()){ const fid='f'+uid(); const path=`trips/${tripKey()}/acts/${a.id}/${fid}-${safeName(keep.name)}`;
-    stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ commit({['acts.'+a.id+'.files.'+fid]:Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{})}); toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
+    stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ { const fx=Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{}); commit(Object.fromEntries([a.id].concat(extra).map(id=>['acts.'+id+'.files.'+fid,fx]))); } toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
 }
 /* Avisos no card para campos com divergência ainda em aberto */
 function aiPendChips(a){ const P=a.aiPend||{}; const I=(S.meta&&S.meta.issues)||{};
@@ -4660,7 +4694,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v109';
+const APP_VER='v110';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4874,7 +4908,7 @@ function moneyMask(el){
   try{ el.setSelectionRange(el.value.length,el.value.length); }catch(_){}
 }
 const MONEY_SEL='input.money, #editform input[name="paid"], #editform input[name="est"], input[data-bind$=".paid"], input[data-bind$=".est"]';
-document.addEventListener('input',e=>{ const t=e.target; if(t&&t.matches&&t.matches(MONEY_SEL)) moneyMask(t); if(t&&t.classList&&t.classList.contains('fxin')&&t.tagName==='INPUT'){ const px=t.id.slice(0,2); clearTimeout(t._fx); t._fx=setTimeout(()=>fxSync(px,px==='ex'?(($('#exday')||{}).value||UI.day):UI.day,false),250); } },true);
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.matches&&t.matches(MONEY_SEL)) moneyMask(t); if(t&&t.classList&&t.classList.contains('aipv')&&UI.aiRes&&UI.aiRes.pernas){ const sm=$('#pnsum'); if(sm) sm.innerHTML=pernSumTxt(UI.aiRes); } if(t&&t.classList&&t.classList.contains('fxin')&&t.tagName==='INPUT'){ const px=t.id.slice(0,2); clearTimeout(t._fx); t._fx=setTimeout(()=>fxSync(px,px==='ex'?(($('#exday')||{}).value||UI.day):UI.day,false),250); } },true);
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&(d.classList.contains('xgrp')||d.classList.contains('xsg'))){ UI.exOpen=UI.exOpen||{}; UI.exOpen[d.dataset.xg]=d.open; } },true);
 function dayExpSheet(iso){
   const {acts,ex,total}=dayExpense(iso);
