@@ -1446,6 +1446,7 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .rfb{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 8px;border-radius:12px;background:var(--soft);font-size:13px}.rfb .grow{flex:1;min-width:0}.rfb small{display:block;font-size:11.5px;color:var(--muted)}
 .rfx{position:relative;padding:2px 0 8px 64px}.rfx:before{content:'';position:absolute;left:48.5px;top:0;bottom:0;width:7px;background:var(--gold)}.rfx.last:before{display:none}.rfz{font-size:12px;color:var(--muted);padding:4px 0}
 .rkp i .rkx{font-style:normal;font-weight:800;font-size:14px;color:var(--gold)}.rbp .nm .rkx{font-style:normal;font-weight:800;font-size:13px;color:#8A4B00}
+.mship em{color:var(--muted);font-style:normal;font-size:12px}
 .rsgl{margin:10px 0 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 /* v92: Revisar classificação */
 .clsbak{margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
@@ -2748,7 +2749,7 @@ const legStore = iso => ((S.meta&&S.meta.legs)||{})[dayKey(iso)]||{};
    Depois de uma noite em trânsito, parte da chegada desse trecho. */
 function dayEnds(iso){ const i=DAYS.findIndex(d=>d.iso===iso); const prev=i>0?DAYS[i-1].iso:null; const LG=legsOfTrip();
   const homeN=(lab)=>({kind:'casa',lab,name:'Casa',sub:homeAddr()||'Endereço não cadastrado',g:()=>homeGeo(),miss:()=>{ const g=trip().homeGeo; return !homeAddr()||(g&&g.q===homeAddr()&&g.miss); }});
-  const stayN=(x,lab)=>({kind:'hotel',lab,act:x.a.id,name:x.a.name,sub:(x.a.f||{}).address||x.a.city||'',g:()=>{ geocode(x.a,x.stP[1]); return geoOf(x.a,x.stP[1]); },p:x.stP[1]});
+  const stayN=(x,lab)=>isCruise(x.a)?{kind:'navio',lab,act:x.a.id,name:shipName(x),sub:x.a.name,g:()=>null}:({kind:'hotel',lab,act:x.a.id,name:x.a.name,sub:(x.a.f||{}).address||x.a.city||'',g:()=>{ geocode(x.a,x.stP[1]); return geoOf(x.a,x.stP[1]); },p:x.stP[1]});
   let s=null,e=null;
   if(i<=0) s=homeN('Partida');
   else { const h=stayAt(prev)[0]; const tr=LG.find(l=>l.p.day===prev&&l.arrDay===iso);
@@ -2759,23 +2760,23 @@ function dayEnds(iso){ const i=DAYS.findIndex(d=>d.iso===iso); const prev=i>0?DA
   return {s,e}; }
 function dayNodes(iso,look){
   const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost); const {s,e}=dayEnds(iso); const ls=legStore(iso);
-  const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p); if(a.cat==='parada'&&!(a.f||{}).address) return;
+  const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p); if(a.cat==='parada'&&!(a.f||{}).address) return; if(isCruise(a)&&ev==='mid') return;
     /* Voo, trem, ônibus, barco: um ponto na saída e outro na chegada, ligados pelo próprio trecho. */
     if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)&&(ev==='start'||ev==='')&&(a.f||{}).to){ N.push({kind:'pl',pid,p,a,act:a.id,part:'dep'}); N.push({kind:'pl',pid,p,a,act:a.id,part:'arr'}); }
     else N.push({kind:'pl',pid,p,a,act:a.id}); });
   /* Se o dia já começa no check-out (ou termina no check-in) da mesma hospedagem, não repete o ponto. */
   if(!(N[0]&&s.act&&N[0].act===s.act)) N.unshift(Object.assign({edge:'s'},s));
   if(!(N.length&&e.act&&N[N.length-1].act===e.act&&N[N.length-1].kind==='pl')) N.push(Object.assign({edge:'e'},e));
-  if(look) N.forEach(n=>{ if(n.kind==='pl'){ geocode(n.a,n.p,'in'); geocode(n.a,n.p,'out'); } });
+  if(look) N.forEach(n=>{ if(n.kind==='pl'&&!onShip(n.a,n.p)){ geocode(n.a,n.p,'in'); geocode(n.a,n.p,'out'); } });
   const ok=g=>g&&!g.miss&&g.lat!=null?g:null;
   const gIn=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='arr'?'out':'in'):n.g?n.g():null), gOut=n=>ok(n.kind==='pl'?geoOf(n.a,n.p,n.part==='dep'?'in':'out'):n.g?n.g():null);
   const RMODE={voo:'aviao',trem:'trem',onibus:'onibus',maritimo:'barco'};
   return {N,ls,gIn,gOut,RMODE,ok}; }
 /* v89: trechos entre cards fixos vizinhos, por card de chegada. Mesma conta da Linha do dia (dayNodes, legGet, p.mode). */
-function legMiss(n,side){ if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
+function legMiss(n,side){ if(shipSide(n)) return ''; if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
   const a=n.kind==='pl'?n.a:S.acts[n.act]; if(!a) return ''; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; }
 function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; } const {N,gIn,gOut}=r; const out={};
-  N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; if(n.kind!=='pl'||m.kind!=='pl'||n.part==='arr'||m.pid===n.pid) return;
+  N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; if(n.kind!=='pl'||m.kind!=='pl'||n.part==='arr'||m.pid===n.pid||shipSide(m)||shipSide(n)) return;
     const A=gOut(m), B=gIn(n); const stored=n.p.mode; const van=!stored&&m.part==='arr'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
     const lg=A&&B?legGet(A,B,md):null; const mi=legMiss(n,'in'), mo=legMiss(m,'out');
     out[n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out'}; }); return out; }
@@ -2805,10 +2806,10 @@ function legSave(){ const r=$('#legform'); if(!r) return; const iso=r.dataset.da
   closeSheet(); if(Object.keys(upd).length) commit(upd); }
 let LEGRT=0;
 /* Trechos de todos os dias por modal (Resumo). Sem localização e sem modo escolhido, o trecho não entra. */
-function tripModes(){ const C={}, KM={}, D={}, T={}; let cur='', fr=null, to=null; const nl=n=>!n?'':n.kind==='pl'?n.a.name:(n.name||''); const add=(m,km)=>{ C[m]=(C[m]||0)+1; if(km) KM[m]=(KM[m]||0)+km; D[m]=D[m]||{}; D[m][cur]=(D[m][cur]||0)+1; T[m]=T[m]||{}; (T[m][cur]=T[m][cur]||[]).push({a:nl(fr),b:nl(to),km:km||null,tm:to&&to.kind==='pl'?(to.p.time||''):''}); };
+function tripModes(){ const C={}, KM={}, D={}, T={}; let cur='', fr=null, to=null; const nl=n=>!n?'':n.kind==='pl'?(isCruise(n.a)&&(n.p.ev==='port'||n.p.ev==='aboard')?(n.p.ev==='port'?'Chegada do navio':'Todos a bordo'):n.a.name):(n.name||''); const add=(m,km)=>{ C[m]=(C[m]||0)+1; if(km) KM[m]=(KM[m]||0)+km; D[m]=D[m]||{}; D[m][cur]=(D[m][cur]||0)+1; T[m]=T[m]||{}; (T[m][cur]=T[m][cur]||[]).push({a:nl(fr),b:nl(to),km:km||null,tm:to&&to.kind==='pl'?(to.p.time||''):''}); };
   DAYS.forEach(d=>{ cur=d.iso; let r; try{ r=dayNodes(d.iso,false); }catch(e){ return; } const {N,ls,gIn,gOut,RMODE}=r;
     N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; fr=m; to=n;
-      if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; }
+      if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; } if(shipSide(m)||shipSide(n)) return;
       const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
       const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
       const md=van?'van':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
@@ -2820,13 +2821,14 @@ function modeList(k){ const TM=tripModes(); const v=MODEV[k]||MODEV.carro; const
 function metroSheet(iso,refresh){
   UI.metro=iso; const {N,ls,gIn,gOut,RMODE}=dayNodes(iso,true);
   const routeMin=(a,p)=>{ const f=a.f||{}; const dm=durMin(f.dur||''); if(dm) return dm; const t=x=>{ const m=String(x||'').match(/^(\d{1,2}):(\d{2})/); return m?+m[1]*60+ +m[2]:null; }; const d=t(p.time||f.dep), r=t(f.arr); if(d==null||r==null) return null; let m=r+(arrOff(f,p.day)||0)*1440-d; if(m<0) m+=1440; return m; };
-  const missOf=(n,side)=>{ if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
+  const missOf=(n,side)=>{ if(shipSide(n)) return ''; if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
     const a=n.kind==='pl'?n.a:S.acts[n.act]; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; };
   let tot=0, h='', stn=0;
   N.forEach((n,i)=>{
     if(i&&n.part==='arr'){ const A=gOut(N[i-1]), B=gIn(n); const md=RMODE[n.a.cat]||'carro'; const km=A&&B?hav(A,B):null, mn=routeMin(n.a,n.p); if(km!=null) tot+=km;
       const lb=(MODES.find(x=>x[0]===md)||[0,''])[1]; const gap=km!=null?Math.round(30+18*Math.log(1+km/10)):40;
       h+=`<div class="msg rtl" style="height:${gap}px"><span class="tm"></span><span class="ln"><i style="background:${CAT[n.a.cat].color}"></i></span><span class="d"><span class="rmd" style="--k:${CAT[n.a.cat].color}">${ico(n.a.cat)} ${lb}</span><em>${km!=null?fkm(km):''}${km!=null&&mn?' · ':''}${mn?fmn(mn):''}${km==null&&!mn?'localizando aeroportos…':''}</em></span></div>`; }
+    else if(i&&(shipSide(N[i-1])||shipSide(n))) h+=`<div class="msg mship" style="height:30px"><span class="tm"></span><span class="ln"><i style="background:var(--c-hotel)"></i></span><span class="d"><em>a bordo, sem trajeto</em></span></div>`;
     else if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
       const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
       const lg=(A&&B)?legGet(A,B,md):null; if(lg) tot+=lg.km;
@@ -2838,9 +2840,11 @@ function metroSheet(iso,refresh){
       const off=dep?0:(arrOff(f,p.day)||0); const nm=dep?(a.name):'Chegada · '+(f.to||''); const sb=dep?[f.from?'Saída · '+f.from:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · '):(a.name+(off?' · +'+off+' dia':''));
       h+=`<button class="mst ${p.done?'ok':''}" style="--k:${cat.color}" data-act="geofix" data-id="${a.id}" data-pid="${pid}" data-side="${dep?'in':'out'}"><span class="tm">${esc(dep?(p.time||f.dep||''):(f.arr||''))}</span><span class="nd"><i></i></span><span class="tx"><b>${esc(nm)}</b><small>${esc(sb)}</small></span></button>`; }
     else if(n.kind==='pl'){ stn++; const {a,p,pid}=n; const cat=CAT[a.cat]||CAT.outro; const f=a.f||{}; const gi=geoOf(a,p,'in');
-      const sub=a.cat==='voo'?[f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · '):a.cat==='hotel'?[p.tag||'',f.roomNo?'qto '+f.roomNo:''].filter(Boolean).join(' · '):(p.tag||f.address||'');
+      const sub=onShip(a,p)?['A bordo',f.shipSpot||''].filter(Boolean).join(' · '):a.cat==='voo'?[f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · '):a.cat==='hotel'?[p.tag||'',f.roomNo?'qto '+f.roomNo:''].filter(Boolean).join(' · '):(p.tag||f.address||'');
       const flag=missOf(n,'in')?`<span class="gfl bad">${icn('pin')}corrigir local</span>`:gi&&gi.ap?`<span class="gfl">${icn('pin')}local aproximado</span>`:'';
-      h+=`<button class="mst ${p.done?'ok':''}" style="--k:${cat.color}" data-act="geofix" data-id="${a.id}" data-pid="${pid}"><span class="tm">${esc(p.time||'')}</span><span class="nd"><i></i></span><span class="tx"><b>${esc(a.name)}</b><small>${esc(sub)}</small>${flag}</span></button>`; }
+      const cnm=isCruise(a)&&(p.ev==='port'||p.ev==='aboard')?(p.ev==='port'?'Chegada do navio':'Todos a bordo')+((routeDay(a,p.day)||{}).city?' · '+cityName(routeDay(a,p.day).city):''):a.name;
+      h+=`<button class="mst ${p.done?'ok':''}" style="--k:${cat.color}" data-act="geofix" data-id="${a.id}" data-pid="${pid}"><span class="tm">${esc(p.time||'')}</span><span class="nd"><i></i></span><span class="tx"><b>${esc(cnm)}</b><small>${esc(sub)}</small>${flag}</span></button>`; }
+    else if(n.kind==='navio') h+=`<div class="mst edge" style="--k:${CAT.hotel.color}"><span class="tm"><small>${n.lab}</small></span><span class="nd"><i>${SHIPI}</i></span><span class="tx"><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></span></div>`;
     else { const ic=n.kind==='casa'?'home':n.kind==='hotel'?'':'pin'; const bad=n.kind==='vazio'||(n.kind==='casa'&&n.miss());
       const tgt=n.kind==='casa'?`data-act="homeedit"`:n.act&&n.p?`data-act="geofix" data-id="${n.act}" data-pid="${pidOf(n.p)}"${n.side?` data-side="${n.side}"`:''}`:`data-act="sheetclose"`;
       h+=`<button class="mst edge ${bad?'bad':''}" style="--k:${n.kind==='hotel'?CAT.hotel.color:'var(--ink)'}" ${tgt}><span class="tm"><small>${n.lab}</small></span><span class="nd"><i>${n.kind==='hotel'?ico('hotel'):icn(ic)}</i></span><span class="tx"><b>${esc(n.name)}</b><small>${esc(n.sub)}</small></span></button>`; } });
@@ -3351,7 +3355,7 @@ function dayFlow(iso){ const k=iso+'|'+(FLWC.n||0); if(FLWC[k]) return FLWC[k]; 
       else if(!fx&&arr>n.st) out[n.pid]={k:'over',arr,by:arr-n.st,to:Math.ceil(arr/5)*5,from:pr.pid,lm,ov}; } }
   FLWC[k]=out; return out; }
 function flowHTML(pid,p){ const F=dayFlow(p.day)[pid]; if(!F) return ''; const t=`Chegada prevista <b>${fmtM(F.arr%1440)}</b>`;
-  if(F.k==='late') return `<div class="flown">${NOWCLK}<span>${t}, ${fmtMin(F.by)} depois da hora marcada</span></div>`;
+  if(F.k==='late') return `<div class="flown">${NOWCLK}<span>${t}, ${fmtMin(F.by)} depois ${p.ev==='aboard'?'do Todos a bordo':'da hora marcada'}</span></div>`;
   if(F.k==='tight') return `<div class="flown warn">${NOWCLK}<span>${t}, ${fmtMin(Math.max(0,F.early-F.by))} de folga em vez de ${fmtMin(F.early)}</span></div>`;
   return `<div class="flown">${NOWCLK}<span>${t}, ${fmtMin(F.by)} depois do início</span><button class="pushb" type="button" data-act="flowpush" data-pid="${pid}">Empurrar para ${fmtM(F.to%1440)}</button></div>`; }
 function flowCls(pid,p){ const F=p&&dayFlow(p.day)[pid]; return !F?'':F.k==='tight'?'tight':'clash'; }
@@ -3654,6 +3658,7 @@ function subHTML(a,p){
   else if(a.cat==='refeicao') parts=[f.cuisine, [f.rating?'★ '+f.rating:'',f.priceRange].filter(Boolean).join(' · '), f.hours];
   else if(NEWT.includes(a.cat)){ const ty=f[TYPEK[a.cat]]||''; parts=[a.cat==='compras'?[ty,f.mode==='regiao'&&f.ref?f.ref:''].filter(Boolean).join(' · '):a.cat==='esporte'?[ty,f.class?'com aula':'',f.rent?'aluguel de equipamento':''].filter(Boolean).join(' · '):ty, a.cat==='passeio'?[f.guide?'Com '+f.guide:'',f.to?'Termina em '+f.to:''].filter(Boolean).join(' · '):a.cat==='experiencia'&&f.lang?'Idioma: '+f.lang:a.cat==='encontro'&&f.who?'Com '+f.who:'', f.hours]; }
   else parts=[a.cat==='atracao'?[f.atype,f.hours].filter(Boolean).join(' · '):f.hours, f.sector&&!Object.keys(a.sect||{}).length?'Setor: '+f.sector:''];
+  if(onShip(a,p)) parts.unshift(['A bordo do navio',f.shipSpot||''].filter(Boolean).join(' · '));
   parts=parts.filter(Boolean);
   const li=a.cat==='compras'?String(f.list||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
   return (parts.length?`<p class="csub">${parts.map(esc).join('<br>')}</p>`:'')+(li.length?`<ul class="clist">${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
@@ -3925,7 +3930,7 @@ function cardHTML(pid,p,i,list){
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${flowCls(pid,p)} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
   <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
-  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
+  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
 }
@@ -4068,13 +4073,13 @@ function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayIS
       else if(x.done){ out.push({tipo:'comprar',org:'card',obj:a.name,txt:'Comprado ou reservado'+(a.code?' · '+String(a.code).replace(/^\s*N[ºo]\s*/i,'').slice(0,60)+(String(a.code).length>60?'…':''):''),day:d,pid,cat:a.cat,st:'done'});
         if(a.buy==='done'&&a.cost!=='free'&&canSpend()&&!hideMoney()&&!paidOf(a).tot&&!pkgOf(a)) push({tipo:'comprar',lbl:'Registrar valor',org:'card',key:'val:'+a.id,sig:'val',obj:a.name,txt:'Comprado, falta o valor',day:d,pid,cat:a.cat,act:{a:'spend',id:a.id,l:'Registrar valor'},st:'open'}); } });
     DAYS.filter(d=>d.iso>=td||tripStatus(trip())==='trip').forEach(d=>{ const FL=dayFlow(d.iso); Object.entries(FL).forEach(([pid,f])=>{ if(f.k!=='late') return; const p=S.plan[pid], a=p&&S.acts[p.act]; if(!a) return;
-      push({tipo:'conflito',org:'auto',key:'flow:'+pid,sig:String(f.arr),obj:a.name,txt:`Chegada prevista ${fmtM(f.arr%1440)}, ${fmtMin(f.by)} depois da hora marcada (${fmtM(f.mk%1440)})`,day:d.iso,pid,cat:a.cat,act:{a:'goday',day:d.iso,l:'Abrir o dia'},st:'open'}); }); });
+      const ab=p.ev==='aboard'; push({tipo:'conflito',org:'auto',key:'flow:'+pid,sig:String(f.arr),obj:ab?'Volta ao navio':a.name,txt:ab?`Chegada prevista ao porto ${fmtM(f.arr%1440)}, ${fmtMin(f.by)} depois do Todos a bordo (${fmtM(f.mk%1440)}). Encurte a última atividade em terra.`:`Chegada prevista ${fmtM(f.arr%1440)}, ${fmtMin(f.by)} depois da hora marcada (${fmtM(f.mk%1440)})`,day:d.iso,pid,cat:a.cat,act:{a:'goday',day:d.iso,l:'Abrir o dia'},st:'open'}); }); });
     (DAYS.length?continuity():[]).forEach(w=>push({tipo:'conflito',org:'auto',key:'fit:'+w.day+':'+w.t.slice(0,40),sig:w.t,obj:'Encaixe',txt:w.t,day:w.day,act:{a:'goday',day:w.day,l:'Abrir o dia'},st:'open'}));
     Object.entries(S.plan).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.done||p.nr||p.ghost||!DAYS.some(d=>d.iso===p.day)) return;
       const cs=cardStatus(a,p); if(cs==='bad'){ const closed=avail(a,p.day)==='closed'; const t=closed?'Fechado em '+WD[wdOf(p.day)].toLowerCase()+' ('+fmtDM(p.day)+'), dia em que está no roteiro':'Marcado para '+fmtDM(a.schedDate)+', mas está no roteiro de '+fmtDM(p.day);
         push({tipo:'conflito',org:'auto',key:'bad:'+pid,sig:t,obj:a.name,txt:t,day:p.day,pid,cat:a.cat,act:{a:'edit',pid,l:'Mudar de dia'},st:'open'}); }
       if((p.role==='fixo'||p.role==='sug')&&ACTV.includes(a.cat)&&p.day>=td&&!p.parent){ const f=a.f||{}; const noSt=!p.time&&!timeOf(a,evOf(a,pid,p),p), dur=dayDurMin(a,p);
-        const noAd=!['outro','logistica','encontro','lazer'].includes(a.cat)&&!(a.cat==='esporte'&&f.where!=='outro')&&!f.address&&!(a.mapq&&a.mapq!=='-')&&!(a.geo&&Object.keys(a.geo).length);
+        const noAd=!onShip(a,p)&&!['outro','logistica','encontro','lazer'].includes(a.cat)&&!(a.cat==='esporte'&&f.where!=='outro')&&!f.address&&!(a.mapq&&a.mapq!=='-')&&!(a.geo&&Object.keys(a.geo).length);
         let t=noSt&&!dur?'Sem início e sem duração':noSt?'Sem início · '+hhmm(dur):!dur?'Sem duração':''; if(noAd) t=t?t+' · sem endereço':'Sem endereço';
         if(t) push({tipo:'cadastro',org:'auto',key:'cad:'+pid,sig:[noSt?'ini':'',dur?'':'dur',noAd?'end':''].filter(Boolean).join(','),obj:a.name,txt:t,day:p.day,pid,cat:a.cat,act:noSt?{a:'encx',pid,l:'Encaixar'}:{a:'edit',pid,l:'Completar'},st:'open'}); } }); }
   issues().forEach(x=>{ const a=x.act&&S.acts[x.act]; const pl=a?actPlacements(a.id)[0]:null; const k=issueType(x);
@@ -4553,7 +4558,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v106';
+const APP_VER='v107';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5068,6 +5073,12 @@ const HK={breakfast:'hotel',breakfastHours:'hotel',reception:'hotel',host:'casa'
 const HKIND=[['hotel','Hotel ou pousada'],['casa','Airbnb ou casa'],['cruzeiro','Cruzeiro']];
 const hkind=f=>{ const v=String((f&&f.kind)||'').toLowerCase(); return v==='cruzeiro'||/cruzeiro|cruise|navio/.test(v)?'cruzeiro':v==='casa'||/airbnb|apart|apto|casa|aluguel|flat|loft|chal/.test(v)?'casa':v?'hotel':''; };
 const isCruise=a=>!!a&&a.cat==='hotel'&&hkind(a.f)==='cruzeiro';
+/* v105: dia de cruzeiro (do embarque ao desembarque) e atividade a bordo (f.onboard), que não tem endereço, trajeto nem pendência de local. */
+function cruiseOf(iso){ return stays().find(x=>isCruise(x.a)&&x.st<=iso&&(x.en||x.st)>=iso)||null; }
+const hasCruise=()=>stays().some(x=>isCruise(x.a));
+const onShip=(a,p)=>!!a&&!!p&&!!(a.f||{}).onboard&&ACTV.includes(a.cat)&&!!cruiseOf(p.day);
+const shipName=x=>'A bordo do navio'+(((x&&x.a&&x.a.f)||{}).ship?' '+x.a.f.ship:'');
+const shipSide=n=>!!n&&(n.kind==='navio'||(n.kind==='pl'&&onShip(n.a,n.p)));
 function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat]||[]).filter(([k])=>k!==pk&&k!=='openDays'&&!(k==='hours'&&VENUE.includes(cat))&&!(ROUTE.includes(cat)&&k==='dep')&&!(cat==='carro'&&k===(EDEV==='end'?'dropoffTime':'pickupTime'))&&!(k==='address'&&cat!=='hotel')).map(([k,l])=>{
   if(k==='arrDate'){ const o=arrOff(f,EDDAY); const raw=String(f.arrDate||''); return `<div class="field"><label>Chegada</label><div class="opts">${[[0,'Mesmo dia'],[1,'+1 dia'],[2,'+2 dias']].map(([v,t])=>`<label><input type="radio" name="f_arrOff" value="${v}" ${o===v?'checked':''}>${t}</label>`).join('')}</div>${raw&&!/^\d{4}-\d{2}-\d{2}$/.test(raw)?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:''}</div>`; }
   if(cat==='hotel'&&k==='address') return '';
@@ -5103,7 +5114,8 @@ function syncNew(){ const r=$('#editform'); if(!r) return; const e=r.querySelect
   const se=r.querySelector('[name="sseason"]:checked'); if(se) r.querySelectorAll('[data-season]').forEach(x=>{ x.hidden=x.dataset.season!==se.value; });
   r.querySelectorAll('[data-outro]').forEach(x=>{ const k=x.dataset.outro; const ch=r.querySelector(`[name="f_${k}"]:checked`); x.hidden=!(ch&&isOutro(ch.value)); });
   const md=r.querySelector('[name="f_mode"]:checked'); r.querySelectorAll('[data-mode]').forEach(x=>{ x.style.display=c==='compras'&&md&&md.value===x.dataset.mode?'':'none'; });
-  const loc=r.querySelector('[data-loc]'); if(loc&&loc.dataset.cats.split(',').includes(c)){ const wh=r.querySelector('[name="f_where"]:checked'); loc.style.display=c==='esporte'&&!(wh&&wh.value==='outro')?'none':''; const l=$('#lloc'); if(l) l.textContent=c==='compras'?(md&&md.value==='regiao'?'Região (bairro ou rua)':'Endereço da loja'):(LOCLBL[c]||'Local'); }
+  const abd=r.querySelector('[name="aboard"]:checked'); const onb=!!abd&&abd.value==='1'&&ACTV.includes(c); const ssp=r.querySelector('[data-shipspot]'); if(ssp) ssp.style.display=onb?'':'none';
+  const loc=r.querySelector('[data-loc]'); if(loc&&loc.dataset.cats.split(',').includes(c)){ const wh=r.querySelector('[name="f_where"]:checked'); loc.style.display=onb||(c==='esporte'&&!(wh&&wh.value==='outro'))?'none':''; const l=$('#lloc'); if(l) l.textContent=c==='compras'?(md&&md.value==='regiao'?'Região (bairro ou rua)':'Endereço da loja'):(LOCLBL[c]||'Local'); }
   const te=$('#toevento'); if(te){ const sc=r.querySelector('[name="sched"]:checked'); te.hidden=!(c==='atracao'&&sc&&sc.value==='time'&&[...r.querySelectorAll('[name^="seat_"]')].some(x=>x.value.trim())); }
   if(c==='evento'){ const t=r.querySelector('[name="sched"][value="time"]'); if(t&&!t.checked){ t.checked=true; syncSched(); } } }
 const grp=(t,inner,open,cats)=>`<details class="fgroup" ${open?'open':''} ${cats?`data-cats="${cats}"`:''}><summary>${t}</summary>${inner}</details>`;
@@ -5244,6 +5256,8 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
    ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
+   ${hasCruise()?`<div class="field" data-cats="atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-aboard><label>Onde acontece</label><div class="opts"><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="0" ${(a.f||{}).onboard?'':'checked'}>${icn('pin')}Em terra</label><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="1" ${(a.f||{}).onboard?'checked':''}>${SHIPI}A bordo do navio</label></div><div class="help">A bordo vale nos dias de cruzeiro: sem endereço, sem trajeto e sem pendência de local.</div></div>
+   <div class="field" data-shipspot><label>Onde no navio <small>(opcional)</small></label><input type="text" name="shipspot" value="${esc((a.f||{}).shipSpot||'')}" placeholder="Ex.: Teatro, deck 7" autocomplete="off"></div>`:''}
    <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`);
   const ttl=mode==='place'?'Adicionar ao roteiro?':mode==='edit'?'Editar '+esc(a.name):mode==='root'?'Nova atividade':'Nova atividade em '+dayShort(day0);
   const ban=mode==='place'?(o.fresh?`${esc(a.name)} foi criada. Escolha o dia e o horário, ou deixe fora do roteiro por enquanto. Os campos em dourado valem só para este dia.`:'Os campos em dourado valem só para este dia.'):mode==='root'?'Aqui você cria só a atividade, sem dia. Ao salvar, o app pergunta em que dia e horário colocar.':mode==='new'?`Você está criando a atividade e já adicionando a ${dayShort(day0)}. Os campos em dourado valem só para este dia.`:'';
@@ -5351,7 +5365,10 @@ function saveEdit(){
   if(ROUTE.includes(cat)){ if(tm) f.dep=tm; else delete f.dep; const ao=root.querySelector('[name="f_arrOff"]:checked'); if(ao){ const o=+ao.value; if(o>0) f.arrDate=isoAdd(dday,o); else delete f.arrDate; } }
   if(cat==='carro'){ const k=ev==='end'?'dropoffTime':'pickupTime'; if(tm) f[k]=tm; else delete f[k]; }
   { const lc=g('aloc').trim(); const oldLoc=((old.f||{}).address)||(old.mapq&&old.mapq!=='-'?old.mapq:'');
-    if(ACTV.concat('hotel').includes(cat)){ if(lc&&!(cat==='esporte'&&f.where!=='outro')) f.address=lc; else delete f.address; } EDLOC=lc!==oldLoc; }
+    if(ACTV.concat('hotel').includes(cat)){ if(lc&&!(cat==='esporte'&&f.where!=='outro')) f.address=lc; else delete f.address; } EDLOC=lc!==oldLoc;
+    /* v105: a bordo do navio */
+    const ob=root.querySelector('[name="aboard"]:checked'); const was=old.f||{};
+    if(ob?ob.value==='1'&&ACTV.includes(cat):!!was.onboard){ f.onboard='sim'; const sp=ob?g('shipspot').trim():String(was.shipSpot||''); if(sp) f.shipSpot=sp; } }
   const wd=[...root.querySelectorAll('input[name="wd"]:checked')].map(e=>+e.value).sort();
   let openH=null; if(root.querySelector('[name="oh_a_1"]')){ openH={}; wd.forEach(i=>{ const x=(root.querySelector(`[name="oh_a_${i}"]`)||{}).value||'', y=(root.querySelector(`[name="oh_b_${i}"]`)||{}).value||''; openH[i]=x?(y?x+'–'+y:x):''; }); if(!wd.length) openH=null;
     if(VENUE.includes(cat)){ const vals=[...new Set(Object.values(openH||{}))]; if(openH&&vals.length===1&&vals[0]) f.hours=vals[0]; else if(openH&&Object.values(openH).some(Boolean)) f.hours=openHText({openH}); else if(openH) delete f.hours; } }
@@ -5775,6 +5792,7 @@ document.addEventListener('change',e=>{
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); syncNew(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); const ef=$('#editform'); ef.querySelectorAll('input[name^="f_"],select[name^="f_"],textarea[name^="f_"]').forEach(i=>{ const k=i.name.slice(2); if(i.type==='radio'){ if(i.checked) EDF[k]=chipVal(ef,k); return; } if(/_x$/.test(k)) return; const v=i.type==='checkbox'?(i.checked?'sim':''):i.value; if(v) EDF[k]=v; else delete EDF[k]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
   if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
+  if(el.name==='aboard'&&el.closest('#editform')){ syncCat(); return; }
   if(el.name==='lgm'&&el.closest('#legform')){ const f=$('#legform'); const L=dayLegs(f.dataset.day); const x=L[f.dataset.pid]; if(x){ $('#legres').innerHTML=legResHTML(x,el.value); $('#leghelp').innerHTML=legHelp(f.dataset.day,el.value); } return; }
   if(el.name&&el.name.startsWith('rk_')&&el.closest('#routeform')){ const b=el.closest('.rtx').querySelector('.rport'); if(b) b.style.display=el.value==='porto'?'':'none'; return; }
   if(el.closest&&el.closest('#editform')&&(el.name==='sseason'||/^f_/.test(el.name)||/^seat_/.test(el.name))){ syncNew(); if(el.name==='f_ctype') syncCat(); }
