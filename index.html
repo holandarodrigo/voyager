@@ -399,6 +399,18 @@ nav.nav .bdg{position:absolute;top:1px;left:calc(50% + 8px);background:var(--gol
 .spent small{font-weight:600;opacity:.8}
 .spendb{min-height:40px;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);border:1px dashed color-mix(in srgb,var(--muted) 55%,var(--line));border-radius:8px;padding:4px 9px}
 .money{font-size:26px!important;font-weight:800;font-variant-numeric:tabular-nums}
+.acci{border-radius:16px}
+.acci>button{align-items:center;gap:12px;padding:12px 14px}
+.acci .aic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.acci .aic .icn svg{width:20px;height:20px}
+.acci .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.acci .grow b{font-size:16px;font-weight:700}
+.acci .grow small{font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.acci .aval{font-family:var(--serif);font-weight:var(--serifw);font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acci .achv{color:var(--muted);flex:none;display:flex}.acci .achv .icn svg{width:18px;height:18px}
+.exst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.exst>*{background:var(--soft);border:0;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-align:left;color:var(--ink);font:inherit}
+.exst small{font-size:12px;color:var(--muted);line-height:1.3}.exst b{font-family:var(--serif);font-weight:var(--serifw);font-size:18px;font-variant-numeric:tabular-nums}
 .extop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 0 10px}
 .extop b{font-size:28px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums}
 .extop span{font-size:13px;color:var(--muted)}
@@ -4008,7 +4020,7 @@ function cardHTML(pid,p,i,list){
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${flowCls(pid,p)} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?' · custo já somado lá':''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?(stayNightsOf(a).length>1?' · custo dividido pelas noites':' · custo já somado lá'):''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
   <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
@@ -4465,13 +4477,24 @@ function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideM
   <div class="gr"><div><small>EMBARQUE</small><b>${fmtDM(T.start)}</b></div><div><small>RETORNO</small><b>${fmtDM(T.end)}</b></div><div><small>DURAÇÃO</small><b>${DAYS.length} DIAS</b></div><div><small>VIAJANTES</small><b>${tv||'—'}</b></div><div><small>TRANSPORTES</small><b>${nv}</b>${TKC.length?`<span class="rtk">${TKC.map(c=>`<span title="${esc(MODEV[c][2])}">${modeIco(c)}${R.tk[c]}</span>`).join('')}</span>`:''}</div><div><small>NOITES</small><b>${R.nights}</b></div></div>
   <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> sugest${R.fam[fk][1]===1?'ão':'ões'}</small>`:''}</div>`).join('')}</div>
   ${money?`<button class="tt" data-act="extrato"><span><small>TOTAL DA VIAGEM${B?' · SALDO '+fmtBRL(B.saldo):''}</small><br><b>${fmtBRL(TT.total)}</b></span>${svgI('m9 6 6 6-6 6')}</button>`:''}</div>`; }
+/* v109: menu Informações gerais com ícone de linha, resumo de uma linha e seta (aprovado: I6). */
+const INFO_IC={despesas:'receipt',resumo:'st_trip',custos:'coin',viajantes:'users',issues:'search'};
+const stripEmo = t => String(t||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'');
+function accI(id,ic,title,sub,val,html){ const o=UI.infoOpen[id];
+  return `<section class="acc acci"><button data-act="infoacc" data-v="${id}" aria-expanded="${o?'true':'false'}"><span class="aic">${icn(ic)}</span><span class="grow"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${val?`<span class="aval">${val}</span>`:''}<span class="achv">${icn(o?'up':'down')}</span></button>${o?`<div class="ab">${html}</div>`:''}</section>`; }
+function infoSub(x){ const {N}=tripNights();
+  if(x.id==='resumo') return `${DAYS.length} ${DAYS.length>1?'dias':'dia'} · ${N} ${N>1?'noites':'noite'}`;
+  if(x.kind==='cost'){ const C=fixedCost(); return 'Total dos fixos '+fmtBRL(C.tp+C.te); }
+  if(x.kind==='trav'){ const t=travelers().length; return t?`${t} ${t>1?'viajantes':'viajante'}`:'Nenhum viajante cadastrado'; }
+  const l=String(x.b||'').split('\n').map(z=>z.replace(/[#*_>`\[\]-]+/g,' ').replace(/\s+/g,' ').trim()).find(Boolean)||'';
+  return l?esc(l.length>46?l.slice(0,44)+'…':l):'Sem texto ainda'; }
 function infoView(){
   const checks=S.meta.checks||{};
   const groups={}; confirmItems().forEach(x=>{(groups[x.g]=groups[x.g]||[]).push([x.id,x.t]);});
   const confHTML=Object.entries(groups).map(([g,items])=>`<div class="lblg">${esc(g)}</div>`+items.map(([id,t])=>`<label class="chkrow ${checks[id]?'is-on':''}"><input type="checkbox" data-bind="meta.checks.${id}" ${checks[id]?'checked':''}><span>${esc(t)}</span></label>`).join('')).join('');
   const TT=tripExpense();
   let h='<h2 class="sec">Informações gerais</h2>';
-  if(!hideMoney()) h+='<div id="despesas">'+acc('despesas','Despesas realizadas · '+fmtBRL(TT.total),despesasHTML())+'</div>';
+  if(!hideMoney()){ const tn=tripNights(); h+='<div id="despesas">'+accI('despesas','receipt','Despesas realizadas',TT.total?`${fmtBRL(TT.total/tn.n)} por noite · ${tn.now?tn.n+' de '+tn.N:tn.N} ${tn.N>1?'noites':'noite'}`:'Nenhum gasto lançado',TT.total?fmtBRL(TT.total):'',despesasHTML())+'</div>'; }
   infoSections().filter(x=>!(x.kind==='cost'&&hideMoney())&&x.kind!=='issues').forEach(x=>{
     const body = x.id==='resumo' ? resumoHTML()+(x.b?`<div style="margin-top:12px">${md(x.b)}</div>`:'')+`<div class="btns"><button class="btn" data-act="editinfo" data-v="resumo">Editar texto do resumo</button></div>`
       : x.kind==='issues'
@@ -4479,7 +4502,7 @@ function infoView(){
       : x.kind==='cost' ? costHTML()
       : x.kind==='trav' ? travHTML()
       : md(x.b)+`<div class="btns"><button class="btn" data-act="editinfo" data-v="${esc(x.id)}">✏️ Editar seção</button></div>`;
-    h+=acc(x.id,esc(x.t),body);
+    h+=accI(x.id,INFO_IC[x.id]||INFO_IC[x.kind]||'doc',esc(stripEmo(x.t))||'Seção',infoSub(x),'',body);
   });
   if(canEdit()) h+=`<div class="btns" style="margin:4px 0 12px"><button class="btn" data-act="newinfo">＋ Nova seção</button></div>`;
   return h;
@@ -4637,7 +4660,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v108';
+const APP_VER='v109';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4704,8 +4727,16 @@ function expExtras(iso){ if(hideMoney()) return [];
   const m=((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{};
   return Object.entries(m).map(([id,e])=>({id,priv:!!(e&&e.priv),d:(e&&e.d)||'Outras despesas',v:+(e&&e.v)||0,ts:(e&&e.ts)||0,k:exKind(e||{}),a:(e&&e.a&&S.acts[e.a])?e.a:'',cur:(e&&e.cur)||'BRL',vo:e&&e.vo,rc:!!(e&&e.rc)})).filter(e=>e.v>0&&!(e.priv&&restrictMoney())).sort((a,b)=>a.ts-b.ts);
 }
+/* v109: hospedagem por noite. O valor da reserva é dividido pelas noites (do check-in à véspera do check-out) e cada dia
+   leva uma diária nos Gastos do dia e no Extrato por Dia. Por Categoria e por Atividade a reserva continua inteira. */
+function stayNightsOf(a){ if(!a||a.cat!=='hotel') return []; const pl=actPlacements(a.id).filter(([,p])=>!p.ghost); if(pl.length<2) return [];
+  const s0=pl[0][1].day, e0=pl[pl.length-1][1].day, L=[]; for(let d=s0; d<e0&&L.length<400; d=isoAdd(d,1)) L.push(d); return L; }
+function splitNights(x){ const N=stayNightsOf(x.a); if(N.length<2) return [x]; const c=Math.round(x.v*100), q=Math.floor(c/N.length);
+  return N.map((d,i)=>Object.assign({},x,{day:d,v:(i===N.length-1?c-q*(N.length-1):q)/100,night:i+1,nights:N.length})); }
+const expActsDaily = () => expActs().flatMap(splitNights);
+const nightLbl = x => x.nights?' · diária '+x.night+' de '+x.nights:'';
 function dayExpense(iso){
-  const acts=expActs().filter(x=>x.day===iso), ex=expExtras(iso);
+  const acts=expActsDaily().filter(x=>x.day===iso), ex=expExtras(iso);
   return {acts,ex,total:acts.reduce((s,x)=>s+x.v,0)+ex.reduce((s,e)=>s+e.v,0)};
 }
 function tripExpense(){
@@ -4743,7 +4774,7 @@ function spendHTML(a,p){ if(hideMoney()||(a.priv&&restrictMoney())) return ''; i
   if(!v&&pkgOf(a)) return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Pago no pacote · ${esc(pkgOf(a).name)}${xt?` <small>· extras ${fmtBRL(xt)}</small>`:''}</button>`;
   if(!v&&!xt) return `<button class="spendb" data-act="spend" data-id="${a.id}">＋ Lançar gasto</button>`;
   const fd=firstDay(a.id);
-  return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Gasto ${fmtBRL(v+xt)}${xt?` <small>· ${v?fmtBRL(v)+' + ':''}extras ${fmtBRL(xt)}</small>`:''}${fd&&fd!==p.day&&v?` <small>· somado em ${dayShort(fd)}</small>`:''}</button>`;
+  return `<button class="spent" data-act="spend" data-id="${a.id}" aria-label="Editar gasto">✓ Gasto ${fmtBRL(v+xt)}${xt?` <small>· ${v?fmtBRL(v)+' + ':''}extras ${fmtBRL(xt)}</small>`:''}${stayNightsOf(a).length>1&&v?` <small>· ${stayNightsOf(a).length} diárias de ${fmtBRL(v/stayNightsOf(a).length)}</small>`:fd&&fd!==p.day&&v?` <small>· somado em ${dayShort(fd)}</small>`:''}</button>`;
 }
 function spendView(a){ const v=parseBRL(a.paid)+exLinked(a.id); if(!parseBRL(a.paid)&&pkgOf(a)) return `<span class="spent">Pago no pacote · ${esc(pkgOf(a).name)}</span>`; return v?`<span class="spent">Gasto ${fmtBRL(v)}</span>`:''; }
 /* v95: card pago dentro de um pacote. O valor fica no card principal; este só aponta para ele. */
@@ -4753,7 +4784,7 @@ function pkgSheet(id){ const a=S.acts[id]; if(!a) return; const L=Object.values(
   openSheet(`<h3>Incluído em um pacote</h3><p class="help" style="margin:-4px 0 12px">${esc(a.name)} foi pago junto com outro card. Escolha o card que tem o valor do pacote. Nada é dividido: este card só passa a mostrar onde foi pago.</p>${L.length?L.map(({x,d})=>`<button class="exr" data-act="pkgset" data-id="${id}" data-v="${x.id}"><span class="xic" style="--c:${(CAT[x.cat]||CAT.outro).color}">${ico(x.cat)}</span><span class="grow">${esc(x.name)}<small>${d?dayShort(d)+' · ':''}${esc(tLabel(x.cat))}</small></span><b>${fmtBRL(parseBRL(x.paid))}</b></button>`).join(''):'<div class="empty">Nenhum card com valor lançado ainda. Lance o valor do pacote no card principal primeiro.</div>'}<div class="btns" style="margin-top:12px"><button class="btn" data-act="spend" data-id="${id}">Voltar</button></div>`); }
 function spendSheet(id){
   const a=S.acts[id]; if(!a) return; const cur=parseBRL(a.paid), fd=firstDay(id);
-  openSheet(`<h3>${esc(a.name)}</h3><p class="help" style="margin:-4px 0 12px">Valor gasto de fato${fd?`. Entra nos gastos de ${dayShort(fd)}`:''}, feita ou não a atividade.</p>
+  openSheet(`<h3>${esc(a.name)}</h3><p class="help" style="margin:-4px 0 12px">Valor gasto de fato, feita ou não a atividade${stayNightsOf(a).length>1?`. Nos gastos de cada dia entra uma diária: o total dividido por ${stayNightsOf(a).length} noites`:fd?`. Entra nos gastos de ${dayShort(fd)}`:''}.</p>
   ${fxBlockHTML('sp',a.paidCur||(cur?'BRL':dayCur(fd||UI.day)),a.paidCur&&a.paidCur!=='BRL'?a.paidVo:(cur||''),a.paidFx||'')}
   <button class="btn" style="width:100%;margin:-2px 0 10px" data-act="extraon" data-id="${id}">＋ Gasto extra ligado a esta atividade</button>
   ${cur?(pkgKids(id).length?`<div class="pkgnow">Pacote: inclui ${pkgKids(id).map(x=>esc(x.name)).join(', ')}</div>`:''):pkgOf(a)?`<div class="pkgnow"><span class="grow">Pago no pacote · <b>${esc(pkgOf(a).name)}</b></span><button class="btn" data-act="pkgdel" data-id="${id}">Desfazer</button></div>`:`<button class="btn" style="width:100%;margin:-2px 0 10px" data-act="pkgpick" data-id="${id}">Incluído em um pacote</button>`}
@@ -4848,15 +4879,15 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.classList&&(d.
 function dayExpSheet(iso){
   const {acts,ex,total}=dayExpense(iso);
   let h=`<h3>Gastos de ${dayShort(iso)}</h3><div class="extop"><span>Total do dia</span><b>${fmtBRL(total)}</b></div>`;
-  h+=acts.map(x=>`<button class="exr" data-act="spend" data-id="${x.a.id}"><span class="grow">${esc(x.a.name)}<small>${actUnused(x.a.id)?'<em class="unu">não utilizado</em> · ':''}${EXCAT[x.a.cat]||'Outros'}</small></span><b>${fmtBRL(x.v)}</b></button>`).join('');
+  h+=acts.map(x=>`<button class="exr" data-act="spend" data-id="${x.a.id}"><span class="grow">${esc(x.a.name)}<small>${actUnused(x.a.id)?'<em class="unu">não utilizado</em> · ':''}${x.nights?'Diária '+x.night+' de '+x.nights:(EXCAT[x.a.cat]||'Outros')}</small></span><b>${fmtBRL(x.v)}</b></button>`).join('');
   h+=ex.map(e=>`<button class="exr" data-act="extraedit" data-day="${iso}" data-id="${e.id}"><span class="grow">${esc(e.d)}<small>${exK(e.k)[2]}${e.a&&S.acts[e.a]?' · '+esc(S.acts[e.a].name):''} · toque para editar</small></span><b>${fmtBRL(e.v)}</b></button>`).join('');
   if(!acts.length&&!ex.length) h+='<div class="empty">Nada lançado neste dia.</div>';
   h+=`<div class="btns"><button class="btn mny" data-act="extra" data-day="${iso}">💸 Outra despesa</button><button class="btn mnyo" data-act="extrato">🧾 Extrato da viagem</button></div>`;
   openSheet(h);
 }
 /* Extrato: três leituras (categoria, atividade, dia) e três ordens (data, maior valor, menor valor). */
-function expItems(){ const L=[];
-  expActs().forEach(x=>L.push({t:'card',un:actUnused(x.a.id),id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:pkgKids(x.a.id).length?'Pacote: '+[x.a.name].concat(pkgKids(x.a.id).map(y=>y.name)).join(' + '):x.a.name,ts:0}));
+function expItems(daily){ const L=[];
+  (daily?expActsDaily():expActs()).forEach(x=>L.push({t:'card',un:actUnused(x.a.id),id:x.a.id,a:x.a.id,day:x.day||'',v:x.v,k:CARDX[x.a.cat]||'outros',d:(pkgKids(x.a.id).length?'Pacote: '+[x.a.name].concat(pkgKids(x.a.id).map(y=>y.name)).join(' + '):x.a.name)+nightLbl(x),ts:x.night||0}));
   DAYS.forEach(d=>expExtras(d.iso).forEach(e=>L.push({t:'ex',id:e.id,a:e.a,day:d.iso,v:e.v,k:e.k,d:e.d,ts:e.ts||1,cur:e.cur,vo:e.vo,priv:e.priv,rc:!!e.rc})));
   return L; }
 const isCarCost = x => x.k==='carro' || (CARK.includes(x.k)&&x.a&&S.acts[x.a]&&S.acts[x.a].cat==='carro');
@@ -4918,7 +4949,7 @@ function despesasHTML(){
   const L=expItems(); const T=sumV(L); const so=exSorter(); const V=UI.exV||'cat'; const byV=(UI.exS==='asc')?(a,b)=>a[1]-b[1]:(a,b)=>b[1]-a[1];
   const catOf=x=>exK(x.k)[1];
   const C=XCAT.map(c=>[c,sumV(L.filter(x=>catOf(x)===c[0]))]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-  let h=`<div class="extop"><span>Total realizado na viagem</span><b>${fmtBRL(T)}</b></div>`; { const U=L.filter(x=>x.un); if(U.length) h+=`<div class="unul">Inclui <b>${fmtBRL(sumV(U))}</b> pago${U.length>1?'s':''} e não utilizado${U.length>1?'s':''}: ${U.map(x=>esc(x.d)).join(', ')}</div>`; }
+  let h=`<div class="extop"><span>Total realizado na viagem</span><b>${fmtBRL(T)}</b></div>`+exStatsHTML(L,T); { const U=L.filter(x=>x.un); if(U.length) h+=`<div class="unul">Inclui <b>${fmtBRL(sumV(U))}</b> pago${U.length>1?'s':''} e não utilizado${U.length>1?'s':''}: ${U.map(x=>esc(x.d)).join(', ')}</div>`; }
   if(C.length) h+=`<div class="xbars">${C.map(([c,v])=>`<i style="flex:${v};background:${c[3]}"></i>`).join('')}</div><div class="xleg">${C.map(([c,v])=>`<button type="button" data-act="exopen" data-v="${c[0]}"><i style="background:${c[3]}"></i>${c[1]} ${Math.round(v/T*100)}%</button>`).join('')}</div>`;
   h+=`<div class="xctl"><div class="seg">${[['cat','Categoria'],['act','Atividade'],['dia','Dia']].map(([k,l])=>`<button class="${V===k?'on':''}" data-act="exview" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="seg">${[['data','Data'],['desc','Maior'],['asc','Menor']].map(([k,l])=>`<button class="${(UI.exS||'data')===k?'on':''}" data-act="exsort" data-v="${k}">${l}</button>`).join('')}</div></div><div class="xall"><button type="button" data-act="exall" data-v="1">Expandir tudo</button><button type="button" data-act="exall" data-v="0">Recolher tudo</button></div>`;
@@ -4941,13 +4972,26 @@ function despesasHTML(){
       const sub=k==='_'?'Sem centro de custo: carro particular, avulsos':[pr.length?'reserva '+fmtBRL(sumV(pr)):'',ex.length?ex.length+' extra'+(ex.length>1?'s':'')+' '+fmtBRL(sumV(ex)):''].filter(Boolean).join(' · ');
       h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['a'+k]?'open':''} data-xg="a${k}"><summary>${k==='_'?xIco('out'):`<span class="xic" style="--c:${(CAT[a.cat]||CAT.outro).color}">${ico(a.cat)}</span>`}<span class="grow">${k==='_'?'Sem atividade':esc(a.name)}<small>${sub}</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${xByCat(R,so,'sa'+k)}</details>`; });
   } else {
-    let days=DAYS.map(d=>[d.iso,sumV(L.filter(x=>x.day===d.iso))]).filter(([,v])=>v>0);
+    const LD=expItems(true); let days=DAYS.map(d=>[d.iso,sumV(LD.filter(x=>x.day===d.iso))]).filter(([,v])=>v>0);
     if(UI.exS&&UI.exS!=='data') days.sort(byV);
-    days.forEach(([iso,v])=>{ const R=L.filter(x=>x.day===iso); h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['d'+iso]?'open':''} data-xg="d${iso}"><summary><span class="grow">${dayShort(iso)}<small>${R.length} lançamento${R.length>1?'s':''}</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${xByCat(R,so,'sd'+iso,'dia')}</details>`; });
-    const orphan=L.filter(x=>!DAYS.some(d=>d.iso===x.day)); if(orphan.length) h+=`<details class="xgrp" data-xg="dfora"><summary><span class="grow">Fora do roteiro</span><b>${fmtBRL(sumV(orphan))}</b></summary>${orphan.sort(so).map(x=>exRow(x,'dia')).join('')}</details>`;
+    days.forEach(([iso,v])=>{ const R=LD.filter(x=>x.day===iso); h+=`<details class="xgrp" ${UI.exOpen&&UI.exOpen['d'+iso]?'open':''} data-xg="d${iso}"><summary><span class="grow">${dayShort(iso)}<small>${R.length} lançamento${R.length>1?'s':''}</small></span><b>${fmtBRL(v)}</b>${XCHEV}</summary>${xByCat(R,so,'sd'+iso,'dia')}</details>`; });
+    const orphan=LD.filter(x=>!DAYS.some(d=>d.iso===x.day)); if(orphan.length) h+=`<details class="xgrp" data-xg="dfora"><summary><span class="grow">Fora do roteiro</span><b>${fmtBRL(sumV(orphan))}</b></summary>${orphan.sort(so).map(x=>exRow(x,'dia')).join('')}</details>`;
   }
   return h+'<p class="help" style="margin-top:8px">Cada gasto tem uma categoria (o que foi comprado) e, se quiser, um centro de custo (a atividade, a hospedagem ou o carro alugado). Categoria soma por tipo de gasto; Atividade soma pelo centro de custo.</p>';
 }
+/* v109: noites para a média. Viagem em andamento: só as noites já passadas. */
+function tripNights(){ if(!DAYS.length) return {n:1,N:1,now:false}; const N=Math.max(1,DAYS.length-1), s0=DAYS[0].iso, td=todayISO();
+  if(td>s0&&td<DAYS[DAYS.length-1].iso) return {n:Math.max(1,Math.min(N,isoDiff(td,s0))),N,now:true}; return {n:N,N,now:false}; }
+/* v109: estatísticas embaixo do total (A por noite, B por noite sem passagens aéreas, C por pessoa, E dia mais caro). */
+function exStatsHTML(L,T){ if(!T) return ''; const {n,N,now}=tripNights(); const nl=now?`${n} de ${N} noites, até hoje`:`${N} ${N>1?'noites':'noite'}`;
+  const air=sumV(L.filter(x=>x.k==='aereo')), tv=travelers().length;
+  const byD={}; expItems(true).forEach(x=>{ if(x.day) byD[x.day]=(byD[x.day]||0)+x.v; }); const top=Object.entries(byD).sort((a,b)=>b[1]-a[1])[0];
+  const st=(l,v,sub,attr)=>`<${attr?'button type="button" '+attr:'div'}><small>${l}</small><b>${fmtBRL(v)}</b><small>${sub}</small></${attr?'button':'div'}>`;
+  let h=st('Por noite',T/n,nl);
+  if(air>0) h+=st('Por noite sem passagens',(T-air)/n,`sem ${fmtBRL(air)} de passagens aéreas`);
+  if(tv>1) h+=st('Por pessoa',T/tv,`${tv} viajantes · ${fmtBRL(T/tv/n)} por noite`);
+  if(top) h+=st('Dia mais caro',top[1],dayShort(top[0]),`data-act="dayexp" data-day="${top[0]}"`);
+  return `<div class="exst">${h}</div>`; }
 function goExtrato(){
   closeSheet(); UI.tab='info'; UI.infoOpen.despesas=true; saveUI(); render();
   setTimeout(()=>{ const el=$('#despesas'); if(el) el.scrollIntoView({block:'start'}); },60);
