@@ -1463,6 +1463,26 @@ nav.nav .bdg{top:6px;left:calc(50% + 7px);line-height:1.5}
 .clsr .cb{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-weight:700;font-size:13px}
 .clsr .cb.ok{background:var(--c);border-color:var(--c);color:var(--onc)}
 .clsr.done{opacity:.6}
+.clsr .grow small.clswhy{color:var(--ink);opacity:.85}
+.clsr.lim{align-items:flex-start}
+.clsdir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
+.clsdir .cb{display:inline-flex;align-items:center;gap:6px}
+.clsdir .cb .ico{background:var(--onc);color:var(--c);width:18px;height:18px}.clsdir .cb .ico svg{width:13px;height:13px;stroke:var(--c)}
+.clsdir small{flex-basis:100%;margin-top:0!important}
+.clsai{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin:0 0 12px;padding:12px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--field));color:var(--ink);font:inherit;font-size:16px}
+.clsai span,.clsai{flex-direction:row}.clsai span{display:flex;flex-direction:column;gap:2px}.clsai b{font-size:14.5px}.clsai small{font-size:12.5px;color:var(--muted);line-height:1.4}
+div.clsai{flex-direction:column;gap:2px}
+.aicls{margin:0 0 12px;padding:10px 12px 12px;border-radius:14px;background:var(--soft)}
+.aiclsh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.aiclso{position:relative;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-top:8px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--line));background:var(--field);color:var(--ink)}
+.aiclso input{position:absolute;opacity:0;pointer-events:none}
+.aiclso .ico{flex:none;background:var(--c);color:var(--onc)}
+.aiclso .grow{display:flex;flex-direction:column;min-width:0}.aiclso b{font-size:14.5px}.aiclso small{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.aiclso:has(input:checked){background:var(--c);border-color:var(--c);color:var(--onc)}
+.aiclso:has(input:checked) small{color:var(--onc);opacity:.85}
+.aiclso:has(input:checked) .ico{background:var(--onc);color:var(--c)}.aiclso:has(input:checked) .ico svg{stroke:var(--c)}
+.aiclsx{margin-top:10px;background:none;border:0;padding:0;color:var(--info);font:inherit;font-weight:700;font-size:13.5px}
+.aiclsp{margin-top:4px}
 .pkgnow{display:flex;align-items:center;gap:10px;margin:-2px 0 10px;font-size:13.5px;color:var(--muted)}
 .pkgnow b{color:var(--ink)}
 .pkgnow .grow{flex:1;min-width:0}
@@ -3043,7 +3063,7 @@ async function leitExport(){ if(!CLOUD.ready){ toast('Precisa estar conectado à
 function aiFieldKeys(cat){ return (FIELDS[cat]||[]).map(x=>x[0]); }
 /* Pendências sugeridas pela leitura: só Confirmar ou Decidir, texto curto, no máximo 3. */
 function aiPendL(d){ return ((d&&d.pend)||[]).filter(x=>x&&x.t).map(x=>({k:/decid|escolh/i.test(String(x.k||''))?'decidir':'confirmar',t:(t=>t.charAt(0).toUpperCase()+t.slice(1))(String(x.t).trim().replace(/^(confirmar|decidir)\s+(se\s+)?/i,m=>/se\s*$/i.test(m)?'Se ':'').slice(0,160))})).slice(0,3); }
-function aiReadPrompt(cat,known){
+function aiReadPrompt(cat,known,R0){
   const cats=Object.entries(CAT).filter(([k])=>k!=='parada').map(([k,v])=>k+' ('+v.label+')').join(', ');
   const trav=travelers().map(t=>t.nome).join('; ');
   return `Você extrai dados de um documento de viagem (passagem, voucher, reserva, ingresso ou comprovante) para preencher um card.
@@ -3054,7 +3074,8 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
-${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}`;
+${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}
+${(!cat||CLSAI.includes(cat))?'Se o documento for de uma atividade (não transporte nem hospedagem), '+clsAsk(R0||{cat:cat||'atracao',catAuto:!cat,f:{},details:[]}):''}`;
 }
 function aiWebPrompt(a,need){
   const city=a.city||dayPlace((actPlacements(a.id)[0]||[,{day:DAYS[0].iso}])[1].day).city||trip().city||'';
@@ -3063,8 +3084,7 @@ function aiWebPrompt(a,need){
 Campos: ${keys}. "openH" é um objeto com o horário de cada dia da semana em que abre, chave 0=domingo ... 6=sábado e valor "HH:MM–HH:MM" (dia fechado fica de fora). "openX" é um objeto só com datas especiais entre ${trip().start||''} e ${trip().end||''} (feriados, véspera de Natal e Ano-Novo), chave "AAAA-MM-DD" e valor "HH:MM–HH:MM" ou "" se fechar; sem data especial, deixe de fora. "ageFree"/"ageHalf" são idades máximas para grátis e meia/infantil.
 Fontes, por ordem de confiança: 1) site oficial, perfil oficial ou órgão público; 2) Google Maps/perfil da empresa, Tripadvisor, Booking, bilheterias oficiais; 3) imprensa e guias de viagem; 4) blogs e fóruns.
 Para cada campo, traga até 3 fontes com o valor que CADA uma informa e a data da informação. Se fontes boas discordarem, marque "conflict": true. Não invente: campo sem fonte fica de fora.
-${CLSAI.includes(a.cat)?`Diga também que tipo de programa é, fora de "fields", em "tipo": "código|subtipo". Códigos: atracao (lugar para visitar, pago ou grátis, inclusive mirante), evento (show ou espetáculo com hora marcada; restaurante temático ou jantar com show vai em atracao, tipo Restaurante temático), passeio (se mover é o programa), lazer (tempo solto sem visita: praia, piscina, parque ou praça, rio, lago ou cachoeira para banho), experiencia (degustação, oficina, aula conduzida), refeicao (restaurante; música ao vivo sem ingresso continua restaurante), noite, compras, bemestar. Tipo de passeio inclui Safári, Lancha ou airboat, Helicóptero ou ultraleve; experiência inclui Direção e Tiro. Subtipo de atracao: Parque temático, Parque aquático, Parque de neve, Parque natural ou jardim, Zoológico ou aquário, Fazendinha, Museu, Exposição, Castelo ou palácio, Igreja ou templo, Fábrica ou vinícola, Casa temática, Restaurante temático, Mirante ou torre, Cachoeira ou caverna; de evento: Show, Teatro, Jogo, Festival; de lazer: Praia, Piscina, Parque, Mirante; de experiencia: Culinária, Degustação, Oficina; de passeio: A pé, Tour guiado, Teleférico panorâmico, Trem turístico, Barco ou catamarã.
-`:''}Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
+${CLSAI.includes(a.cat)||a.catAuto?clsAsk(a)+' O campo "tipo" fica fora de "fields".\n':''}Responda SÓ com JSON: {"fields":{"chave":{"value":"valor escolhido","sources":[{"site":"dominio.com","url":"https://...","date":"AAAA-MM-DD ou AAAA","value":"valor desta fonte","official":true|false}],"conflict":false}}}`;
 }
 /* Escolhe o valor de cada campo pela regra: nível da fonte, depois data. Divergência entre níveis 1–2 (ou 1–3 sem oficial) = conflito. */
 function aiDecide(a,raw,chunks){
@@ -3101,7 +3121,8 @@ function aiSheet(actId,day){
    ${a&&filesOf(a.files).length?`<div class="field"><label>Ou um arquivo já guardado neste card</label><select name="aistored"><option value="">Nenhum</option>${filesOf(a.files).map(x=>`<option value="${x.id}" ${UI.aiPre===x.id?'selected':''}>${esc(tipoInfo(FTIPOS,x.tipo)[2])} · ${esc(x.nome||'')}${x.leit?' · lido':''}</option>`).join('')}</select></div>
    ${filesOf(a.files).some(x=>x.leit)?`<label class="chkrow"><input type="checkbox" name="aireread" ${UI.aiReread?'checked':''}><span>Ler de novo (sem marcar, usa a leitura já guardada do arquivo)</span></label>`:''}`:''}
    ${a?'':`<div class="field"><label>Ou só o nome do lugar (a IA pesquisa o resto)</label><input type="text" name="ainame" placeholder="Ex.: nome do restaurante e cidade"></div>
-   <div class="field"><label>Categoria (se for só pelo nome)</label><select name="aicat">${Object.entries(CAT).filter(([k])=>k!=='parada').map(([k,v])=>`<option value="${k}" ${k==='atracao'?'selected':''}>${v.label}</option>`).join('')}</select></div>`}
+   <div class="field"><label>O que vocês vão fazer lá (opcional)</label><textarea name="aidet" rows="2" placeholder="Ex.: banho de cachoeira à tarde, ou só conhecer o mirante"></textarea><div class="help">Vai para os detalhes do card. A IA lê isto para sugerir o tipo.</div></div>
+   <div class="field"><label>Categoria (se for só pelo nome)</label><select name="aicat"><option value="" selected>✨ A IA sugere, você confirma</option>${Object.entries(CAT).filter(([k])=>k!=='parada').map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>`}
    <label class="chkrow"><input type="checkbox" name="aiweb" checked><span>Pesquisar na web o que faltar (fontes oficiais primeiro)</span></label>
    ${canUpload()?`<label class="chkrow"><input type="checkbox" name="aikeep" checked><span>Guardar o arquivo no card (📎)</span></label>
    <div class="two"><div class="field"><label>Tipo do arquivo</label><select name="aiftipo"><option value="">IA decide</option>${FTIPOS.map(([k,e,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
@@ -3124,17 +3145,19 @@ async function aiRun(){
   const step=t=>{ const e=$('#aistep'); if(e) e.textContent=t; };
   try{
     await aiInit();
-    const base=ctx.actId?clean(S.acts[ctx.actId]):Object.assign(defaultAct(pcat||'atracao'),{id:'',name:nm});
-    let doc=null;
+    const udet=((r.querySelector('[name="aidet"]')||{}).value||'').trim();
+    const base=ctx.actId?clean(S.acts[ctx.actId]):Object.assign(defaultAct(pcat||'atracao'),{id:'',name:nm},udet?{details:[{k:'',v:udet}]}:{},!pcat?{catAuto:true}:{});
+    let doc=null, aiTipo=null;
     if(file||stored){ step('Lendo o documento…');
       const known=ctx.actId?JSON.stringify({name:base.name,cat:base.cat,f:base.f,date:base.schedDate}):'';
       const reread=!!(r.querySelector('[name="aireread"]')||{}).checked; let saved=null;
       if(!file&&stored&&stored.leit&&!reread){ step('Usando a leitura guardada…'); try{ saved=await leitGet(sid); }catch(e){ console.warn('leitura',e); } }
       if(saved&&saved.dados) doc=Object.assign({},saved.dados,{resumo:saved.resumo||'',texto:saved.texto||''});
-      else { doc=jsonFrom(await AIX.read([{text:aiReadPrompt(ctx.actId?base.cat:'',known)},(file?{inlineData:{mimeType:file.type,data:await fileB64(file)}}:await storedPart(stored))]));
+      else { doc=jsonFrom(await AIX.read([{text:aiReadPrompt(ctx.actId?base.cat:'',known,ctx.actId?base:null)},(file?{inlineData:{mimeType:file.type,data:await fileB64(file)}}:await storedPart(stored))]));
         if(!file&&stored&&ctx.actId) leitSave(ctx.actId,sid,doc).catch(e=>console.warn('leitura',e)); }
       pnrFromCodes(doc,base.cat);
-      if(!ctx.actId&&doc.cat&&CAT[doc.cat]) base.cat=doc.cat;
+      if(!ctx.actId&&doc.cat&&CAT[doc.cat]){ base.cat=doc.cat; if(CLSAI.includes(doc.cat)) base.catAuto=true; else delete base.catAuto; }
+      if(CLSAI.includes(base.cat)) aiTipo=clsAiTipo(doc,base);
       if(!base.name&&doc.name) base.name=doc.name;
     }
     const props=[]; // {k,value,src,conflict,weak,from}
@@ -3142,7 +3165,7 @@ async function aiRun(){
       add('name',doc.name); add('city',doc.city); add('date',doc.date); add('time',doc.time); add('paid',doc.paid);
       Object.entries(doc.f||{}).forEach(([k,v])=>{ if(aiFieldKeys(base.cat).includes(k)) add(k,v); });
       if(doc.age){ add('ageFree',doc.age.free); add('ageHalf',doc.age.half); } }
-    let entry='', chunks=[], webErr='', aiTipo=null;
+    let entry='', chunks=[], webErr='';
     if(web&&base.name){
       const have=new Set(props.map(p=>p.k));
       const WEBF={atracao:['hours','openDays','price','address'],refeicao:['cuisine','rating','priceRange','hours','address','phone'],hotel:['address','phone','checkin','checkout','parking'].concat(hkind(base.f)==='casa'?[]:['breakfast','breakfastHours','reception']),outro:['hours','address']};
@@ -3152,11 +3175,12 @@ async function aiRun(){
       const need2=[...new Set(need)].filter(k=>!have.has(k));
       if(need2.length){ step('Pesquisando na web…'); const tmp=Object.assign({},base,{id:ctx.actId||'__new'});
         try{ const w=await AIX.web(aiWebPrompt(tmp,need2)); entry=w.entry||''; chunks=w.chunks||[];
-          (J=>{ aiTipo=CLSAI.includes(base.cat)?clsAiTipo(J,base):null; return aiDecide(base,J,chunks); })(jsonFrom(w.text)).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
+          (J=>{ aiTipo=(CLSAI.includes(base.cat)||base.catAuto)?(clsAiTipo(J,base)||aiTipo):aiTipo; return aiDecide(base,J,chunks); })(jsonFrom(w.text)).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
         catch(we){ console.error(we); if(!alive()) return; webErr=aiErr(we); } }
     }
+    if(!aiTipo&&!doc&&(CLSAI.includes(base.cat)||base.catAuto)&&!web&&base.name){ step('Sugerindo o tipo…'); try{ aiTipo=clsAiTipo(jsonFrom(await AIX.read([{text:`Atividade de viagem: "${base.name}"${base.city?' em '+base.city:''}. `+clsAsk(base)+' Responda SÓ com JSON: {"tipo":{...}}'}])),base); }catch(e){ console.warn('tipo',e); } }
     if(!alive()) return;
-    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,file:keep?file:null,ftipo:fTipo,fwho:fWho};
+    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,catAuto:!!base.catAuto,file:keep?file:null,ftipo:fTipo,fwho:fWho};
     aiReview();
   }catch(e){ console.error(e); if(!alive()) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 }
@@ -3175,8 +3199,7 @@ function aiReview(){
   const conflictHTML=bad.map(p=>`<div class="aibad"><b>⚠ ${esc(aiLabel(p.k,a.cat))}: fontes divergem</b>${p.all.slice(0,3).map(s=>`<small>${esc(aiShow(p.k,s.value))} · ${esc(s.site||host(s.url))}${s.date?' ('+esc(String(s.date).slice(0,7))+')':''}</small>`).join('')}</div>`).join('');
   openSheet(`<h3>✨ Conferir · ${esc(a.name||'novo card')}</h3><div id="aireview">
    ${R.webErr?`<div class="aibad"><b>⚠ A pesquisa na web falhou</b><small>${esc(R.webErr)}</small><small>O que veio do documento continua disponível abaixo.</small></div>`:''}
-   ${R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`}
-   ${R.tipo?`<label class="airow"><input type="checkbox" name="aitipo"><div class="grow"><b>Tipo sugerido pela IA</b><span>${esc(clsSub(R.tipo.cat,R.tipo.sub))}</span><small class="cur">atual: ${esc(tLabel(a.cat))} · só muda se você marcar</small></div></label>`:''}
+   ${R.tipo||R.catAuto||R.pickOpen||R.pick?aiClsHTML(R):(R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`)}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
    ${codes.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>${esc(CODELBL[a.cat]||'Códigos')} (${codes.length})</b><span>${codes.map(c=>esc((c.t?c.t+': ':'')+c.v+(c.traveler?' · '+c.traveler:''))).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${seatsD.length?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
@@ -3193,7 +3216,10 @@ function aiApply(){
   const R=UI.aiRes; if(!R) return; const root=$('#aireview'); const sel=new Set([...root.querySelectorAll('[name="aip"]:checked')].map(e=>+e.value));
   const isNew=!R.ctx.actId; const a=isNew?Object.assign(clean(R.base),{id:'x'+uid()}):clean(S.acts[R.ctx.actId]); a.f=a.f||{}; a.src=a.src||{};
   let date='',time='';
-  if(R.tipo&&root.querySelector('[name="aitipo"]:checked')){ a.cat=R.tipo.cat; const k=TYPEK[a.cat]; if(k&&R.tipo.sub&&!a.f[k]) a.f[k]=R.tipo.sub; a.clsOk=true; }
+  { const tv=(root.querySelector('[name="aitipo"]:checked')||{}).value; const T=R.tipo;
+    if(tv==null&&isNew&&R.catAuto){ toast('Escolha o tipo da atividade'); return; }
+    const o=tv==='pick'?R.pick:(T&&tv!=null&&tv!=='keep'?T.opts[+tv]:null);
+    if(o&&o.cat){ a.cat=o.cat; const k=TYPEK[a.cat]; if(k&&o.sub) a.f[k]=o.sub; a.clsOk=true; } else if(tv==='keep'&&T) a.clsOk=true; delete a.catAuto; }
   R.props.forEach((p,i)=>{ if(p.conflict||!sel.has(i)) return; const v=p.value;
     if(p.k==='name') a.name=String(v); else if(p.k==='city') a.city=String(v); else if(p.k==='date') date=String(v).slice(0,10); else if(p.k==='time') time=String(v).slice(0,5);
     else if(p.k==='paid') a.paid=String(v); else if(p.k==='dur'){ if(ROUTE.includes(a.cat)) a.f.dur=String(v); else { a.details=(a.details||[]).filter(d=>d.k!=='Duração sugerida pela IA'); a.details.push({k:'Duração sugerida pela IA',v:String(v)}); } }
@@ -3401,18 +3427,40 @@ const CLSR=[
   ['atracao','Exposição',/(exposicao|expo\b|mini mundo|miniatura|modelismo|carros|a vapor)/],
   ['atracao','Fábrica ou vinícola',/\b(fabrica|vinicola|cervejaria)\b/],['atracao','Parque natural ou jardim',/\b(jardim)\b/],['atracao','Cachoeira ou caverna',/\b(cascata|cachoeira|caverna|gruta)\b/],
   ['atracao','Igreja ou templo',/\b(catedral|igreja|templo)\b/],['atracao','Mirante ou torre',/\b(torre|observatorio|observatory|sky ?deck|empire state)\b/],['atracao','Kart',/\b(kart\w*)\b/],['atracao','Escape room',/\b(escape ?room|sala de fuga)\b/],['atracao','Casa temática',/(casa do papai noel|vila d[eao] )/],['atracao','Parque temático',/\b(parque|park)\b/]];
-function clsSuggest(a){ if(a&&a.cat==='refeicao'&&clsShow(a)) return {cat:'atracao',sub:'Restaurante temático'}; if(a&&a.cat==='lazer'&&(((a.f||{}).ltype==='Mirante')||/\b(mirante|belvedere)\b/.test(lqNorm(a.name||'')))) return {cat:'atracao',sub:'Mirante ou torre'}; if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)){ if(c==='atracao'&&(a.f||{}).atype) continue; return {cat:c,sub}; } return null; }
-const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo|tematic\w*)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&d.k||''):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
+const CLSDET=[['lazer','Rio, lago ou cachoeira',/\b(banho|nadar|mergulh\w*|tomar banho)\b/]];
+function clsSuggest(a){ const x=clsSuggest0(a); if(x||!a||a.cat!=='atracao'||(a.f||{}).atype) return x;
+  /* v108: sem pista no nome, as mesmas regras olham os detalhes e o endereço */ const d=lqNorm(clsDetTxt(a)); if(!d) return null;
+  for(const [c,sub,re] of CLSDET.concat(CLSR)) if(re.test(d)) return {cat:c,sub,det:true}; return null; }
+function clsSuggest0(a){ if(a&&a.cat==='refeicao'&&clsShow(a)) return {cat:'atracao',sub:'Restaurante temático'}; if(a&&a.cat==='lazer'&&(((a.f||{}).ltype==='Mirante')||/\b(mirante|belvedere)\b/.test(lqNorm(a.name||'')))) return {cat:'atracao',sub:'Mirante ou torre'}; if(!a||a.cat!=='atracao') return null; const n=lqNorm(a.name); for(const [c,sub,re] of CLSR) if(re.test(n)){ if(c==='atracao'&&(a.f||{}).atype) continue; return {cat:c,sub}; } return null; }
+const clsShow=a=>a&&a.cat==='refeicao'&&/\b(show|espetaculo|tematic\w*)\b/.test(lqNorm([a.name,(a.f||{}).cuisine||'',...(Array.isArray(a.details)?a.details.map(d=>d&&((d.k||'')+' '+(d.v||''))):[])].join(' ')).replace(/(antes|depois|apos) do show/g,''));
 function clsList(){ return Object.entries(S.acts).filter(([,a])=>a&&!a.clsOk&&(a.cat==='atracao'||clsShow(a)||(a.cat==='lazer'&&clsSuggest(a)))).map(([id,a])=>({id,a,s:clsSuggest(a),rs:a.cat==='refeicao'})).sort((x,y)=>x.a.name.localeCompare(y.a.name)); }
+function clsAiRow(x,A){ const col=c=>`--c:${(CAT[c]||CAT.outro).color};--onc:var(--oc-${c})`;
+  if(A.limit) return `<div class="clsr lim" style="--c:var(--gold)"><div class="grow"><b>${esc(x.a.name)}</b><small>Hoje: ${esc(clsSub(x.a.cat,(x.a.f||{})[TYPEK[x.a.cat]]||''))}</small>${A.opts.map((o,i)=>`<div class="clsdir" style="${col(o.cat)}"><button class="cb ok" data-act="clsaiok" data-id="${x.id}" data-v="${i}">${ico(o.cat)}${esc(clsSub(o.cat,o.sub))}</button><small>${esc(o.why)}</small></div>`).join('')}<div class="clsdir"><button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button><button class="cb" data-act="clsedit" data-id="${x.id}">Outro tipo</button></div></div></div>`;
+  const o=A.opts[0]; return `<div class="clsr" style="${col(o.cat)}"><div class="grow"><b>${esc(x.a.name)}</b><small>${esc(tLabel(x.a.cat))} → <i>${esc(clsSub(o.cat,o.sub))}</i></small><small class="clswhy">✨ ${esc(o.why)}</small></div><button class="cb ok" data-act="clsaiok" data-id="${x.id}" data-v="0">Aceitar</button><button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; }
+async function clsAiRun(){ const L=clsList(); if(!L.length) return; UI.clsAiBusy=true; clsSheet();
+  try{ await aiInit(); const items=L.slice(0,40).map(x=>({id:x.id,nome:x.a.name,tipo:x.a.cat+((x.a.f||{})[TYPEK[x.a.cat]]?'|'+x.a.f[TYPEK[x.a.cat]]:''),detalhes:clsDetTxt(x.a)}));
+    const J=jsonFrom(await AIX.read([{text:`Você classifica atividades de um roteiro de viagem de família. ${CLSRULE}
+Tipos e subtipos válidos (código antes do parêntese, subtipo exatamente como escrito): ${clsCatalog()}.
+Para cada item, leia o nome E os detalhes (escritos pela família; dizem o objetivo). Responda SÓ com JSON: {"itens":[{"id":"...","opts":[{"t":"código|subtipo","why":"uma frase curta citando o que leu"}],"limite":false}]}. Em caso limite, "limite":true e 2 opções, cada "why" dizendo em que situação vale.
+Itens: ${JSON.stringify(items)}`}]));
+    const M={}; ((J&&J.itens)||[]).forEach(it=>{ const a=S.acts[it&&it.id]; if(!a) return; const t=clsAiTipo({tipo:{opts:it.opts,limite:it.limite}},a); if(t) M[it.id]=t; }); UI.clsAi=M; }
+  catch(e){ console.error(e); toast(aiErr(e)); }
+  UI.clsAiBusy=false; clsSheet(); }
+function clsAiApply(id,i){ const a=S.acts[id], A=(UI.clsAi||{})[id], o=A&&A.opts[+i]; if(!a||!o) return; const upd={['acts.'+id+'.cat']:o.cat,['acts.'+id+'.clsOk']:true}; const k=TYPEK[o.cat]; if(k&&o.sub) upd['acts.'+id+'.f.'+k]=o.sub; commit(upd); delete UI.clsAi[id]; toast('Reclassificada'); clsSheet(); }
 function clsSub(cat,sub){ return sub?`${tLabel(cat)} · ${sub}`:tLabel(cat); }
 function clsSheet(){ if(!isOwner()) return; if(!UI.clsBak){ bakSave(true); UI.clsBak=Date.now(); } const L=clsList(), b=bakBest();
   const sg=L.filter(x=>x.s&&!x.rs), ns=L.filter(x=>!x.s&&!x.rs), rs=L.filter(x=>x.rs); const G={}; sg.forEach(x=>{ (G[x.s.cat]=G[x.s.cat]||[]).push(x); });
-  const row=x=>{ const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?(x.s.cat==='atracao'&&x.a.cat==='atracao'?`Continua Atração · tipo <i>${esc(x.s.sub)}</i>`:x.a.cat!=='atracao'?`${esc(tLabel(x.a.cat))} → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`):x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
+  const AI=UI.clsAi||{};
+  const row=x=>{ const A=AI[x.id]; if(A) return clsAiRow(x,A); const c=x.s?x.s.cat:x.a.cat; return `<div class="clsr" style="--c:${(CAT[c]||CAT.outro).color}"><div class="grow"><b>${esc(x.a.name)}</b><small>${x.s?(x.s.cat==='atracao'&&x.a.cat==='atracao'?`Continua Atração · tipo <i>${esc(x.s.sub)}</i>`:x.a.cat!=='atracao'?`${esc(tLabel(x.a.cat))} → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`:`Atração → <i>${esc(clsSub(x.s.cat,x.s.sub))}</i>`)+(x.s.det?' · pelos detalhes':''):x.rs?'Tem show: sessão com horário fixo é Evento; show durante o funcionamento fica Restaurante':'Sem sugestão pelo nome'}</small></div>${x.s?`<button class="cb ok" data-act="clsok" data-id="${x.id}">Aceitar</button>`:`<button class="cb" data-act="clskeep" data-id="${x.id}">Manter</button>`}<button class="cb" data-act="clsedit" data-id="${x.id}">Trocar</button></div>`; };
   let h=`<h3>Revisar classificação</h3><div id="clsform">`;
   h+=`<div class="clsbak">${b?`Cópia de segurança feita neste aparelho em ${esc(bakLabel(b))}.`:'Não consegui fazer a cópia neste aparelho. Baixe o arquivo antes de continuar.'}<br><button class="btn" data-act="export">Baixar o backup em arquivo</button></div>`;
-  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades para revisar':'atividade para revisar'}. A sugestão vem do nome, pela regra: lugar para visitar, pago ou grátis, é Atração; show com hora marcada é Evento; se mover é o programa é Passeio; tempo solto sem visita (praia, piscina, parque ou praça, rio, lago ou cachoeira para banho) é Lazer livre; fazer algo com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
+  h+=L.length?(UI.clsAiBusy?`<div class="clsai"><b>✨ Lendo ${L.length} atividades…</b><small>Nome, detalhes e endereço de cada uma.</small></div>`:`<button class="clsai" data-act="clsai">✨ <span><b>${UI.clsAi?'Sugerir de novo com IA':'Sugerir com IA'}</b><small>${UI.clsAi?`${Object.keys(UI.clsAi).length} lidas pela IA. `:''}Lê o nome e os detalhes das ${L.length} pendentes e explica cada sugestão. Nada muda sem toque.</small></span></button>`):'';
+  h+=`<div class="help" style="margin:0 0 4px">${L.length?`${L.length} ${L.length>1?'atividades para revisar':'atividade para revisar'}. Sem a IA, a sugestão vem do nome (e dos detalhes, se o nome não diz), pela regra: lugar para visitar, pago ou grátis, é Atração; show com hora marcada é Evento; se mover é o programa é Passeio; tempo solto sem visita (praia, piscina, parque ou praça, rio, lago ou cachoeira para banho) é Lazer livre; fazer algo com alguém conduzindo é Experiência. Nada muda até você tocar. Campos que o novo tipo não usa ficam guardados.`:'Nada para revisar: todas as atividades já têm um tipo confirmado.'}</div>`;
+  const LM=L.filter(x=>AI[x.id]&&AI[x.id].limit); if(LM.length) h+=`<div class="clsg" style="--c:var(--gold);--onc:var(--ongold)">${icn('pend')}<b>Casos limite · ${LM.length}</b></div><div class="help" style="margin:0 0 2px">Dois tipos servem. Escolha pela intenção da família.</div>${LM.map(row).join('')}`;
+  const isLM=x=>AI[x.id]&&AI[x.id].limit; Object.keys(G).forEach(c=>{ G[c]=G[c].filter(x=>!isLM(x)); if(!G[c].length) delete G[c]; });
   ['evento','passeio','lazer','experiencia','atracao'].forEach(c=>{ const X=G[c]; if(!X) return; h+=`<div class="clsg" style="--c:${CAT[c].color}">${ico(c)}<b>${c==='atracao'?'Atração com tipo':esc(tLabel(c))} · ${X.length}</b>${X.length>1?`<button class="btn" data-act="clsall" data-v="${c}">Aceitar os ${X.length}</button>`:''}</div>${X.map(row).join('')}`; });
   if(rs.length) h+=`<div class="clsg" style="--c:${CAT.refeicao.color}">${ico('refeicao')}<b>Restaurantes com show ou temáticos · ${rs.length}</b>${rs.length>1?`<button class="btn" data-act="clsall" data-v="rs">Aceitar os ${rs.length}</button>`:''}</div>${rs.map(row).join('')}`;
+  { const ai=ns.filter(x=>AI[x.id]&&!AI[x.id].limit), rest=ns.filter(x=>!AI[x.id]); if(ai.length) h+=`<div class="clsg" style="--c:var(--gold);--onc:var(--ongold)">${ico('outro')}<b>Sugeridas pela IA · ${ai.length}</b></div>${ai.map(row).join('')}`; ns.length=0; rest.forEach(x=>ns.push(x)); }
   if(ns.length) h+=`<div class="clsg" style="--c:${CAT.atracao.color}">${ico('atracao')}<b>Ficam Atração · ${ns.length}</b>${ns.length>1?`<button class="btn" data-act="clskeepall">Manter as ${ns.length}</button>`:''}</div>${ns.map(row).join('')}`;
   h+=`<div class="btns" style="margin-top:16px"><button class="btn pri" data-act="sheetclose">Fechar</button></div></div>`;
   openSheet(h); }
@@ -3481,9 +3529,40 @@ function clsSwitch(v,sub){ const r=$('#editform'); const inp=r&&r.querySelector(
   const k=TYPEK[v]; if(k&&sub){ const x=[...r.querySelectorAll(`[name="f_${k}"]`)].find(o=>o.value===sub); if(x&&!r.querySelector(`[name="f_${k}"]:checked`)){ x.checked=true; x.dispatchEvent(new Event('change',{bubbles:true})); } }
   toast('Agora é '+tLabel(v)+'. Salve para gravar.'); }
 /* v92: a IA de completar sugere o tipo na mesma chamada da pesquisa (atração e restaurante). Só sugere. */
-const CLSAI=['atracao','refeicao'];
-function clsAiTipo(J,a){ const t=String((J&&J.tipo)||'').split('|'); const c=(t[0]||'').trim(), sub=(t[1]||'').trim(); if(!CAT[c]||c===a.cat||!['atracao','evento','passeio','lazer','experiencia','refeicao','noite','compras','bemestar'].includes(c)) return null;
-  const k=TYPEK[c], F=k&&CHIPF[k]; const ok=F?(F.g?F.g.flatMap(g=>g[1]):F.o.map(o=>Array.isArray(o)?o[1]:o)):[]; return {cat:c,sub:ok.includes(sub)?sub:''}; }
+/* v108: a IA sugere o tipo em todas as atividades (não só Atração e Restaurante), lendo nome, detalhes,
+   endereço e o que achou. A lista de tipos e subtipos sai do próprio app (CHIPF/SPORT), então não desatualiza.
+   Nos casos limite ela devolve as duas direções, cada uma com a frase que explica. Nada muda sem toque. */
+const CLSAI=['atracao','evento','passeio','lazer','experiencia','refeicao','noite','compras','bemestar','esporte'];
+const CLSRULE=`Régua (o objetivo decide o tipo; o valor pago NUNCA decide): lugar para visitar, pago ou grátis, é atracao (inclusive mirante, cachoeira ou caverna para conhecer, restaurante temático); show ou espetáculo com ingresso e hora marcada é evento (jantar com show com ingresso e hora também é evento, tipo Show; música ao vivo sem ingresso continua refeicao); se deslocar-se é o programa é passeio (trem turístico, barco, teleférico panorâmico; trilha para conhecer é passeio · A pé); fazer algo com alguém conduzindo é experiencia (degustação, aula, oficina); tempo solto sem visita é lazer (praia, piscina, parque ou praça, banho de rio, lago ou cachoeira); esforço físico é esporte (trilha como exercício é esporte · Trilha); bar, pub e balada é noite; lojas e feiras é compras; spa e termas é bemestar. Bondinho ou teleférico depende do objetivo: passeio quando o trajeto é o programa. Quando dois tipos servem e só o objetivo da família decide (ex.: cachoeira para banho = lazer · Rio, lago ou cachoeira; para conhecer = atracao · Cachoeira ou caverna), é caso limite.`;
+function clsCatalog(){ return CLSAI.map(c=>{ const k=TYPEK[c]; const o=k?chipOpts(k).filter(x=>!/^Outro/.test(x)):[]; return c+' ('+tLabel(c)+')'+(o.length?': '+o.join(', '):''); }).join('; '); }
+const clsDetTxt=a=>[...(Array.isArray(a.details)?a.details.map(d=>d&&((d.k?d.k+': ':'')+(d.v||''))):[]),(a.f||{}).address?'Endereço: '+a.f.address:'',(a.f||{}).cuisine?'Cozinha: '+a.f.cuisine:''].filter(Boolean).join(' | ').slice(0,900);
+function clsAsk(a){ const d=clsDetTxt(a); return `Diga também que tipo de programa é, em "tipo", pela régua abaixo. Leia o nome E os detalhes escritos pela família, que dizem o objetivo.
+${CLSRULE}
+Tipos e subtipos válidos (use o código antes do parêntese e o subtipo exatamente como escrito): ${clsCatalog()}.
+Formato: "tipo":{"opts":[{"t":"código|subtipo","why":"uma frase curta, em português, citando o que você leu no nome ou nos detalhes"}],"limite":false}. Normalmente 1 opção. Em caso limite, "limite":true e 2 opções, a primeira a mais provável, cada "why" dizendo em que situação aquela vale (ex.: "se o objetivo é banho").
+${a.catAuto?'O tipo ainda não foi escolhido.':`Tipo atual do card: ${a.cat}${(a.f||{})[TYPEK[a.cat]]?'|'+(a.f||{})[TYPEK[a.cat]]:''}.`}${d?' Detalhes do card: '+d:''}`; }
+function clsAiOpt(t){ const p=String(t||'').split('|'); const c=(p[0]||'').trim(), sub=(p[1]||'').trim(); if(!CLSAI.includes(c)) return null; const k=TYPEK[c]; const ok=k?chipOpts(k):[]; return {cat:c,sub:ok.includes(sub)?sub:''}; }
+function clsAiTipo(J,a){ const T=J&&J.tipo; if(!T) return null;
+  const raw=typeof T==='string'?[{t:T}]:Array.isArray(T.opts)?T.opts:[];
+  const cur=a.cat, csub=(a.f||{})[TYPEK[a.cat]]||'';
+  const opts=raw.map(o=>{ const x=clsAiOpt(o&&o.t); return x?Object.assign(x,{why:String((o&&o.why)||'').trim().slice(0,200)}):null; }).filter(Boolean).slice(0,2);
+  const limit=!!(T.limite||T.limit)&&opts.length>1;
+  if(!limit&&opts[0]&&opts[0].cat===cur&&(!opts[0].sub||opts[0].sub===csub)) return null;
+  return opts.length?{opts:limit?opts:opts.slice(0,1),limit}:null; }
+/* Bloco "Tipo" no topo da conferência. Sugestão única vem marcada (Aplicar no card é o seu ok); caso limite vem sem nenhuma marcada. */
+function aiClsHTML(R){ const T=R.tipo, a=R.base, isNew=!R.ctx.actId; const col=c=>`--c:${(CAT[c]||CAT.outro).color};--onc:var(--oc-${c})`;
+  const curSub=(a.f||{})[TYPEK[a.cat]]||'';
+  const sel=R.tsel!=null?String(R.tsel):(T&&!T.limit?'0':'');
+  const opt=(v,c,sub,b,why)=>`<label class="aiclso" style="${col(c)}"><input type="radio" name="aitipo" value="${v}" ${sel===String(v)?'checked':''} data-act="aitsel" data-v="${v}">${ico(c)}<div class="grow"><b>${esc(b||clsSub(c,sub))}</b>${why?`<small>${esc(why)}</small>`:''}</div></label>`;
+  let h=`<div class="aicls" id="aicls"><div class="aiclsh">✨ ${T&&T.limit?'Tipo · caso limite, depende do objetivo':'Tipo sugerido pela IA'}</div>`;
+  if(T) h+=T.opts.map((o,i)=>opt(i,o.cat,o.sub,'',o.why)).join('');
+  if(R.pick&&R.pick.cat) h+=opt('pick',R.pick.cat,R.pick.sub,'','Escolhido por você');
+  if(!(isNew&&R.catAuto)) h+=opt('keep',a.cat,curSub,'Manter '+clsSub(a.cat,curSub),isNew?'O tipo escolhido no início':'Como está hoje');
+  h+=`<button type="button" class="aiclsx" data-act="aitpick">${R.pickOpen?'Fechar a lista de tipos':'Outro tipo'}</button>`;
+  if(R.pickOpen){ const pc=(R.pick||{}).cat||''; h+=`<div class="aiclsp">${FAMS.filter(f=>['comer','ver','fazer'].includes(f[0])).map(f=>`<div class="clsfam">${esc(f[1])}</div><div class="opts">${f[3].filter(t=>CLSAI.includes(t)).map(t=>`<label style="${col(t)}"><input type="radio" name="aitpc" ${t===pc?'checked':''} data-act="aitpc" data-v="${t}">${ico(t)}${esc(tLabel(t))}</label>`).join('')}</div>`).join('')}`;
+    const k=pc&&TYPEK[pc], O=k?chipOpts(k):[]; if(O.length) h+=`<div class="clsfam">${esc(tLabel(pc))}: qual tipo?</div><div class="opts">${O.map(o=>`<label style="${col(pc)}"><input type="radio" name="aitps" ${o===(R.pick||{}).sub?'checked':''} data-act="aitps" data-v="${esc(o)}">${esc(o)}</label>`).join('')}</div>`; h+=`</div>`; }
+  return h+`</div>`; }
+function aiClsRedraw(){ const R=UI.aiRes, el=$('#aicls'); if(!R||!el) return; el.outerHTML=aiClsHTML(R); }
 /* v87: ordem só de exibição na lista de Cidades por período. */
 function placesShown(){ const L=places(), o=(trip().placeOrder)||[]; if(!Array.isArray(o)||!o.length) return L; const by=Object.fromEntries(L.map(x=>[x.id,x])); const out=o.map(id=>by[id]).filter(Boolean); L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
 function placeWhole(x){ const T=trip(); return (!x.start||x.start<=T.start)&&(!x.end||x.end>=T.end); }
@@ -4558,7 +4637,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v107';
+const APP_VER='v108';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5449,6 +5528,8 @@ document.addEventListener('click',e=>{
     case 'orset': { const p=S.plan[pid]; if(!p||!S.plan[v]) break; commit({['plan.'+pid+'.parent']:v,['plan.'+pid+'.pok']:true,['plan.'+pid+'.order']:orderAfter(p.day,v)}); toast(`Opção de ${S.acts[S.plan[v].act].name}`); optRevSheet(); break; }
     case 'orsug': { const p=S.plan[pid]; if(!p) break; const u={['plan.'+pid+'.role']:'sug',['plan.'+pid+'.parent']:DEL,['plan.'+pid+'.pok']:DEL}; if(p.otime&&!p.time){ u['plan.'+pid+'.time']=p.otime; u['plan.'+pid+'.otime']=DEL; } commit(u); toast('Virou sugestão do dia'); optRevSheet(); break; }
     case 'clsok': clsApply([id]); break;
+    case 'clsai': clsAiRun(); break;
+    case 'clsaiok': clsAiApply(id,v); break;
     case 'clsall': clsApply(clsList().filter(x=>x.s&&(v==='rs'?x.rs:!x.rs&&x.s.cat===v)).map(x=>x.id)); break;
     case 'clskeep': clsKeep([id]); break;
     case 'clskeepall': clsKeep(clsList().filter(x=>!x.s).map(x=>x.id)); break;
@@ -5554,6 +5635,10 @@ document.addEventListener('click',e=>{
     case 'aiopen': aiSheet(id); break;
     case 'ainew': aiSheet(null,day); break;
     case 'airun': aiRun(); break;
+    case 'aitsel': if(UI.aiRes) UI.aiRes.tsel=v; break;
+    case 'aitpick': if(UI.aiRes){ UI.aiRes.pickOpen=!UI.aiRes.pickOpen; aiClsRedraw(); } break;
+    case 'aitpc': if(UI.aiRes){ UI.aiRes.pick={cat:v,sub:''}; UI.aiRes.tsel='pick'; aiClsRedraw(); } break;
+    case 'aitps': if(UI.aiRes&&UI.aiRes.pick){ UI.aiRes.pick.sub=v; UI.aiRes.tsel='pick'; UI.aiRes.pickOpen=false; aiClsRedraw(); } break;
     case 'aiapply': aiApply(); break;
     case 'cpadd': cpAdd(id); break;
     case 'cpedit': cpSheet(id,v); break;
