@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000F48">
-<script>try{var t=localStorage.getItem('voyager_theme_last')||localStorage.getItem('guia_gramado_2026_theme_last');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;}var lg=localStorage.getItem('voyager_logo_last');var LB={azul:'#000F48',vinho:'#5F000B',verde:'#013A18',roxo:'#2E0342',branco:'#F6F6F7'};if(!LB[lg])lg='azul';document.documentElement.dataset.logo=lg;document.querySelector('meta[name=theme-color]').content=LB[lg];}catch(e){}</script>
+<script>try{var t=localStorage.getItem('voyager_theme_last')||localStorage.getItem('guia_gramado_2026_theme_last');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;}var lg=localStorage.getItem('voyager_logo_last');var LB={azul:'#000F48',verde:'#04392A',vinho:'#4A0A16',onix:'#121318',branco:'#F6F6F7'};if(!LB[lg])lg='azul';document.documentElement.dataset.logo=lg;document.querySelector('meta[name=theme-color]').content=LB[lg];}catch(e){}</script>
 <title>Voyager</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -745,8 +745,10 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .dexp .cota{display:block;font-size:11px;color:var(--muted);font-weight:600}
 .ohaib{margin:0 0 10px}.ohaib .help{margin:6px 0 0}
 .ohr.aifill,.oxr.aifill{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 70%,transparent);border-radius:10px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
-.dexp .db.docs{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
-.dexp .db.docs small{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--onpri) 22%,transparent);font-size:11.5px;font-weight:800;line-height:18px}
+/* v103: Documentos com cara de passaporte: vinho com ícone dourado. */
+.dexp .db.docs{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#5A1020;border-color:#7A1C30;color:#F5E6D2}
+.dexp .db.docs .dpass{width:19px;height:19px;flex:none;color:#E8B04B}
+.dexp .db.docs small{display:inline-block;min-width:18px;margin-left:0;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.16);font-size:11.5px;font-weight:800;line-height:18px}
 .dexp.only{padding:6px}.dexp.only .db.docs{flex:1}
 .dtv{padding:10px 0;border-top:1px solid var(--line)}.dtv:first-of-type{border-top:0}
 .dtvh{display:flex;align-items:center;gap:10px}.dtvh b{font-size:15px}.dtvh small{margin-left:auto;color:var(--muted);font-size:12px}
@@ -1499,9 +1501,9 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 
 /* v102: identidade visual. O fundo do logo acompanha o tema de cada pessoa, nas 5 cores do modelo. */
 :root{--lgbg:#000F48;--lgink:#FFFFFF;--lgsub:rgba(255,255,255,.72)}
-:root[data-logo="vinho"]{--lgbg:#5F000B}
-:root[data-logo="verde"]{--lgbg:#013A18}
-:root[data-logo="roxo"]{--lgbg:#2E0342}
+:root[data-logo="verde"]{--lgbg:#04392A}
+:root[data-logo="vinho"]{--lgbg:#4A0A16}
+:root[data-logo="onix"]{--lgbg:#121318}
 :root[data-logo="branco"]{--lgbg:#F6F6F7;--lgink:#0B1A4A;--lgsub:rgba(11,26,74,.70)}
 .splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 24px calc(32px + env(safe-area-inset-bottom));background:var(--lgbg);color:var(--lgink);text-align:center}
 .splash .slogo{width:min(72vw,300px);height:auto}
@@ -1519,6 +1521,35 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 .mfoot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 6px}
 .mfoot img{width:112px;height:auto;opacity:.9}
 .mfoot small{font-size:12px;color:var(--muted)}
+
+/* v103: selo do Voyager (símbolo num círculo com aro dourado) e o mini selo animado em momentos marcantes. */
+.selo{--sz:56px;position:relative;display:inline-grid;place-items:center;width:var(--sz);height:var(--sz);border-radius:50%;background:var(--lgbg);box-shadow:0 0 0 2px #E8B04B,0 0 0 5px color-mix(in srgb,#E8B04B 22%,transparent);flex:none;overflow:hidden}
+.selo img{width:70%;height:auto}
+.selo.sm{--sz:30px;box-shadow:0 0 0 1.5px #E8B04B}
+.emptyl{display:flex;flex-direction:column;align-items:center;gap:10px}
+.emptyl .esym{width:64px;height:auto;opacity:.38}
+.tdone{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:4px 12px 4px 4px;border-radius:999px;background:color-mix(in srgb,#E8B04B 14%,transparent);width:max-content;max-width:100%}
+.tdone b{font-size:13.5px}.tdone small{display:block;font-size:12px;color:var(--muted)}
+.shd{display:flex;align-items:center;gap:10px}
+.shd .selo{--sz:30px;box-shadow:0 0 0 1.5px #E8B04B}
+.spop{position:fixed;z-index:60;pointer-events:none}
+.spop .stx{font-weight:700}
+.spop .stx small{display:block;font-weight:500;opacity:.8}
+.spop.carimbo{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,14,.42);animation:spfade 2.6s ease forwards}
+.spop.carimbo .selo{--sz:112px;box-shadow:0 0 0 3px #E8B04B,0 0 0 9px color-mix(in srgb,#E8B04B 25%,transparent),0 18px 40px rgba(0,0,0,.5);animation:spstamp .55s cubic-bezier(.2,1.6,.4,1) both}
+.spop.carimbo .stx{color:#fff;text-align:center;font-size:17px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.spop.aviso{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:20px;background:var(--paper);border:1px solid color-mix(in srgb,#E8B04B 45%,var(--line));box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:520px;margin:0 auto;animation:spslide 3s ease forwards}
+.spop.aviso .selo{--sz:44px}
+.spop.aviso .stx{font-size:14.5px;color:var(--ink)}
+.spop.brilho{right:16px;top:calc(70px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;animation:spfade 2.8s ease forwards}
+.spop.brilho .selo{--sz:52px}
+.spop.brilho .selo::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.75) 50%,transparent 65%);transform:translateX(-120%);animation:spsheen 1.2s .3s ease-out both}
+.spop.brilho .stx{font-size:13.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+@keyframes spstamp{from{transform:scale(1.9) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes spfade{0%,82%{opacity:1}100%{opacity:0}}
+@keyframes spslide{0%{transform:translateY(-140%)}14%,84%{transform:translateY(0)}100%{transform:translateY(-140%)}}
+@keyframes spsheen{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion: reduce){.spop,.spop .selo,.spop .selo::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1782,10 +1813,29 @@ function lsSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
 const THEMES=[['ouro','Ouro','#E8B04B','#0D1117','hospedagem'],['ambar','Âmbar','#F59E0B','#110F0A','hospedagem'],['tangerina','Tangerina','#FB923C','#120E0B','restaurante'],['coral','Coral','#F87171','#130D0E','restaurante'],['rubi','Rubi','#E11D48','#120A0D'],['framboesa','Framboesa','#DB2777','#120B10'],['orquidea','Orquídea','#C084FC','#0F0C14','atração'],['violeta','Violeta','#8B5CF6','#0D0B16'],['indigo','Índigo','#6366F1','#0B0D18'],['royal','Azul royal','#3B82F6','#0A0F1A'],['ceu','Céu','#38BDF8','#0A1218','voo'],['petroleo','Petróleo','#0EA5A4','#081314'],['esmeralda','Esmeralda','#10B981','#0A1410','carro'],['musgo','Musgo','#65A30D','#0E120A'],['lima','Lima','#A3E635','#0F130A'],['areia','Areia','#D6B98C','#12100D'],['bronze','Bronze','#CD7F32','#110D09'],['prata','Prata','#CBD5E1','#0E1114'],['rosa','Rosa quartzo','#F9A8D4','#130E12','atração'],['vinho','Vinho','#BE123C','#100A0C'],
   ['marfim','Marfim e terracota','#B4532A','#F5F1E8','',1],['linho','Linho e petróleo','#0F766E','#F2EEE6','',1],['perola','Pérola e índigo','#4338CA','#F1F0EC','',1],['areiaclara','Areia e vinho','#9F1239','#F3EDE7','',1]];
 const themeOf=id=>THEMES.find(t=>t[0]===id)||THEMES[0];
-/* v102: cada tema usa a cor de logo mais próxima das 5 do modelo; dourados e laranja ficam no azul (dourado sobre dourado some); temas claros, no branco. */
-const LOGO_OF={coral:'vinho',rubi:'vinho',framboesa:'vinho',rosa:'vinho',vinho:'vinho',petroleo:'verde',esmeralda:'verde',musgo:'verde',lima:'verde',orquidea:'roxo',violeta:'roxo'};
-const LOGO_BG={azul:'#000F48',vinho:'#5F000B',verde:'#013A18',roxo:'#2E0342',branco:'#F6F6F7'};
+/* v103: fundos lisos em 4 cores elegantes (decisão de 27/12): azuis, roxos e dourados no azul; verdes e petróleo no verde joia; vermelhos e rosas no vinho bordô; Prata no ônix; temas claros no branco. */
+const LOGO_OF={coral:'vinho',rubi:'vinho',framboesa:'vinho',rosa:'vinho',vinho:'vinho',petroleo:'verde',esmeralda:'verde',musgo:'verde',lima:'verde',prata:'onix'};
+const LOGO_BG={azul:'#000F48',verde:'#04392A',vinho:'#4A0A16',onix:'#121318',branco:'#F6F6F7'};
 const logoKey=t=>t[5]?'branco':(LOGO_OF[t[0]]||'azul');
+const seloHTML=(c)=>`<span class="selo${c?' '+c:''}" aria-hidden="true"><img src="img/simbolo.png" alt=""></span>`;
+/* v103: mini selo animado. estilo: carimbo (centro), aviso (desce do topo) ou brilho (canto, com reflexo). */
+let SPOP_T=0;
+function seloPop(t,sub,estilo){ estilo=estilo||'carimbo'; let el=document.querySelector('.spop'); if(el) el.remove(); el=document.createElement('div'); el.className='spop '+estilo; el.setAttribute('role','status');
+  el.innerHTML=seloHTML()+`<div class="stx">${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</div>`; document.body.appendChild(el); clearTimeout(SPOP_T); SPOP_T=setTimeout(()=>el.remove(),3200); }
+/* v103: mini selo nos momentos marcantes. Só na passagem (não ao abrir o app), exceto o embarque, uma vez no dia. */
+const MS={};
+function milestones(){ if(UI.phase!=='app'||!DAYS.length) return; const T=trip(), st=tripStatus(T), td=todayISO(), K='voyager_'+CUR_TRIP+'_ms_';
+  const ls=k=>{ try{ return localStorage.getItem(K+k); }catch(e){ return null; } };
+  const open=pendItems().filter(x=>x.st==='open').length;
+  if(MS.pend>0&&open===0&&st!=='done') seloPop('Viagem pronta','Nada para comprar, confirmar, decidir ou corrigir','carimbo');
+  MS.pend=open;
+  if(MS.st&&MS.st!=='done'&&st==='done') seloPop('Viagem concluída',[rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '),'carimbo');
+  MS.st=st;
+  if(td===T.start&&(st==='trip'||st==='conf')&&ls('emb')!==td){ lsSet(K+'emb',td); setTimeout(()=>seloPop('Começa hoje a viagem','Boa viagem!','aviso'),700); }
+  const L=Object.values(S.plan||{}).filter(p=>{ const a=p&&p.day===td&&!p.sug&&S.acts[p.act]; return a&&!['hotel','carro','parada','logistica','casa'].includes(a.cat); });
+  const all=L.length>0&&L.every(p=>p.done);
+  if(MS.dia===false&&all&&ls('dia')!==td){ lsSet(K+'dia',td); seloPop('Dia concluído','Todas as atividades de hoje feitas','brilho'); }
+  MS.dia=all; }
 const logoSrc=()=>document.documentElement.dataset.logo==='branco'?'img/logo-claro.png':'img/logo.png';
 /* v98: cada pessoa pode ter o seu tema e a sua paleta neste celular; sem escolha, vale o padrão da viagem (o administrador escolhe). */
 const LS_MYTH='voyager_'+CUR_TRIP+'_myth';
@@ -2132,7 +2182,7 @@ function render(){ FLWC={n:(FLWC.n||0)+1};
   if(UI.phase==='login'){ app.innerHTML=loginHTML(); return; }
   if(UI.phase==='missing'){ app.innerHTML=missingHTML(); return; }
   if(UI.phase==='boot'){ app.innerHTML=bootHTML(); return; }
-  buildDays();
+  buildDays(); queueMicrotask(()=>{ try{ milestones(); }catch(e){} });
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
   if(!Array.isArray(UI.sel)) UI.sel=[UI.day]; UI.sel=UI.sel.filter(x=>DAYS.some(d=>d.iso===x));
   if(!UI.tab) UI.tab = (todayISO()<DAYS[0].iso)?'pend':'dias';
@@ -2255,7 +2305,7 @@ function headerHTML(){
   if(UI.tab!=='dias') return `<header class="top t2 mini"><div class="mrow"><button class="mav" data-act="trips" aria-label="Trocar de viagem">${avImg(T)}<i class="sdot ${s[1]}" title="${s[0]}"></i></button><button class="mtt" data-act="trips"><b>${esc(T.title)}</b><small>${TST[tripStatus(T)][0]} · ${esc(rangeTxt(T))}</small></button><div class="tr">${ur}${tb}</div></div></header>`;
   const c=cdtText(); const pr=tripProgress(); PROG_LAST=pr?pr.txt+pr.pct:'';
   return `<header class="top t2"><div class="hph">${T.photo?pimg(T.photo,photoXY(T),T.photoZoom):''}<div class="tl">${syncEl}</div><div class="tr">${ur}${tb}</div></div>
-  <div class="tcard${pr?' hbar':''}"${pr?` style="--sc:${TST[pr.st][2]}"`:''}><div class="tcr"><div class="grow" data-act="goresumo" role="button" title="Abrir o resumo da viagem"><h1>${esc(T.title)}</h1><div class="sub">${esc([T.sub,/\d/.test(T.sub||'')?'':rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</div></div><button class="tsw2" data-act="trips" aria-label="Trocar de viagem">${svgI(SVG_SWAP)}</button></div>
+  <div class="tcard${pr?' hbar':''}"${pr?` style="--sc:${TST[pr.st][2]}"`:''}><div class="tcr"><div class="grow" data-act="goresumo" role="button" title="Abrir o resumo da viagem"><h1>${esc(T.title)}</h1>${tripStatus(T)==='done'?`<div class="tdone">${seloHTML('sm')}<div><b>Viagem concluída</b><small>${esc([rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</small></div></div>`:`<div class="sub">${esc([T.sub,/\d/.test(T.sub||'')?'':rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '))}</div>`}</div><button class="tsw2" data-act="trips" aria-label="Trocar de viagem">${svgI(SVG_SWAP)}</button></div>
   <div class="tch">${statusChip()}${moneyChip()}${pr?`<span class="tprg">${esc(pr.txt).replace(/(\d+%)$/,'<b>$1</b>')}</span>`:''}</div>${c&&(!pr||/^<button/.test(c))?`<div class="cdt">${c}</div>`:''}${progBar(pr,'tbar')}</div>${T.theme==="natal"?'<div class="lights" aria-hidden="true"></div>':''}</header>`;
 }
 function totalPend(){
@@ -2317,7 +2367,7 @@ function diasView(){
   if(UI.rain) h+=rainPanel(d.iso);
   { const hid=hiddenPlacements(d.iso); if(hid.length) h+=`<div class="hidn">👁 ${hid.length} atividade${hid.length>1?'s':''} deste dia ${hid.length>1?'estão ocultas':'está oculta'} por já ter${hid.length>1?'em':''} sido feita${hid.length>1?'s':''} em outro dia: ${hid.map(([,p])=>esc(S.acts[p.act].name)).join(', ')}. <button class="tbtn" data-act="unhide" data-day="${d.iso}">Mostrar neste dia</button></div>`; }
   const shown=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list));
-  if(!list.length) h+='<div class="empty">Nada neste dia ainda. Use “Adicionar” para trazer uma atividade.</div>';
+  if(!list.length) h+='<div class="empty emptyl"><img class="esym" src="img/simbolo.png" alt=""><span>Nada neste dia ainda. Use “Adicionar” para trazer uma atividade.</span></div>';
   else if(!shown.length) h+='<div class="empty">Nada desta categoria neste dia.</div>';
   const LGS=shown.length&&(UI.cat||'all')==='all'?dayLegs(d.iso):{};
   if(shown.length) h+='<ol class="tl">'+shown.map(([pid,p])=>{ const i=list.findIndex(([k])=>k===pid);
@@ -3992,7 +4042,7 @@ function pendRow(x){ const T=PTY[x.tipo], O=POR[x.org]||POR.voce, open=x.st==='o
   <div class="pac">${open&&x.act?`<button class="pb" data-act="${x.act.a}" ${x.act.id?`data-id="${esc(x.act.id)}"`:''} ${x.act.pid?`data-pid="${x.act.pid}"`:''} ${x.act.day?`data-day="${x.act.day}"`:''}>${esc(x.act.l)}</button>`:''}${open?`<button class="pbs" ${igArgs}>Ignorar</button>`:x.st==='ign'?`<button class="pbs" ${igArgs}>Reabrir</button>`:x.iss&&x.st==='done'?`<button class="pbs" data-act="issdone" data-id="${x.iss}">Reabrir</button>`:''}${x.pid&&x.act&&x.act.a!=='edit'&&x.act.a!=='goto'?`<button class="pbs" data-act="goto" data-pid="${x.pid}">Abrir card ›</button>`:''}</div></div>`; }
 function pendView(){ const L=pendItems(), open=L.filter(x=>x.st==='open'), closed=L.filter(x=>x.st!=='open'); const F=UI.pendF||'';
   const cnt=k=>open.filter(x=>x.tipo===k).length; const pc=L.length?Math.round(closed.length/L.length*100):100;
-  let h=`<div class="pprog" data-act="pendf" data-v="fechadas" role="button" title="Ver as fechadas"><div class="ring" style="--p:${pc}"><span>${pc}%</span></div><div class="grow"><b>${open.length?`${closed.length} de ${L.length} resolvidos`:'Viagem pronta'}</b><small>${open.length?`Faltam ${open.length}${cnt('conflito')?' · '+cnt('conflito')+' conflito'+(cnt('conflito')>1?'s':''):''}`:'Nada para comprar, confirmar, decidir ou corrigir.'}</small></div></div>`;
+  let h=`<div class="pprog" data-act="pendf" data-v="fechadas" role="button" title="Ver as fechadas">${open.length?`<div class="ring" style="--p:${pc}"><span>${pc}%</span></div>`:seloHTML('sm')}<div class="grow"><b>${open.length?`${closed.length} de ${L.length} resolvidos`:'Viagem pronta'}</b><small>${open.length?`Faltam ${open.length}${cnt('conflito')?' · '+cnt('conflito')+' conflito'+(cnt('conflito')>1?'s':''):''}`:'Nada para comprar, confirmar, decidir ou corrigir.'}</small></div></div>`;
   h+=`<div class="ptl">${Object.keys(PTY).map(k=>`<button class="${F===k?'on':''} ${cnt(k)?'':'z'}" data-act="pendf" data-v="${k}" style="--k:${PTY[k][1]}" aria-label="${PTY[k][0]}: ${cnt(k)}"><i class="pti">${pIco(k,18)}</i><span>${k==='comprar'?'Comprar':PTY[k][0]}</span><b>${cnt(k)}</b></button>`).join('')}<button class="${F==='fechadas'?'on':''}" data-act="pendf" data-v="fechadas" style="--k:${isLight()?'#17663A':'#22A06B'}" aria-label="Fechadas: ${closed.length}"><i class="pti"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><span>Fechadas</span><b>${closed.length}</b></button></div>`;
   if(F==='fechadas'){ h+=closed.length?closed.map(pendRow).join(''):'<div class="empty">Nada fechado ainda.</div>'; }
   else { const V=open.filter(x=>!F||x.tipo===F).sort((a,b)=>pendUrg(a)-pendUrg(b)||String(a.prazo||a.day||'9').localeCompare(String(b.prazo||b.day||'9')));
@@ -4343,7 +4393,7 @@ async function tripsSheet(){
 }
 function tripNewSheet(){
   const d=new Date(), iso=x=>x.toISOString().slice(0,10);
-  openSheet(`<h3>Nova viagem</h3><div id="tripform">
+  openSheet(`<h3 class="shd">${seloHTML('sm')}Nova viagem</h3><div id="tripform">
   <div class="field"><label for="tnt">Nome da viagem</label><input id="tnt" type="text" placeholder="Ex.: Itália 2027" autocomplete="off"></div>
   <div class="field"><label for="tnc">Cidade principal</label><input id="tnc" type="text" placeholder="Ex.: Roma" autocomplete="off"></div>
   <div class="two"><div class="field"><label for="tns">Início</label><input id="tns" type="date" value="${iso(new Date(d.getTime()+60*864e5))}"></div><div class="field"><label for="tne">Fim</label><input id="tne" type="date" value="${iso(new Date(d.getTime()+66*864e5))}"></div></div>
@@ -4428,7 +4478,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v102';
+const APP_VER='v103';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4506,7 +4556,7 @@ function tripExpense(){
 /* v99: faixa do dia = Gastos do dia, Extrato e Documentos (destaque). Lançar despesa fica no botão Gasto da barra.
    Quem não vê gastos fica só com Documentos. */
 function dayExpHTML(iso){ const nd=dayDocs(iso).n;
-  const doc=`<button class="db docs" data-act="docsday" data-day="${iso}">${icn('bp')}Documentos${nd?`<small>${nd}</small>`:''}</button>`;
+  const doc=`<button class="db docs" data-act="docsday" data-day="${iso}"><svg class="dpass" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c1.4 1.2 1.4 6 0 7.2M12 6.4c-1.4 1.2-1.4 6 0 7.2M9 17.5h6"/></svg>Documentos${nd?`<small>${nd}</small>`:''}</button>`;
   if(hideMoney()) return `<div class="dexp only">${doc}</div>`;
   const t=dayExpense(iso).total, ct=cotaFor(iso);
   return `<div class="dexp"><button class="dsum" data-act="dayexp" data-day="${iso}">Gastos do dia<b class="${t>0?'pos':''}">${fmtBRL(t)}${ct!=null?`<small class="cota">cota ${fmtBRL(ct)}</small>`:''}</b></button><button class="db ext" data-act="extrato">${icn('receipt')}Extrato</button>${doc}</div>`;
