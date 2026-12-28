@@ -487,11 +487,12 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .route.rapp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:12px;margin:6px 0 4px}
 .route.rapp b{display:block;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
 .route.rapp span{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
-.route.rapp .ln{margin-top:9px;min-width:48px;padding-top:4px;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent);text-align:center;font-size:12px;line-height:1.2;color:var(--muted)}
+.route.rapp .ln{position:relative;margin-top:9px;min-width:56px;padding-top:12px;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent);text-align:center;font-size:12px;line-height:1.2;color:var(--muted)}
 #editform.efapp .field{margin-bottom:8px}#editform.efapp .fblkh{margin:2px 0 6px}#editform.efapp .fblk{margin:0 0 8px}
 #editform.efapp .help{display:none}#editform.efapp .estf .help{display:block}
 #editform.efapp #catfields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}#editform.efapp #catfields>*{grid-column:auto}#editform.efapp #catfields>.pfield,#editform.efapp #catfields>.field:first-child{grid-column:1/-1}
 #editform.efapp #catfields .trow .btn{padding:6px 8px;font-size:12.5px}#editform.efapp .opts label{padding-top:6px;padding-bottom:6px}#editform.efapp .akind{margin-top:6px}
+.route.rapp .lnico{position:absolute;top:-11px;left:calc(50% - 12px);width:24px;height:20px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--c)}.route.rapp .lnico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .route .tbd{color:var(--muted);font-weight:600}.csub.appwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em;border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
 .lgrow{display:grid;grid-template-columns:minmax(54px,1fr) 64px 12px minmax(54px,1fr) 64px 28px;gap:4px;align-items:center;margin-bottom:6px}
 .lgrow input{min-width:0;padding-left:4px;padding-right:4px;text-align:center;font-size:15px}.lgrow .lg-f,.lgrow .lg-t{text-transform:uppercase;letter-spacing:.04em}.lgrow span{color:var(--muted);font-weight:800}
@@ -2187,7 +2188,7 @@ function buySeg(cat){ if(LOCALT.includes(cat)) return ['A comprar','Comprado']; 
 function badges(a,p){
   const out=[]; const rec=a.req==='rec';
   if(a.buy!=='na'){ const [t,d]=buyWords(a.cat); out.push(a.buy==='done'?{c:'ok',t:'✔ '+d}:{c:rec?'rec':'todo',t:'🎟 '+t+(rec?' (recomendado)':'')}); }
-  if(a.sched==='open') out.push({c:a.buy==='done'?'info':'mute',t:'∞ Sem data: usar quando quiser'});
+  if(a.sched==='open') out.push({c:a.buy==='done'?'info':'mute',t:'Sem data: usar quando quiser'});
   if(a.sched==='date'||a.sched==='time'){
     const isT=a.sched==='time', meal=a.cat==='refeicao';
     if(a.schedDone){ const when=((a.schedDate?fmtDM(a.schedDate):'')+(isT&&a.schedTime?' às '+a.schedTime:'')).trim(); out.push({c:'ok',t:(isT?'⏰ ':'📅 ')+(meal?'Reservado ':'Marcado ')+when}); }
@@ -3794,7 +3795,7 @@ function chipsHTML(a,p){
 }
 function subHTML(a,p){
   const f=a.f||{};
-  if(a.cat==='app') return appSubHTML(f);
+  if(a.cat==='app') return appSubHTML(f,appKind(a));
   if(ROUTE.includes(a.cat)) return `<div class="route"><div><b>${esc(f.from||'?')}</b><span>${esc(f.dep||'')}</span></div><div class="ln">${esc(f.dur||'')}<small class="tzl">horários locais</small></div><div style="text-align:right"><b>${esc(f.to||'?')}</b><span>${(()=>{ const r=arrOf(f); return r?(r.est?'≈ ':'')+esc(r.t)+(r.next&&!f.arrDate?' <em class="plus1">+1</em>':''):''; })()}${f.arrDate&&f.arrDate!==p.day&&/^\d{4}-\d{2}-\d{2}$/.test(f.arrDate)?` <em class="plus1">+${Math.round((new Date(f.arrDate+'T12:00')-new Date(p.day+'T12:00'))/864e5)}</em>`:f.arrDate&&!/^\d{4}/.test(f.arrDate)?` <em class="plus1">${esc(f.arrDate)}</em>`:''}</span></div></div>`;
   let parts=[];
   if(a.cat==='carro'){ const ret=evOf(a,pidOf(p),p)==='end'; parts=[[f.company||'Locadora a definir',f.model||''].filter(Boolean).join(' · '), [(ret?f.dropoffTime:f.pickupTime)||'', (ret?f.dropoff:f.pickup)||(ret?'Local de devolução a definir':'Local de retirada a definir')].filter(Boolean).join(' · ')]; }
@@ -3813,8 +3814,9 @@ function subHTML(a,p){
   return (parts.length?`<p class="csub">${parts.map(esc).join('<br>')}</p>`:'')+(li.length?`<ul class="clist">${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
 }
 /* v111: corrida de app ou táxi. Origem, paradas e destino; placa e motorista embaixo. Sem fuso (é tudo na mesma cidade). */
-function appSubHTML(f){ const r=arrOf(f); const na=t=>`<b class="tbd">${t}</b>`;
-  const rt=f.from||f.to?`<div class="route rapp"><div>${f.from?`<b>${esc(f.from)}</b>`:na('Origem')}<span>${esc(f.dep||'')}</span></div><div class="ln">${esc(f.dur||'')}</div><div style="text-align:right">${f.to?`<b>${esc(f.to)}</b>`:na('Destino')}<span>${r?(r.est?'≈ ':'')+esc(r.t):''}</span></div></div>`:'';
+const VAND='M2 7h12l4 4h3v5h-2M2 7v9h2M8 16h7M2 11h16M8 7v4M4 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0';
+function appSubHTML(f,kd){ const r=arrOf(f); const na=t=>`<b class="tbd">${t}</b>`;
+  const rt=f.from||f.to?`<div class="route rapp"><div>${f.from?`<b>${esc(f.from)}</b>`:na('Origem')}<span>${esc(f.dep||'')}</span></div><div class="ln"><i class="lnico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${kd==='transfer'?VAND:CAT.app.svg}"/></svg></i>${esc(f.dur||'')}</div><div style="text-align:right">${f.to?`<b>${esc(f.to)}</b>`:na('Destino')}<span>${r?(r.est?'≈ ':'')+esc(r.t):''}</span></div></div>`:'';
   const who=[f.plate?`<span class="plate">${esc(String(f.plate).toUpperCase())}</span>`:'',f.driver?esc(f.driver):''].filter(Boolean).join(' · ');
   return rt+(who?`<p class="csub appwho">${who}</p>`:''); }
 /* v111: lugares do dia para origem e destino da corrida. 1º e último dia: casa. Depois, a hospedagem e os cards do dia,
@@ -5479,7 +5481,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro')}
   ${grp('Compra e reserva',`
    <div class="field"><label>Compra antecipada</label>${optc('buy',a.buy,[['na','Não precisa','var(--muted)'],['todo','🎟 A comprar ou reservar','var(--must)'],['done','✔ Já comprado ou reservado','var(--okfill)']])}</div>
-   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','∞ Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
+   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
    <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
@@ -5497,7 +5499,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro')}
   ${grp('Compra e reserva',`
    <div class="field"><label>Compra antecipada</label>${optc('buy',a.buy,[['na','Não precisa','var(--muted)'],['todo','🎟 A comprar ou reservar','var(--must)'],['done','✔ Já comprado ou reservado','var(--okfill)']])}</div>
-   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','∞ Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
+   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
    <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
