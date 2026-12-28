@@ -2230,8 +2230,20 @@ function hiddenPlacements(day){
 }
 /* p.nr = marca antiga de não realizada (até a v103 tirava dos dias ao concluir). Desde a v104 nada sai dos dias: o card continua no dia.
    p.ghost = desmarcada depois de concluída: o card fica no dia com ✓ cinza, soma na despesa e não conta no roteiro (linha do dia, Resumo). */
+/* v116 (28/12): o dia fica sempre em ordem de horário. O card com horário marcado se ordena pelo horário e só muda de lugar
+   quando o horário muda. O card sem horário mantém o lugar: fica logo depois do card com horário que vinha antes dele na ordem
+   gravada (ou no topo, se nenhum vinha). Subir e Descer só existem para card sem horário. */
+const hasTm=p=>!!p&&hm(p.time||'')!=null;
+function byTime(L){
+  L=L.slice().sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+  const lead=[], timed=[], after={}; let cur=null;
+  L.forEach(e=>{ if(hasTm(e[1])){ timed.push(e); cur=e[0]; after[cur]=[]; } else (cur?after[cur]:lead).push(e); });
+  timed.sort((a,b)=>hm(a[1].time)-hm(b[1].time));
+  const out=lead.slice(); timed.forEach(e=>{ out.push(e); after[e[0]].forEach(x=>out.push(x)); });
+  return out;
+}
 function placements(day){
-  return Object.entries(S.plan).filter(([,p])=>p.day===day && S.acts[p.act] && S.acts[p.act].active!==false && (p.done || p.keep || S.acts[p.act].repeat || p.role==='fixo' || !doneElsewhere(p.act,day))).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+  return byTime(Object.entries(S.plan).filter(([,p])=>p.day===day && S.acts[p.act] && S.acts[p.act].active!==false && (p.done || p.keep || S.acts[p.act].repeat || p.role==='fixo' || !doneElsewhere(p.act,day))));
 }
 function actPlacements(id){ return Object.entries(S.plan).filter(([,p])=>p.act===id).sort((a,b)=>a[1].day.localeCompare(b[1].day)||(a[1].order-b[1].order)); }
 function avail(a,iso){
@@ -2244,11 +2256,7 @@ function avail(a,iso){
   if((a.warnWd||[]).includes(wd)) return 'maybe';
   return 'unk';
 }
-const slotMin = s => { const x=SLOTS.find(y=>y[0]===s); return x&&x[2]!=null? x[2] : null; };
-function sortKey(p){
-  if(p.time){ const [h,m]=p.time.split(':').map(Number); return h*60+(m||0); }
-  const s=slotMin(p.slot); return s!=null? s : null;
-}
+function sortKey(p){ return hm(p&&p.time||''); }
 function computeOrder(day,p,excludePid){
   const list=placements(day).filter(([id])=>id!==excludePid);
   const k=sortKey(p);
@@ -2525,7 +2533,6 @@ function diasView(){
    ${wxHTML(d.iso)}
    ${dayNote(d.iso)?`<div class="note">${md(dayNote(d.iso))}</div>`:''}</section>
 `;
-  { const ks=list.map(([,p])=>sortKey(p)).filter(k=>k!=null); if(ks.some((k,i)=>i&&k<ks[i-1])) h+=`<div class="tools"><button class="tbtn warnb" data-act="sortbytime">⏱ Horários fora de ordem · Ordenar</button></div>`; }
   if(UI.rain) h+=rainPanel(d.iso);
   { const hid=hiddenPlacements(d.iso); if(hid.length) h+=`<div class="hidn">👁 ${hid.length} atividade${hid.length>1?'s':''} deste dia ${hid.length>1?'estão ocultas':'está oculta'} por já ter${hid.length>1?'em':''} sido feita${hid.length>1?'s':''} em outro dia: ${hid.map(([,p])=>esc(S.acts[p.act].name)).join(', ')}. <button class="tbtn" data-act="unhide" data-day="${d.iso}">Mostrar neste dia</button></div>`; }
   const shown=list.filter(([,p])=>catMatch(S.acts[p.act])&&!optKid(p,list));
@@ -4586,7 +4593,7 @@ function infoSections(all){
 }
 /* ===== Resumo da viagem: B (mapa de linha, padrão) e A (bilhete resumido) ===== */
 const TRL={voo:'Voos',carro:'Carros alugados',onibus:'Ônibus / van',trem:'Trem',maritimo:'Barco',metro:'Metrô',app:'App e táxi'};
-function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S.acts[p.act]&&S.acts[p.act].active!==false).map(([pid,p])=>({pid,p,a:S.acts[p.act]})).sort((x,y)=>(x.p.order||0)-(y.p.order||0)); }
+function dayPl(iso){ return byTime(Object.entries(S.plan).filter(([,p])=>p.day===iso&&S.acts[p.act]&&S.acts[p.act].active!==false)).map(([pid,p])=>({pid,p,a:S.acts[p.act]})); }
 /* v104: o Resumo conta por família (Ver e passear, Comer e beber, Fazer, Tarefas e pessoas).
    Bolinha só para o que é fixo ou foi feito; sugestões e opções aparecem só ao abrir o dia. */
 const RESF=FAMS.filter(f=>['ver','comer','fazer','tarefa'].includes(f[0]));
@@ -4853,7 +4860,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v115';
+const APP_VER='v116';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5192,18 +5199,20 @@ function goExtrato(){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheetIsOpen()){ e.preventDefault(); sheetLeave(false); return; } if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('cpn')){ e.preventDefault(); cpAdd(e.target.dataset.id); return; } if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('cpt')){ e.preventDefault(); const n=document.querySelector(`.cpn[data-id="${e.target.dataset.id}"]`); if(n) n.focus(); return; } if(e.key==='Enter'&&['spv','exv','exd'].includes(e.target.id)){ e.preventDefault(); const b=$('#sheet [data-ok]'); if(b) b.click(); } });
 
 /* ---------- Sheets de ação ---------- */
+function ordBtns(pid,p){ if(hasTm(p)) return ''; const full=placements(p.day), main=full.filter(([,q])=>!optKid(q,full)); const i=main.findIndex(([k])=>k===pid); if(i<0) return '';
+  return (i>0?`<button class="mi" data-act="up" data-pid="${pid}"><span>${icn('up')}</span><span>Subir na ordem do dia<small>Card sem horário: você escolhe o lugar</small></span></button>`:'')
+   +(i<main.length-1?`<button class="mi" data-act="down" data-pid="${pid}"><span>${icn('down')}</span><span>Descer na ordem do dia<small>Card sem horário: você escolhe o lugar</small></span></button>`:''); }
 function menuSheet(pid){
   const p=S.plan[pid], a=S.acts[p.act];
   openSheet(`<h3 data-back="menu">${esc(a.name)}</h3>
   <button class="mi" data-act="move" data-pid="${pid}"><span>${icn('move')}</span><span>Mover para outro dia<small>Mostra em quais dias abre</small></span></button>
   <button class="mi" data-act="dup" data-pid="${pid}"><span>${icn('copy')}</span><span>Repetir em outro dia<small>Mantém neste dia e copia para outro</small></span></button>
-  <button class="mi" data-act="up" data-pid="${pid}"><span>${icn('up')}</span><span>Subir na ordem do dia</span></button>
-  <button class="mi" data-act="down" data-pid="${pid}"><span>${icn('down')}</span><span>Descer na ordem do dia</span></button>
+  ${ordBtns(pid,p)}
   <button class="mi" data-act="setrole" data-pid="${pid}" data-v="fixo"><span>${icn('pin')}</span><span>Marcar como Fixo</span></button>
   <button class="mi" data-act="setrole" data-pid="${pid}" data-v="sug"><span>${icn('star')}</span><span>Marcar como Sugestão principal</span></button>
   <button class="mi" data-act="setrole" data-pid="${pid}" data-v="opc"><span>${icn('ring')}</span><span>Marcar como Opção</span></button>
-  <button class="mi" data-act="unask" data-pid="${pid}"><span>${icn('minus')}</span><span>Tirar deste dia<small>Continua na lista de atividades e nos outros dias</small></span></button>
-  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai do app e de todos os dias; pede confirmação</small></span></button>`);
+  <button class="mi" data-act="unask" data-pid="${pid}"><span>${icn('minus')}</span><span>Tirar deste dia<small>Continua disponível para incluir depois</small></span></button>
+  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias; pede confirmação</small></span></button>`);
 }
 function moveSheet(pid,mode){
   const p=S.plan[pid], a=S.acts[p.act];
@@ -5354,23 +5363,24 @@ function plLabel(a,pid,p){ const ev=EVL[a.cat]?evOf(a,pid,p):''; return `${daySh
 const kidsOf=pids=>Object.entries(S.plan).filter(([,q])=>q.parent&&pids.includes(q.parent));
 function paidOf(a){ const card=parseBRL(a.paid); let link=0, n=0; Object.values((S.meta&&S.meta.exp)||{}).forEach(D=>Object.values(D||{}).forEach(x=>{ if(x&&x.a===a.id){ link+=+x.v||0; n++; } })); return {card,link,n,tot:card+link}; }
 function unAsk(pid){ const p=S.plan[pid]; if(!p) return; const a=S.acts[p.act]; const others=plShown(a).filter(([k])=>k!==pid); const kids=kidsOf([pid]); const pd=paidOf(a);
-  const L=[`Sai só de <b>${esc(plLabel(a,pid,p))}</b>.`, others.length?`Continua em ${others.map(([k,q])=>'<b>'+esc(plLabel(a,k,q))+'</b>').join(', ')}.`:'Fica na lista de atividades, fora do roteiro.'];
+  const L=[`Sai só de <b>${esc(plLabel(a,pid,p))}</b>.`]; if(others.length) L.push(`Continua em ${others.map(([k,q])=>'<b>'+esc(plLabel(a,k,q))+'</b>').join(', ')}.`);
+  L.push('A atividade continua disponível na lista de atividades, para você incluir depois em qualquer dia.');
   if(kids.length) L.push(`${kids.length} ${kids.length>1?'opções ligadas a ela neste dia viram sugestão':'opção ligada a ela neste dia vira sugestão'}.`);
   if(pd.tot) L.push(`A despesa paga de <b>${fmtBRL(pd.tot)}</b> continua no extrato.`);
   openSheet(`<h3>Tirar ${esc(a.name)} de ${dayShort(p.day)}?</h3><ul class="cons">${L.map(x=>`<li>${x}</li>`).join('')}</ul><div class="btns"><button class="btn danger" data-act="unplaceok" data-pid="${pid}">Tirar de ${dayShort(p.day)}</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
 function unPlace(pid){ const upd={['plan.'+pid]:DEL}; kidsOf([pid]).forEach(([k])=>{ upd['plan.'+k+'.parent']=DEL; upd['plan.'+k+'.role']='sug'; }); return upd; }
 function delAsk(id){ const a=S.acts[id]; if(!a) return; const P=plShown(a), all=actPlacements(id).map(([k])=>k); const kids=kidsOf(all).filter(([,q])=>q.act!==id); const pd=paidOf(a); const nf=filesOf(a.files).length;
   UI.delExp='keep';
-  const L=[P.length?`Sai de <b>${P.length} ${P.length>1?'dias':'dia'}</b>: ${P.map(([k,q])=>esc(plLabel(a,k,q))).join(', ')}.`:'Não está em nenhum dia do roteiro.','Sai da lista de atividades do app.'];
+  const L=['A atividade sai desta viagem e não fica disponível para incluir depois.',P.length?`Sai de <b>${P.length} ${P.length>1?'dias':'dia'}</b>: ${P.map(([k,q])=>esc(plLabel(a,k,q))).join(', ')}.`:'Não está em nenhum dia do roteiro.','Sai da lista de atividades.'];
   if(kids.length) L.push(`${kids.map(([,q])=>'<b>'+esc((S.acts[q.act]||{}).name||'')+'</b>').join(', ')}, ${kids.length>1?'opções ligadas a ela, viram sugestão':'opção ligada a ela, vira sugestão'}.`);
   if(nf) L.push(`${nf} ${nf>1?'arquivos anexados saem':'arquivo anexado sai'} do app.`);
   const exq=pd.tot?`<div class="help" style="margin:8px 0 4px">Despesa paga de <b>${fmtBRL(pd.tot)}</b>:</div><div class="seg2"><button class="on" data-act="delexp" data-v="keep">Vira avulsa</button><button data-act="delexp" data-v="drop">Excluir junto</button></div>`:'';
-  openSheet(`<h3>Excluir ${esc(a.name)} do app?</h3><ul class="cons">${L.map(x=>`<li>${x}</li>`).join('')}</ul>${exq}<div class="btns" style="margin-top:12px"><button class="btn danger" data-act="delok" data-id="${id}">Excluir do app</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
+  openSheet(`<h3>Excluir ${esc(a.name)} da viagem?</h3><ul class="cons">${L.map(x=>`<li>${x}</li>`).join('')}</ul>${exq}<div class="btns" style="margin-top:12px"><button class="btn danger" data-act="delok" data-id="${id}">Excluir da viagem</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
 function delAct(id){ const a=S.acts[id]; if(!a) return; const upd={['acts.'+id]:DEL}; const pids=actPlacements(id).map(([k])=>k); const pd=paidOf(a); const keep=UI.delExp!=='drop';
   pids.forEach(k=>upd['plan.'+k]=DEL); kidsOf(pids).forEach(([k,q])=>{ if(q.act===id) return; upd['plan.'+k+'.parent']=DEL; upd['plan.'+k+'.role']='sug'; });
   Object.entries((S.meta&&S.meta.exp)||{}).forEach(([dk,D])=>Object.entries(D||{}).forEach(([eid,x])=>{ if(x&&x.a===id) upd['meta.exp.'+dk+'.'+eid+(keep?'.a':'')]=DEL; }));
   if(keep&&pd.card){ const day=((plOf(id)[0]||[])[1]||{}).day||(DAYS[0]||{}).iso||todayISO(); const eid='x'+uid(); upd['meta.exp.'+dayKey(day)+'.'+eid]={d:a.name,v:pd.card,k:CARDX[a.cat]||'outros',ts:Date.now()}; }
-  const fromList=SHSTK.some(x=>/data-back="acts"/.test(x.html)); commit(upd); toast(`${a.name} excluída do app`); if(fromList) backToList(); else closeSheet(); }
+  const fromList=SHSTK.some(x=>/data-back="acts"/.test(x.html)); commit(upd); toast(`${a.name} excluída da viagem`); if(fromList) backToList(); else closeSheet(); }
 
 function addPlace(actId,day,o){
   const a=S.acts[actId]; o=o||{};
@@ -6028,11 +6038,10 @@ document.addEventListener('click',e=>{
     case 'thmine0': myThSet({}); setTimeout(()=>{ if(sheetIsOpen()) themeSheet(); },30); break;
     case 'organize': UI.organize=!UI.organize; render(); break;
     case 'up': case 'down': {
-      const list=placements(UI.day); const i=list.findIndex(([k])=>k===pid); const j=act==='up'?i-1:i+1; if(i<0||j<0||j>=list.length) break;
-      const arr=list.map(([k])=>k); [arr[i],arr[j]]=[arr[j],arr[i]]; const upd={}; arr.forEach((k,n)=>upd['plan.'+k+'.order']=(n+1)*10); closeSheet(); commit(upd); break; }
-    case 'sortbytime': {
-      const list=placements(UI.day).map(([k,p],i)=>({k,key:sortKey(p),i})); list.sort((a,b)=>((a.key==null?99999:a.key)-(b.key==null?99999:b.key))||a.i-b.i);
-      const upd={}; list.forEach((x,n)=>upd['plan.'+x.k+'.order']=(n+1)*10); commit(upd); toast('Ordenado por horário'); break; }
+      const full=placements(UI.day), main=full.filter(([,q])=>!optKid(q,full)); const i=main.findIndex(([k])=>k===pid); const j=act==='up'?i-1:i+1;
+      if(i<0||j<0||j>=main.length||hasTm(S.plan[pid])) break;
+      [main[i],main[j]]=[main[j],main[i]]; const seq=[]; main.forEach(e=>{ seq.push(e[0]); full.forEach(x=>{ if(optKid(x[1],full)&&x[1].parent===e[0]) seq.push(x[0]); }); });
+      const upd={}; seq.forEach((k,n)=>upd['plan.'+k+'.order']=(n+1)*10); closeSheet(); commit(upd); break; }
     case 'setstatus': {
       const field=t.dataset.field, a=S.acts[id]; const upd={};
       if(field==='buy'){ upd['acts.'+id+'.buy']=v; if(v==='done'&&a.sched==='date'&&!a.schedDone){ upd['acts.'+id+'.schedDone']=true; if(!a.schedDate){ const pl=actPlacements(id)[0]; if(pl) upd['acts.'+id+'.schedDate']=pl[1].day; } } }
