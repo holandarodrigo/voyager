@@ -3974,7 +3974,8 @@ function planDur(a,p){ if(EVL[a.cat]) return evDurMin(a,p); if(ROUTE.includes(a.
   return dayDurMin(a,p)||durMin((a.f||{}).dur||'')||0; }
 const fmtM=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
 const fmtD=x=>x>=60?`${Math.floor(x/60)}h${x%60?String(x%60).padStart(2,'0'):''}`:`${x} min`;
-function planItems(iso){ const L=placements(iso); return L.filter(([,p])=>!optKid(p,L)&&p.ev!=='mid').map(([pid,p])=>{ const a=S.acts[p.act]; const mk=hm(p.time||''); const e=mk!=null?earlyMin(a,p):0; const d0=planDur(a,p); return {pid,p,a,st:mk!=null?mk-e:null,mk,early:e,dur:d0?d0+e:(e||0),sug:tlOff(p),n:kidsIn(pid,L).length}; }); }
+/* v116: o modo Planejamento continua na ordem gravada; a ordem por horário é só do modo Viagem. */
+function planItems(iso){ const L=placements(iso).slice().sort((a,b)=>(a[1].order||0)-(b[1].order||0)); return L.filter(([,p])=>!optKid(p,L)&&p.ev!=='mid').map(([pid,p])=>{ const a=S.acts[p.act]; const mk=hm(p.time||''); const e=mk!=null?earlyMin(a,p):0; const d0=planDur(a,p); return {pid,p,a,st:mk!=null?mk-e:null,mk,early:e,dur:d0?d0+e:(e||0),sug:tlOff(p),n:kidsIn(pid,L).length}; }); }
 function planGaps(it,LG){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x.st-y.st); const G=[];
   for(let i=1;i<F.length;i++){ let e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const l=LG&&LG[F[i].pid]; if(l&&l.lg) e+=Math.ceil(l.lg.min/5)*5; const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
