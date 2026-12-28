@@ -1640,6 +1640,13 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 :root[data-theme="dark"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:color-mix(in srgb,var(--c) 70%,#fff)!important}
 :root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
 :root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+/* v112 (28/12): ícone do cabeçalho dos cards FIXOS numa pílula escura com aro fino na cor do tipo e o desenho na cor viva.
+   Voo e Hospedagem (cabeçalho em cor cheia): pílula escura sem aro. Feito: aro e desenho em verde. Sugestões e opções como antes. */
+html .card.role-fixo .chead .ico{width:26px!important;height:26px!important;border-radius:8px!important;display:grid!important;place-items:center;flex:0 0 auto;background:#0B0F14!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)!important}
+html .card.role-fixo .chead .ico svg{width:16px!important;height:16px!important;stroke-width:2!important}
+html .card.role-fixo.cat-voo .chead .ico,html .card.role-fixo.cat-hotel .chead .ico{box-shadow:none!important}
+html:not([data-fim="1"]) .card.done.role-fixo .chead .ico{color:var(--ok)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--okfill) 70%,transparent)!important}
+html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico,html:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .ico{color:var(--okfill)!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1953,18 +1960,23 @@ function retint(){ const lt=isLight(); const key=lt?'l':'d'; if(TINT_ON===key) r
   [[PTY,1],[POR,1],[TST,2],[PSEC,1]].forEach(([T,i])=>Object.values(T).forEach(x=>{ if(x.__o==null) x.__o=x[i]; x[i]=lt?darkTo(x.__o):x.__o; })); }
 function onColor(hex){ const h=String(hex).replace('#',''); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
   return 1.05/(L+0.05) >= 4 ? '#FFFFFF' : '#1C1A17'; } /* texto branco se tiver contraste ≥ 4:1; senão, escuro */
+/* v112 (28/12): no escuro, o fundo da tela fica bem mais escuro (45% do fundo do tema sobre o preto) e o card um pouco mais escuro.
+   Ouro e Prata ficam no cinza de antes. */
+const GREY_BG=['ouro','prata'];
+const DARKER_BG=t=>!t[5]&&!GREY_BG.includes(t[0]);
+function themeBg(t){ if(!DARKER_BG(t)) return t[3]; return '#'+hexRGB(t[3]).map(v=>Math.round(v*0.45).toString(16).padStart(2,'0')).join('').toUpperCase(); }
 function themeVars(t){ let [,,a,b,,lt]=t; if(lt) a=darkTo(a,4.5); const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
   return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#57514A',
       '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#57514A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#57514A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
-    : {'--gold':a,'--snow':b,'--paper':mx(a,5,'#161B22'),'--field':mx(a,4,'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
-      '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
+    : {'--gold':a,'--snow':themeBg(t),'--paper':mx(a,5,DARKER_BG(t)?'#11151B':'#161B22'),'--field':mx(a,4,DARKER_BG(t)?'#0B0E13':'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
+      '--head':themeBg(t),'--head2':mx(a,8,'#1F2630'),'--barbg':mx(themeBg(t),92,'transparent'),'--navbg':mx(a,5,DARKER_BG(t)?'#11151B':'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
   applyPalette(effPal());
   const t=themeOf(effTheme()), th=t[5]?'light':'dark', r=document.documentElement;
   if(r.dataset.theme!==th) r.dataset.theme=th; const lk=logoKey(t); if(r.dataset.logo!==lk){ r.dataset.logo=lk; lsSet('voyager_logo_last',lk); } retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
-    const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
+    const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=themeBg(t); }
   lsSet(LS_THEME+'last',th);
   return th;
 }
