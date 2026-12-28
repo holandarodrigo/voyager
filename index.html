@@ -1698,6 +1698,12 @@ html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead > .ico,html:not([da
 :root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .optsel .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .optsel .ico svg *,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .optsel .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .optsel .ico svg *{stroke:var(--okfill)!important}
 html .card .cfoot{min-height:24px;padding:3px 12px;font-size:11.5px}
 html .card .cfoot .ico svg{width:13px;height:13px}
+.tsk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-top:4px}
+.tsk h3{margin:2px 0 0}.tsk .help{margin:0}
+.tak{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.tak li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.tak li>span:first-child{color:var(--gold);font-weight:800}
+.tak .tok{color:var(--ok)}.tak .tno{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1982,7 +1988,7 @@ function milestones(){ if(UI.phase!=='app'||!DAYS.length) return; const T=trip()
   MS.pend=open;
   if(MS.st&&MS.st!=='done'&&st==='done') seloPop('Viagem concluída',[rangeTxt(T),DAYS.length?DAYS.length+' dias':''].filter(Boolean).join(' · '),'carimbo');
   MS.st=st;
-  if(td===T.start&&(st==='trip'||st==='conf')&&ls('emb')!==td){ lsSet(K+'emb',td); setTimeout(()=>seloPop('Começa hoje a viagem','Boa viagem!','aviso'),700); }
+  if(td===T.start&&(st==='trip'||(st==='conf'&&!isOwner()))&&ls('emb')!==td){ lsSet(K+'emb',td); setTimeout(()=>seloPop('Começa hoje a viagem','Boa viagem!','aviso'),700); }
   const L=Object.values(S.plan||{}).filter(p=>{ const a=p&&p.day===td&&!p.sug&&S.acts[p.act]; return a&&!['hotel','carro','parada','logistica','casa'].includes(a.cat); });
   const all=L.length>0&&L.every(p=>p.done);
   if(MS.dia===false&&all&&ls('dia')!==td){ lsSet(K+'dia',td); seloPop('Dia concluído','Todas as atividades de hoje feitas','brilho'); }
@@ -2338,7 +2344,7 @@ function render(){ FLWC={n:(FLWC.n||0)+1};
   if(UI.phase==='login'){ app.innerHTML=loginHTML(); return; }
   if(UI.phase==='missing'){ app.innerHTML=missingHTML(); return; }
   if(UI.phase==='boot'){ app.innerHTML=bootHTML(); return; }
-  buildDays(); queueMicrotask(()=>{ try{ milestones(); }catch(e){} });
+  buildDays(); queueMicrotask(()=>{ try{ milestones(); }catch(e){} try{ tripAsk(); }catch(e){} });
   if(!DAYS.some(d=>d.iso===UI.day)) UI.day=(DAYS.find(d=>d.iso===todayISO())||DAYS[0]).iso;
   if(!Array.isArray(UI.sel)) UI.sel=[UI.day]; UI.sel=UI.sel.filter(x=>DAYS.some(d=>d.iso===x));
   if(!UI.tab) UI.tab = (todayISO()<DAYS[0].iso)?'pend':'dias';
@@ -2447,7 +2453,7 @@ setInterval(()=>{ try{ if(UI.phase!=='app'||UI.tab!=='dias'||document.hidden) re
 function cdtText(){ if(!DAYS.length) return ''; const t=todayISO(), a=DAYS[0].iso, b=DAYS[DAYS.length-1].iso, st=tripStatus(trip());
   const days=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
   if(st==='trip') return t<a?`Embarque em <b>${days(t,a)}</b> dias`: t<=b?`Dia <b>${days(a,t)+1}</b> de ${DAYS.length}`:isOwner()?`<button class="tstart" data-act="tstset" data-v="done">${icn('st_done')} Viagem terminou: concluir</button>`:'';
-  if(st==='conf'||st==='plan'){ if(t<a) return `Faltam <b>${days(t,a)}</b> dias`; if(st==='conf'&&t<=b&&isOwner()) return `<button class="tstart" data-act="tstset" data-v="trip">${icn('st_trip')} Começa hoje: iniciar viagem</button>`; }
+  if(st==='conf'||st==='plan'){ if(t<a) return `Faltam <b>${days(t,a)}</b> dias`; if(t<=b&&isOwner()) return `<button class="tstart" data-act="tstset" data-v="trip">${icn('st_trip')} ${t===a?'Começa hoje':'Começou'}: iniciar viagem</button>`; if(t>b&&isOwner()) return `<button class="tstart" data-act="tstset" data-v="done">${icn('st_done')} Viagem terminou: concluir</button>`; }
   return ''; }
 function countdownHTML(){ const c=cdtText(); return `${statusChip()}${c?`<span class="cdt">${c}</span>`:''}`; }
 function headerHTML(){
@@ -2533,7 +2539,7 @@ function diasView(){
   if(main.length) h+='<ol class="tl">'+main.map(x=>li(x,LM)).join('')+'</ol>';
   else if(NF.length) h+='<div class="empty">Nada feito neste dia.</div>';
   if(NF.length){ const op=!!(UI.nfOpen&&UI.nfOpen.has(d.iso)); const nS=NF.filter(([,p])=>p.role!=='opc').length, nO=NF.length-nS;
-    const sub=NF.length>1?'Sugestões que ficaram de fora':'Sugestão que ficou de fora';
+    const sub=NF.length>1?'Atividades sem ✓. Toque ✓ para voltar ao dia':'Atividade sem ✓. Toque ✓ para voltar ao dia';
     h+=`<section class="nfb ${op?'on':''}"><button class="nfh" data-act="nft" data-day="${d.iso}" aria-expanded="${op}"><span class="grow">Não feitas · ${NF.length}<small>${sub}</small></span><span class="nfgo">${op?'Fechar':'Ver'}<i>${op?'▴':'▾'}</i></span></button>${op?'<ol class="tl">'+NF.map(x=>li(x,list)).join('')+'</ol>':''}</section>`; }
   return h;
 }
@@ -4585,17 +4591,20 @@ function dayPl(iso){ return Object.entries(S.plan).filter(([,p])=>p.day===iso&&S
    Bolinha só para o que é fixo ou foi feito; sugestões e opções aparecem só ao abrir o dia. */
 const RESF=FAMS.filter(f=>['ver','comer','fazer','tarefa'].includes(f[0]));
 const resFix=p=>p.role==='fixo'||!!p.done;
+const resDone=p=>nfOn()?!!p.done:resFix(p);
 const fixW=n=>nfOn()?(n===1?'concluída':'concluídas'):(n===1?'fixa':'fixas');
 /* v106: modal de um card de transporte, para o ícone representativo (bonde e teleférico têm ícone próprio). */
 const tkKind=a=>({voo:'aviao',carro:'carro',onibus:'onibus',trem:'trem',maritimo:'barco'})[a.cat]||(a.cat==='metro'?metroKind(a):a.cat==='app'?(appKind(a)==='van'?'van':'taxi'):'carro');
-const isNaoFeita=p=>!!p&&p.role!=='fixo'&&!p.done&&!p.ghost;
+/* v115 (28/12): depois de concluída, toda atividade sem ✓ vai para Não feitas, fixa inclusive. Hospedagem, carro, parada, logística e casa não contam como atividade. */
+const NF_SKIP=['hotel','carro','parada','logistica','casa'];
+const isNaoFeita=p=>!!p&&!p.done&&!p.ghost&&!!S.acts[p.act]&&!NF_SKIP.includes(S.acts[p.act].cat);
 /* v104: o bloco Não feitas só entra no dia seguinte ao fim de uma viagem concluída. */
 const nfOn=()=>{ const t=trip(); return tripStatus(t)==='done'&&!!t.end&&todayISO()>t.end; };
 function resStats(){ const r={fam:{},tk:{},hotel:new Set(),nights:0}; RESF.forEach(f=>r.fam[f[0]]=[0,0]);
   /* v104: fixas contam por card do dia; sugestões e opções contam uma vez por atividade, e só se ela não for fixa ou feita em outro dia. */
   const fixA=new Set(), sugA={};
   Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
-    if(r.fam[fk]){ if(resFix(p)){ r.fam[fk][0]++; fixA.add(a.id); } else (sugA[fk]=sugA[fk]||new Set()).add(a.id); } else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&resFix(p)){ /* v106: cada passagem fixa num dia conta 1 (ida e volta = 2); carro alugado conta 1 por aluguel */ if(a.cat==='carro') (r.car=r.car||new Set()).add(a.id); else { const k=tkKind(a); r.tk[k]=(r.tk[k]||0)+1; } } });
+    if(r.fam[fk]){ if(resDone(p)){ r.fam[fk][0]++; fixA.add(a.id); } else (sugA[fk]=sugA[fk]||new Set()).add(a.id); } else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&resFix(p)){ /* v106: cada passagem fixa num dia conta 1 (ida e volta = 2); carro alugado conta 1 por aluguel */ if(a.cat==='carro') (r.car=r.car||new Set()).add(a.id); else { const k=tkKind(a); r.tk[k]=(r.tk[k]||0)+1; } } });
   if(r.car) r.tk.carro=r.car.size;
   Object.entries(sugA).forEach(([fk,S2])=>{ S2.forEach(id=>{ if(!fixA.has(id)) r.fam[fk][1]++; }); });
   /* Atividade da lista que não está em nenhum dia conta como sugestão da viagem. */
@@ -4607,12 +4616,12 @@ function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=
   const RF=(UI.resF||[]).length?UI.resF:null, fOn=(t,v)=>!!RF&&RF.some(f=>f.t===t&&f.v===v); const fFam=RF?RF.filter(f=>f.t==='fam'&&f.v!=='hotel').map(f=>f.v):[], fHot=fOn('fam','hotel'), fMd=RF?RF.filter(f=>f.t==='mode').map(f=>f.v):[];
   const k=(cat,lab,n,sub,col)=>`<button class="${fOn('fam',cat)?'on':''}" style="--c:${col||(CAT[cat]||{}).color}" aria-pressed="${fOn('fam',cat)}" data-act="resfilt" data-t="fam" data-v="${cat}"><small>${lab}</small><b style="color:${col||(CAT[cat]||{}).color}">${n}</b><i>${sub}</i></button>`;
   const FS=RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0);
-  let h=`<div class="rkp">${FS.map(([fk,nm,main])=>{ const [a,b]=R.fam[fk]; return k(fk,nm,a,fixW(a)+(b?` <em class="rkx">+${b}</em> sugest${b===1?'ão':'ões'}`:''),CAT[main].color); }).join('')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
+  let h=`<div class="rkp">${FS.map(([fk,nm,main])=>{ const [a,b]=R.fam[fk]; return k(fk,nm,a,fixW(a)+(b?(fim?` <em class="rkx">+${b}</em> não feita${b===1?'':'s'}`:` <em class="rkx">+${b}</em> sugest${b===1?'ão':'ões'}`):''),CAT[main].color); }).join('')}${k('hotel','Hospedagem',R.nights,'noites · '+R.hotel.size+' '+(R.hotel.size===1?'lugar':'lugares'))}${money?`<button data-act="extrato"><small>Total ›</small><b style="color:var(--gold);font-size:19px">${fmtBRL(TT.total)}</b><i>${B?(B.saldo<0?'estourou ':'saldo ')+fmtBRL(Math.abs(B.saldo))+(B.cota!=null?' · cota/dia '+fmtBRL(B.cota):''):fmtBRL(TT.extras)+' avulsos'}</i></button>`:''}</div>`;
   const TM=tripModes(); const mo=MODES.map(x=>x[0]).filter(k=>TM.C[k]); if(mo.length) h+=`<div class="rtr">${mo.map(k=>{ const v=MODEV[k], n=TM.C[k]; return `<button type="button" class="${fOn('mode',k)?'on':''}" aria-pressed="${fOn('mode',k)}" data-act="resfilt" data-t="mode" data-v="${k}" style="--c:${v[1]}" title="Filtrar a linha">${modeIco(k)}<b>${n}</b> ${n===1?v[2]:v[3]}${k==='pe'&&TM.KM.pe?` · ${fkm(TM.KM.pe)}`:''}</button>`; }).join('')}</div>`;
   h+=`<div class="rlg">${FS.map(([,nm,main])=>`<span><i style="background:${CAT[main].color}"></i>${esc(nm.toLowerCase())}</span>`).join('')}<span>toque no dia para ver as sugestões</span></div>`;
   if(RF){ const nm=RF.map(f=>f.t==='mode'?(MODEV[f.v]||MODEV.carro)[3]:f.v==='hotel'?'Hospedagem':((RESF.find(x=>x[0]===f.v)||[])[1]||'')); h=h.replace(/<div class="rlg">[\s\S]*$/,'')+`<div class="rfb"><span class="grow">Filtro: <b>${nm.map(esc).join(' + ')}</b><small>todos os dias, só o que entra nos filtros</small></span><button class="btn" data-act="resfiltx">Tirar filtro</button></div>`; }
   UI.resOpen=UI.resOpen||{};
-  DAYS.forEach((d,i)=>{ const L=dayPl(d.iso).filter(x=>!x.p.ghost&&x.a.cat!=='parada'); const isF=x=>resFix(x.p);
+  DAYS.forEach((d,i)=>{ const L=dayPl(d.iso).filter(x=>!x.p.ghost&&x.a.cat!=='parada'); const isF=x=>resDone(x.p);
     /* Bolinhas na ordem do roteiro, só para o que é fixo ou foi feito, na cor do tipo. */
     const inF=x=>!RF||fFam.includes(famOf(x.a.cat));
     const dots=L.filter(x=>isF(x)&&R.fam[famOf(x.a.cat)]&&inF(x)).map(x=>`<span style="background:var(--c-${x.a.cat})"></span>`).join('')+(RF?'':[...new Set(L.filter(x=>isF(x)&&TRANSP.includes(x.a.cat)).map(x=>tkKind(x.a)))].map(c=>`<span style="width:4px;background:none"></span><span style="background:none;width:auto;height:auto;--c:${MODEV[c][1]}" title="${esc(MODEV[c][2])}">${modeIco(c)}</span>`).join(''));
@@ -4708,12 +4717,33 @@ const xyOf=(v,def)=>{ v=String(v||''); return /^\d{1,3}% \d{1,3}%$/.test(v)?v:/^
 const thumbXY = t => xyOf((t||{}).thumbPos, photoXY(t));
 const photoXY = t => { const v=String((t||{}).photoPos||''); return /^\d{1,3}% \d{1,3}%$/.test(v)?v:/^\d{1,3}%$/.test(v)?v+' 30%':'50% 30%'; };
 /* Status declarado: a data só sugere. Nada muda sozinho; concluir é manual e só depois da data final. */
-const TST={plan:['Planejamento','edit','var(--muted)','Orçando e montando o roteiro. Não muda sozinha.'],conf:['Confirmada','st_conf','#38BDF8','Reservas feitas. No dia do início o app pergunta se a viagem começou.'],trip:['Viajando','st_trip','var(--gold)','Acontecendo agora. Depois da data final o app pede para concluir.'],done:['Concluída','st_done','#22A06B','Só depois da data final. O feito vira fixo; o que não tem ✓ sai dos dias e fica como sugestão não feita no Resumo.'],arch:['Arquivada','st_arch','var(--muted)','Planejamento abandonado. Sai das listas principais.']};
+const TST={plan:['Planejamento','edit','var(--muted)','Orçando e montando o roteiro. No dia do início o app pergunta se a viagem começou.'],conf:['Confirmada','st_conf','#38BDF8','Reservas feitas. No dia do início o app pergunta se a viagem começou.'],trip:['Viajando','st_trip','var(--gold)','Acontecendo agora. No dia seguinte ao fim o app pergunta se a viagem terminou.'],done:['Concluída','st_done','#22A06B','Só depois da data final. Todos os cards voltam à cor original. Atividades não marcadas com ✓ ficam numa lista de atividades não feitas, no fim de cada dia.'],arch:['Arquivada','st_arch','var(--muted)','Planejamento abandonado. Sai das listas principais.']};
 const TST_ORDER=['plan','conf','trip','done','arch'];
 function tripStatus(x){ x=x||{}; if(TST[x.status]) return x.status; const td=todayISO(); return x.end&&x.end<td?'done':'plan'; }
 function tripStatusAuto(){ if(!isOwner()) return; const t=trip(); const st=tripStatus(t); const td=todayISO();
   if(!TST[t.status]) commit({'meta.trip.status':st},false,true);
 }
+/* v115 (28/12): folha que pergunta se a viagem começou (no dia do início, uma vez) ou terminou (nos 2 dias seguintes ao fim, uma vez por dia).
+   O botão do topo fica até a pessoa responder. Concluir à mão mostra a mesma folha antes. Só o administrador. */
+function tripAskHTML(kind,manual){ const T=trip(), td=todayISO(); const dd=(x,y)=>Math.round((new Date(y+'T12:00:00')-new Date(x+'T12:00:00'))/864e5);
+  const li=L=>`<ul class="tak">${L.map(x=>`<li><span>✓</span><span>${x}</span></li>`).join('')}</ul>`;
+  let q,p,L,yes,v;
+  if(kind==='start'){ const i=Math.max(1,Math.min(DAYS.length,dd(T.start,td)+1)); q='A viagem começou?'; v='trip'; yes='Sim, começou';
+    p=esc(T.title)+(td===T.start?' começa hoje, ':' começou em ')+esc(+T.start.slice(8)+' de '+MESES[+T.start.slice(5,7)-1].slice(0,3))+(td===T.start?'. Se já começou, ela passa para Viajando.':'. Se já está acontecendo, ela passa para Viajando.');
+    L=[`O topo passa a mostrar Dia ${i} de ${DAYS.length}`,'Você marca com ✓ o que for fazendo'].concat(td===T.start?['O selo de embarque aparece em seguida']:[]); }
+  else { const A=Object.values(S.plan||{}).filter(x=>x&&!x.ghost&&x.role!=='opc'&&DAYS.some(d=>d.iso===x.day)&&S.acts[x.act]&&!NF_SKIP.includes(S.acts[x.act].cat));
+    const ok=A.filter(x=>x.done).length, no=A.length-ok, nfx=A.filter(x=>!x.done&&x.role==='fixo').length;
+    q=manual?'Concluir a viagem?':'A viagem terminou?'; v='done'; yes=manual?'Concluir':'Sim, concluir';
+    p=esc(T.title)+' foi '+esc(rangeTxt(T)?('de '+rangeTxt(T)):'')+'. Confira o ✓ antes de concluir.';
+    L=['Todos os cards voltam à cor original'];
+    if(ok) L.push(`<b class="tok">${ok+(ok===1?' atividade com ✓':' atividades com ✓')}</b>`+(ok===1?' fica no dia':' ficam nos dias'));
+    L.push(no?(`<b class="tno">${no+(no===1?' atividade sem ✓':' atividades sem ✓')}</b>`+(nfx?', inclusive as marcadas como fixas,':'')+(no===1?' vai':' vão')+' para Não feitas, no fim de cada dia'):'Todas as atividades têm ✓'); }
+  return `<div class="tsk">${seloHTML()}<h3>${q}</h3><p class="help">${p}</p></div>${li(L)}<div class="btns"><button class="btn" data-act="sheetclose">${manual?'Voltar':'Ainda não'}</button><button class="btn pri" data-act="tstset" data-v="${v}" data-ok="1">${yes}</button></div>`; }
+function tripAsk(){ if(UI.phase!=='app'||!isOwner()||!DAYS.length||sheetIsOpen()) return; const T=trip(); if(!T.start||!T.end) return; const st=tripStatus(T), td=todayISO();
+  const K='voyager_'+CUR_TRIP+'_ask_'; const ls=k=>{ try{ return localStorage.getItem(K+k); }catch(e){ return null; } };
+  const dd=Math.round((new Date(td+'T12:00:00')-new Date(T.end+'T12:00:00'))/864e5);
+  if((st==='plan'||st==='conf')&&td>=T.start&&td<=T.end&&!ls('start')){ lsSet(K+'start',td); openSheet(tripAskHTML('start')); return; }
+  if((st==='plan'||st==='conf'||st==='trip')&&dd>=1&&dd<=2&&!ls('end'+dd)){ lsSet(K+'end'+dd,td); openSheet(tripAskHTML('end')); } }
 function statusSheet(){ const cur=tripStatus(trip());
   const pr=tripProgress(); openSheet(`<h3>Status da viagem</h3>${TST_ORDER.map(k=>{ const x=TST[k]; const P=pr&&k===cur?pr:null; return `<button class="strow ${k===cur?'on':''}" data-act="tstset" data-v="${k}" style="--sc:${x[2]}"><span class="sti">${icn(x[1])}</span><span class="grow"><b>${x[0]}</b><small>${x[3]}</small>${P?`<span class="sprg">${progBar(P,'sbar')}<em>${esc(P.full)}</em></span>`:''}</span></button>`; }).join('')}
   <div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
@@ -4823,7 +4853,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v114';
+const APP_VER='v115';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5868,6 +5898,7 @@ document.addEventListener('click',e=>{
     case 'histdo': histDo(v,+t.dataset.n||1); break;
     case 'tstatus': statusSheet(); break;
     case 'tstset': { const cur=tripStatus(trip()); if(v===cur){ closeSheet(); break; }
+      if(v==='done'&&!t.dataset.ok&&!(trip().end&&todayISO()<=trip().end)){ openSheet(tripAskHTML('end',true)); break; }
       if((v==='plan'||v==='conf')&&(cur==='done'||cur==='trip')&&!confirm('Voltar a viagem para “'+TST[v][0]+'”? Ela deixa de contar como '+(cur==='done'?'feita':'em andamento')+'.')) break;
       const T=trip(), u={'meta.trip.status':v};
       if(v==='done'){ if(T.end&&todayISO()<=T.end){ toast('Só dá para concluir depois de '+fmtDM(T.end)); break; }
@@ -5883,9 +5914,9 @@ document.addEventListener('click',e=>{
     case 'toggle': UI.open.has(pid)?UI.open.delete(pid):UI.open.add(pid); render(); break;
     case 'done': { const p=S.plan[pid]; const fim=tripStatus(trip())==='done';
       if(p.ghost){ commit({['plan.'+pid+'.ghost']:DEL,['plan.'+pid+'.done']:true,['plan.'+pid+'.role']:'fixo'}); toast('Marcada como feita'); break; }
-      if(!p.done){ const u={['plan.'+pid+'.done']:true}; if(p.role!=='fixo'){ u['plan.'+pid+'.role']='fixo'; u['plan.'+pid+'.wasRole']=p.role; if(p.parent) u['plan.'+pid+'.parent']=DEL; toast((p.role==='sug'?'Sugestão':'Opção')+' feita: virou fixa. Toque ✓ de novo para voltar.'); } commit(u); break; }
+      if(!p.done){ const u={['plan.'+pid+'.done']:true}; const nf=nfOn()&&isNaoFeita(p); if(p.role!=='fixo'){ u['plan.'+pid+'.role']='fixo'; u['plan.'+pid+'.wasRole']=p.role; if(p.parent) u['plan.'+pid+'.parent']=DEL; if(!nf) toast((p.role==='sug'?'Sugestão':'Opção')+' feita: virou fixa. Toque ✓ de novo para voltar.'); } if(nf) toast('Feita: voltou ao dia no horário de antes'); commit(u); break; }
       if(p.wasRole&&!fim){ const u={['plan.'+pid+'.done']:false,['plan.'+pid+'.role']:p.wasRole==='opc'?'sug':p.wasRole,['plan.'+pid+'.wasRole']:DEL}; commit(u); toast('Voltou a ser sugestão'); break; }
-      if(fim){ commit({['plan.'+pid+'.done']:false,['plan.'+pid+'.ghost']:true}); toast('Não feita: fica no dia com ✓ cinza, soma na despesa e sai do roteiro. Para tirar do dia, exclua do dia.'); break; }
+      if(fim){ commit({['plan.'+pid+'.done']:false}); toast(nfOn()&&isNaoFeita(Object.assign({},p,{done:false}))?'Sem ✓: foi para Não feitas, no fim do dia':'Sem ✓'); break; }
       commit({['plan.'+pid+'.done']:false}); break; }
     case 'menu': menuSheet(pid); break;
     case 'edit': { const q=S.plan[pid]; if(q&&(q.ev==='port'||q.ev==='aboard')) routeSheet(q.act,q.day); else editSheet(pid); break; }
