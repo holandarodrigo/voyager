@@ -480,6 +480,20 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .tfx .trow,.field .trow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .tfx .trow span{font-size:12px;font-weight:700;color:var(--muted)}
 .tfx .trow input.tin{flex:1;min-width:0}
+.dday.dsolo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}.dday.dsolo>*{grid-column:1/-1}.dday.dsolo>.field:first-child,.dday.dsolo>.jrow{grid-column:auto}.dday.dsolo .jrow.solo{grid-template-columns:minmax(0,1fr)}
+.akind{margin-top:8px}
+.estf input{border:1.5px solid color-mix(in srgb,var(--info) 65%,transparent)!important;background:color-mix(in srgb,var(--info) 7%,var(--paper))!important}.estt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent);vertical-align:1px}
+.pfield{position:relative}.psug{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}.psi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.psi:last-child{border-bottom:0}.psi .ico{flex:0 0 auto}.psi span{display:flex;flex-direction:column;min-width:0}.psi b{font-size:14.5px;font-weight:700}.psi small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psi small.noad{color:var(--warn);font-style:italic}
+.route.rapp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:12px;margin:6px 0 4px}
+.route.rapp b{display:block;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.route.rapp span{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
+.route.rapp .ln{position:relative;margin-top:9px;min-width:56px;padding-top:12px;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent);text-align:center;font-size:12px;line-height:1.2;color:var(--muted)}
+#editform.efapp .field{margin-bottom:8px}#editform.efapp .fblkh{margin:2px 0 6px}#editform.efapp .fblk{margin:0 0 8px}
+#editform.efapp .help{display:none}#editform.efapp .estf .help{display:block}
+#editform.efapp #catfields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}#editform.efapp #catfields>*{grid-column:auto}#editform.efapp #catfields>.pfield,#editform.efapp #catfields>.field:first-child{grid-column:1/-1}
+#editform.efapp #catfields .trow .btn{padding:6px 8px;font-size:12.5px}#editform.efapp .opts label{padding-top:6px;padding-bottom:6px}#editform.efapp .akind{margin-top:6px}
+.route.rapp .lnico{position:absolute;top:-11px;left:calc(50% - 12px);width:24px;height:20px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--c)}.route.rapp .lnico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route .tbd{color:var(--muted);font-weight:600}.csub.appwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em;border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
 .lgrow{display:grid;grid-template-columns:minmax(54px,1fr) 64px 12px minmax(54px,1fr) 64px 28px;gap:4px;align-items:center;margin-bottom:6px}
 .lgrow input{min-width:0;padding-left:4px;padding-right:4px;text-align:center;font-size:15px}.lgrow .lg-f,.lgrow .lg-t{text-transform:uppercase;letter-spacing:.04em}.lgrow span{color:var(--muted);font-weight:800}
 .lgx{width:30px;height:36px;border:0;background:none;color:var(--muted);font-size:16px}
@@ -1739,7 +1753,7 @@ const FIELDS={
   onibus:[['svc','Tipo de serviço'],['pnr','Nº da reserva ou bilhete'],['company','Empresa'],['from','Origem (rodoviária ou terminal)'],['to','Destino (rodoviária ou terminal)'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Linha ou nº do ônibus'],['platform','Plataforma ou box'],['class','Classe (convencional, executivo, leito)'],['bags','Bagagem (volumes no bagageiro)']],
   trem:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['from','Estação de origem'],['to','Estação de destino'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Nº do trem'],['class','Classe'],['coach','Carro ou vagão'],['platform','Plataforma'],['legs','Trechos com conexão (ex.: MIL 08:10 → BOL 09:20; BOL 09:45 → FLR 10:25)']],
   maritimo:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['kind','Tipo (balsa, ferry, catamarã, lancha, cruzeiro)'],['from','Porto ou terminal de embarque'],['to','Porto ou terminal de chegada'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['checkinBy','Embarque até (hh:mm)'],['number','Embarcação'],['cabin','Cabine ou deck'],['vehicle','Veículo embarcado (placa)'],['docs','Documentos exigidos no embarque']],
-  app:[['kind','Tipo'],['company','Empresa ou app'],['from','Embarque'],['to','Desembarque'],['dep','Horário pretendido'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Valor estimado']],
+  app:[['kind','Tipo'],['company','Empresa ou app'],['from','Origem'],['fromAddr','Endereço da origem'],['to','Destino'],['toAddr','Endereço do destino'],['dep','Início'],['dur','Duração'],['arr','Fim'],['plate','Placa'],['driver','Motorista']],
   metro:[['kind','Tipo'],['line','Linha'],['from','Embarque (estação ou parada)'],['to','Desembarque (estação ou parada)'],['dep','Horário pretendido'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Tarifa']],
   carro:[['company','Locadora'],['model','Modelo ou categoria'],['price','Valor do aluguel (pagar na retirada)'],['pickupTime','Hora da retirada'],['pickup','Local da retirada'],['dropoffTime','Hora da devolução'],['dropoff','Local da devolução'],['plate','Placa'],['phone','Telefone da locadora']],
   hotel:[['kind','Tipo de hospedagem'],['company','Companhia'],['ship','Navio'],['cabinNo','Nº da cabine'],['deck','Deck'],['cabinType','Tipo de cabine'],['boardCard','Cartão de bordo'],['roomNo','Nº do quarto ou apto'],['lockCode','Senha da fechadura (eletrônica)'],['address','Endereço'],['checkin','Check-in a partir de'],['checkout','Check-out até'],['desPort','Porto de desembarque'],['room','Tipo de quarto ou acomodação'],['phone','Telefone'],['breakfast','Café da manhã (incluso? valor?)'],['breakfastHours','Horário do café da manhã'],['reception','Recepção (horário ou 24h)'],['host','Anfitrião (nome e contato)'],['access','Como entrar (chave, cofre, teclado, portaria)'],['parking','Estacionamento'],['wifi','Wi-Fi (rede e senha)'],['rules','Regras e tarefas do check-out']],
@@ -2174,7 +2188,7 @@ function buySeg(cat){ if(LOCALT.includes(cat)) return ['A comprar','Comprado']; 
 function badges(a,p){
   const out=[]; const rec=a.req==='rec';
   if(a.buy!=='na'){ const [t,d]=buyWords(a.cat); out.push(a.buy==='done'?{c:'ok',t:'✔ '+d}:{c:rec?'rec':'todo',t:'🎟 '+t+(rec?' (recomendado)':'')}); }
-  if(a.sched==='open') out.push({c:a.buy==='done'?'info':'mute',t:'∞ Sem data: usar quando quiser'});
+  if(a.sched==='open') out.push({c:a.buy==='done'?'info':'mute',t:'Sem data: usar quando quiser'});
   if(a.sched==='date'||a.sched==='time'){
     const isT=a.sched==='time', meal=a.cat==='refeicao';
     if(a.schedDone){ const when=((a.schedDate?fmtDM(a.schedDate):'')+(isT&&a.schedTime?' às '+a.schedTime:'')).trim(); out.push({c:'ok',t:(isT?'⏰ ':'📅 ')+(meal?'Reservado ':'Marcado ')+when}); }
@@ -2470,7 +2484,7 @@ function quickHTML(iso,list){
   const td=todayISO(); const ev=[], st=[];
   const passed=t=>{ if(iso<td) return true; if(iso>td) return false; const m=hm(t); return m!=null&&m<nowM(); };
   const push=(o)=>{ (o.event?ev:st).push(o); };
-  placements(iso).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!ROUTE.includes(a.cat)) return; const f=a.f||{}; const ttl=a.cat==='voo'?(f.flightNo?'Voo '+f.flightNo:a.name):a.cat==='maritimo'?((f.kind||'Barco')+(f.company?' · '+f.company:'')):a.cat==='app'?((AKIND.find(x=>x[0]===appKind(a))||['','App'])[1]+(f.company?' · '+f.company:'')):(CAT[a.cat].label.split('/')[0]+(f.number?' '+f.number:f.company?' · '+f.company:''));
+  placements(iso).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!ROUTE.includes(a.cat)) return; if(a.cat==='app'&&appKind(a)!=='transfer') return; const f=a.f||{}; const ttl=a.cat==='voo'?(f.flightNo?'Voo '+f.flightNo:a.name):a.cat==='maritimo'?((f.kind||'Barco')+(f.company?' · '+f.company:'')):a.cat==='app'?((AKIND.find(x=>x[0]===appKind(a))||['','App'])[1]+(f.company?' · '+f.company:'')):(CAT[a.cat].label.split('/')[0]+(f.number?' '+f.number:f.company?' · '+f.company:''));
     push({event:isBooked(a),done:p.done,time:p.time||f.dep,html:(live,tag)=>`<button class="qr ${live}" style="--c:${CAT[a.cat].color}" data-act="qopen" data-pid="${pid}">${ico(a.cat)}<span class="t">${esc(ttl)}${tag}<small>${esc([f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · ')||a.name)}</small></span><span class="v"><small>${p.done?'feito':isBooked(a)?'embarque':a.cat==='app'?'saída':'regular'}</small>${esc(p.time||f.dep||'—')}</span></button>`}); });
   stayActs(iso,['hotel']).forEach(x=>{ const f=x.a.f||{}; const e=x.p.day===iso&&x.lab!=='Hospedado';
     push({event:e,done:e&&x.p.done,time:x.p.time,html:(live,tag)=>`<div class="qr qh ${live}" style="--c:${CAT.hotel.color}"><button class="qrb" data-act="qopen" data-pid="${x.pid}">${ico('hotel')}<span class="t">${esc(x.a.name)}${tag}<small>${x.lab}${e&&x.p.time?' · '+esc(x.p.time):f.checkout&&x.lab!=='Check-out'?' · saída '+esc(f.checkout):''}</small></span></button>${roomInline(x.a)}</div>`}); });
@@ -2680,8 +2694,9 @@ function geoKey(a,p,side){ if(p&&(p.ev==='port'||p.ev==='aboard')) return 'r'+p.
 function geoCity(a,p){ return a.city||dayPlace((p&&p.day)||firstDay(a.id)||trip().start).city||trip().city||''; }
 function geoQ(a,p,k){ k=k||geoKey(a,p); const f=a.f||{}; const fix=(a.geofix||{})[k]; if(fix) return fix; if(k[0]==='r'&&a.route){ const r=a.route[k.slice(1)]||{}; return [r.addr,r.city].filter(Boolean).join(', '); } if(a.cat==='parada') return f.address||''; const city=geoCity(a,p);
   if(a.cat==='carro') return (k==='d'?(f.dropoff||f.pickup):f.pickup)||(a.mapq&&a.mapq!=='-'?a.mapq:'')||'';
-  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:String(f.to);
+  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:a.cat==='app'&&f.toAddr?f.toAddr:String(f.to);
   if(a.cat==='voo') return f.from?('Aeroporto '+f.from):'';
+  if(a.cat==='app'&&f.fromAddr) return f.fromAddr;
   if(ROUTE.includes(a.cat)) return f.from?(f.from+(city&&!String(f.from).includes(city)?' '+city:'')):'';
   if(f.address&&geoCoords(f.address)) return f.address;
   if(a.mapq&&a.mapq!=='-') return a.mapq;
@@ -3090,6 +3105,7 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "codes":[{"t":"título do grupo (ex.: Planetário, Admissão geral, Ida, Volta)","v":"número/localizador/código","traveler":"nome do passageiro ou titular, se houver"}],
 "docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
+Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
 "pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
 ${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}
@@ -3135,13 +3151,13 @@ function aiShow(k,v){ if(k==='openH') return openHText({openH:aiOH(v)})||'fechad
 function aiSheet(actId,day){
   const a=actId?S.acts[actId]:null; UI.aiCtx={actId:actId||'',day:day||UI.day}; setTimeout(()=>{ UI.aiPre=''; UI.aiReread=false; },0);
   openSheet(`<h3>✨ ${a?'Completar com IA · '+esc(a.name):'Criar card com IA'}</h3><div id="aiform">
-   <div class="field"><label>Voucher, passagem, reserva ou ingresso (PDF ou foto, opcional)</label><input type="file" id="aifile" accept="application/pdf,image/*"></div>
+   <div class="field"><label>${a&&a.cat==='app'?'Print ou recibo da corrida (foto ou PDF)':'Voucher, passagem, reserva, ingresso ou print da corrida (PDF ou foto, opcional)'}</label><input type="file" id="aifile" accept="application/pdf,image/*"></div>
    ${a&&filesOf(a.files).length?`<div class="field"><label>Ou um arquivo já guardado neste card</label><select name="aistored"><option value="">Nenhum</option>${filesOf(a.files).map(x=>`<option value="${x.id}" ${UI.aiPre===x.id?'selected':''}>${esc(tipoInfo(FTIPOS,x.tipo)[2])} · ${esc(x.nome||'')}${x.leit?' · lido':''}</option>`).join('')}</select></div>
    ${filesOf(a.files).some(x=>x.leit)?`<label class="chkrow"><input type="checkbox" name="aireread" ${UI.aiReread?'checked':''}><span>Ler de novo (sem marcar, usa a leitura já guardada do arquivo)</span></label>`:''}`:''}
    ${a?'':`<div class="field"><label>Ou só o nome do lugar (a IA pesquisa o resto)</label><input type="text" name="ainame" placeholder="Ex.: nome do restaurante e cidade"></div>
    <div class="field"><label>O que vocês vão fazer lá (opcional)</label><textarea name="aidet" rows="2" placeholder="Ex.: banho de cachoeira à tarde, ou só conhecer o mirante"></textarea><div class="help">Vai para os detalhes do card. A IA lê isto para sugerir o tipo.</div></div>
    <div class="field"><label>Categoria (se for só pelo nome)</label><select name="aicat"><option value="" selected>✨ A IA sugere, você confirma</option>${Object.entries(CAT).filter(([k])=>k!=='parada').map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>`}
-   <label class="chkrow"><input type="checkbox" name="aiweb" checked><span>Pesquisar na web o que faltar (fontes oficiais primeiro)</span></label>
+   <label class="chkrow"><input type="checkbox" name="aiweb" ${a&&a.cat==='app'?'':'checked'}><span>Pesquisar na web o que faltar (fontes oficiais primeiro)</span></label>
    ${canUpload()?`<label class="chkrow"><input type="checkbox" name="aikeep" checked><span>Guardar o arquivo no card (📎)</span></label>
    <div class="two"><div class="field"><label>Tipo do arquivo</label><select name="aiftipo"><option value="">IA decide</option>${FTIPOS.map(([k,e,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
    <div class="field"><label>De quem é</label><select name="aifwho"><option value="">IA decide pelo nome</option><option value="grupo">Grupo / família</option>${travelers().map(t=>`<option value="${t.id}">${esc(t.nome.split(' ')[0])}</option>`).join('')}</select></div></div>`:''}
@@ -3231,7 +3247,7 @@ function aiGuessWho(R){
   const one=[...ids]; return ids.size===1&&one[0]?one[0]:'grupo';
 }
 function aiReview(){
-  const R=UI.aiRes; const a=R.base; const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))), bad=R.props.filter(p=>p.conflict);
+  const R=UI.aiRes; const a=R.base; const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
   const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
   const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
     return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
@@ -3241,6 +3257,7 @@ function aiReview(){
    ${R.webErr?`<div class="aibad"><b>⚠ A pesquisa na web falhou</b><small>${esc(R.webErr)}</small><small>O que veio do documento continua disponível abaixo.</small></div>`:''}
    ${R.tipo||R.catAuto||R.pickOpen||R.pick?aiClsHTML(R):(R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`)}
    ${pernHTML(R)}
+   ${aiRealHTML(R)}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
    ${codes.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>${esc(CODELBL[a.cat]||'Códigos')} (${codes.length})</b><span>${codes.map(c=>esc((c.t?c.t+': ':'')+c.v+(c.traveler?' · '+c.traveler:''))).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${seatsD.length?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
@@ -3253,6 +3270,10 @@ function aiReview(){
    <div class="field"><label>De quem é</label><select name="aifwho"><option value="grupo" ${w==='grupo'?'selected':''}>Grupo / família</option>${travelers().map(t=>`<option value="${t.id}" ${w===t.id?'selected':''}>${esc(t.nome.split(' ')[0])}</option>`).join('')}</select></div></div>${R.fwho?'':`<div class="help">${w==='grupo'?'A IA não achou um dono único no documento.':'A IA leu o nome no documento.'} Confira.`+'</div>'}</div>`; })():''}
    <div class="btns"><button class="btn pri" data-act="aiapply">Aplicar no card</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`);
 }
+/* v111: print de corrida já feita (com início e fim) grava o horário real e marca o card como feito.
+   O horário marcado do card só muda se você marcar Início na conferência. */
+function aiReal(R){ const a=R&&R.base, f=R&&R.doc&&R.doc.f||{}; if(!a||a.cat!=='app') return null; const ok=v=>/^\d{1,2}:\d{2}$/.test(String(v||'').trim()); if(!ok(f.dep)||!ok(f.arr)) return null; const p=v=>String(v).trim().padStart(5,'0'); return {s:p(f.dep),e:p(f.arr)}; }
+function aiRealHTML(R){ const x=aiReal(R); if(!x) return ''; return `<label class="airow"><input type="checkbox" name="aireal" checked><div class="grow"><b>Horário real da corrida</b><span>${esc(x.s)}–${esc(x.e)} · o card fica feito ✓</span><small class="src t0">📄 documento</small></div></label>`; }
 function aiApply(){
   const R=UI.aiRes; if(!R) return; const root=$('#aireview'); const sel=new Set([...root.querySelectorAll('[name="aip"]:checked')].map(e=>+e.value));
   const isNew=!R.ctx.actId; const a=isNew?Object.assign(clean(R.base),{id:'x'+uid()}):clean(S.acts[R.ctx.actId]); a.f=a.f||{}; a.src=a.src||{};
@@ -3275,7 +3296,7 @@ function aiApply(){
   const PL=isNew&&R.pernas&&R.pernas.L.length>1?R.pernas.L:null, PV=PL?pernVals():[];
   if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||''; };
     setP(a,PL[0],PV[0]); date=PL[0].date; time=PL[0].dep||''; R.pernSet=setP; }
-  if(date&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
+  if(date&&a.cat!=='app'&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
   const cbox=root.querySelector('[name="aicodes"]');
   if(cbox&&cbox.checked){ const cur=getCodes(a); const tv=travelers(); const have=new Set(cur.map(c=>normV(c.v)));
@@ -3286,6 +3307,8 @@ function aiApply(){
   const dbox=root.querySelector('[name="aidet"]');
   if(dbox&&dbox.checked){ a.details=(a.details||[]).concat((R.doc.details||[]).filter(d=>d&&d.v).map(d=>({k:String(d.k||''),v:String(d.v)}))); }
   const pbox=root.querySelector('[name="aipend"]');
+  const RT=(root.querySelector('[name="aireal"]')||{}).checked?aiReal(R):null;
+  if(RT&&!isNew){ const L=actPlacements(a.id); const q=L.find(([,q])=>q.day===date)||L[0]; if(q){ upd['plan.'+q[0]+'.rs']=RT.s; upd['plan.'+q[0]+'.re']=RT.e; upd['plan.'+q[0]+'.done']=true; } }
   if(pbox&&pbox.checked) aiPendL(R.doc).forEach((x,i)=>{ upd['meta.issues.ia'+uid()+i]={g:'IA · '+a.name,k:x.k,org:'ia',t:x.t,o:Date.now()+i,act:a.id}; });
   /* divergências → pendência + aviso no card */
   R.props.filter(p=>p.conflict).forEach(p=>{ const iid='ia'+uid(); a.aiPend=a.aiPend||{}; a.aiPend[p.k]=iid;
@@ -3294,6 +3317,7 @@ function aiApply(){
     actPlacements(a.id).forEach(([qid,q],i)=>{ const ev=a.cat==='carro'?evOf(a,qid,q):'start'; if(ROUTE.includes(a.cat)&&i>0) return; if(a.cat==='hotel') return; const t=time&&a.sched==='time'&&q.day===a.schedDate?time:timeOf(a,ev,q); if(t&&t!==q.time) upd['plan.'+qid+'.time']=t; }); }
   if(isNew){ let day=R.ctx.day||UI.day; if(date&&DAYS.some(d=>d.iso===date)) day=date;
     const np={act:a.id,day,role:'fixo',slot:'',time:time||'',tag:'',done:false,order:0}; if(EVL[a.cat]){ np.ev='start'; if(!np.time) np.time=evTime(a,'start'); } if(!np.time) np.time=timeOf(a,'start'); np.order=computeOrder(day,np);
+    if(RT){ np.rs=RT.s; np.re=RT.e; np.done=true; }
     upd['plan.p_'+a.id+'_'+day.slice(8)]=np; UI.open.add('p_'+a.id+'_'+day.slice(8)); }
   const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j}); delete b.seat; R.pernSet(b,p,PV[j+1]); upd['acts.'+b.id]=b; extra.push(b.id);
     if(DAYS.some(d=>d.iso===p.date)){ const bp={act:b.id,day:p.date,role:'fixo',slot:'',time:p.dep||timeOf(b,'start'),tag:'',done:false,order:0}; bp.order=computeOrder(p.date,bp); upd['plan.p_'+b.id+'_'+p.date.slice(8)]=bp; } });
@@ -3771,6 +3795,7 @@ function chipsHTML(a,p){
 }
 function subHTML(a,p){
   const f=a.f||{};
+  if(a.cat==='app') return appSubHTML(f,appKind(a));
   if(ROUTE.includes(a.cat)) return `<div class="route"><div><b>${esc(f.from||'?')}</b><span>${esc(f.dep||'')}</span></div><div class="ln">${esc(f.dur||'')}<small class="tzl">horários locais</small></div><div style="text-align:right"><b>${esc(f.to||'?')}</b><span>${(()=>{ const r=arrOf(f); return r?(r.est?'≈ ':'')+esc(r.t)+(r.next&&!f.arrDate?' <em class="plus1">+1</em>':''):''; })()}${f.arrDate&&f.arrDate!==p.day&&/^\d{4}-\d{2}-\d{2}$/.test(f.arrDate)?` <em class="plus1">+${Math.round((new Date(f.arrDate+'T12:00')-new Date(p.day+'T12:00'))/864e5)}</em>`:f.arrDate&&!/^\d{4}/.test(f.arrDate)?` <em class="plus1">${esc(f.arrDate)}</em>`:''}</span></div></div>`;
   let parts=[];
   if(a.cat==='carro'){ const ret=evOf(a,pidOf(p),p)==='end'; parts=[[f.company||'Locadora a definir',f.model||''].filter(Boolean).join(' · '), [(ret?f.dropoffTime:f.pickupTime)||'', (ret?f.dropoff:f.pickup)||(ret?'Local de devolução a definir':'Local de retirada a definir')].filter(Boolean).join(' · ')]; }
@@ -3788,6 +3813,28 @@ function subHTML(a,p){
   const li=a.cat==='compras'?String(f.list||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
   return (parts.length?`<p class="csub">${parts.map(esc).join('<br>')}</p>`:'')+(li.length?`<ul class="clist">${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
 }
+/* v111: corrida de app ou táxi. Origem, paradas e destino; placa e motorista embaixo. Sem fuso (é tudo na mesma cidade). */
+const VAND='M2 7h12l4 4h3v5h-2M2 7v9h2M8 16h7M2 11h16M8 7v4M4 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0';
+function appSubHTML(f,kd){ const r=arrOf(f); const na=t=>`<b class="tbd">${t}</b>`;
+  const rt=f.from||f.to?`<div class="route rapp"><div>${f.from?`<b>${esc(f.from)}</b>`:na('Origem')}<span>${esc(f.dep||'')}</span></div><div class="ln"><i class="lnico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${kd==='transfer'?VAND:CAT.app.svg}"/></svg></i>${esc(f.dur||'')}</div><div style="text-align:right">${f.to?`<b>${esc(f.to)}</b>`:na('Destino')}<span>${r?(r.est?'≈ ':'')+esc(r.t):''}</span></div></div>`:'';
+  const who=[f.plate?`<span class="plate">${esc(String(f.plate).toUpperCase())}</span>`:'',f.driver?esc(f.driver):''].filter(Boolean).join(' · ');
+  return rt+(who?`<p class="csub appwho">${who}</p>`:''); }
+/* v111: lugares do dia para origem e destino da corrida. 1º e último dia: casa. Depois, a hospedagem e os cards do dia,
+   com o endereço em letra menor; sem endereço cadastrado fica à vista. */
+function placeSugs(iso){ const out=[], seen=new Set(); const add=(n,ad,ic)=>{ const k=nrm(n); if(!n||seen.has(k)) return; seen.add(k); out.push({n,a:ad||'',ic}); };
+  const i=DAYS.findIndex(d=>d.iso===iso); if(i===0||isLastDay(iso)) add('Casa',homeAddr(),icn('home'));
+  const prev=i>0?DAYS[i-1].iso:null; [...(prev?stayAt(prev):[]),...stayAt(iso)].forEach(x=>{ if(!isCruise(x.a)) add(x.a.name,(x.a.f||{}).address||'',ico('hotel')); });
+  placements(iso).forEach(([,p])=>{ const a=S.acts[p.act]; if(!a||['app','metro','hotel'].includes(a.cat)||p.ghost) return; const f=a.f||{};
+    if(a.cat==='voo'){ if(f.from) add('Aeroporto '+f.from,a.mapq&&a.mapq!=='-'?a.mapq:'',ico('voo')); if(f.to) add('Aeroporto '+f.to,'',ico('voo')); return; }
+    if(ROUTE.includes(a.cat)){ if(f.from) add(f.from,'',ico(a.cat)); if(f.to) add(f.to,'',ico(a.cat)); return; }
+    if(a.cat==='carro'){ if(f.pickup) add(f.pickup,'',ico('carro')); if(f.dropoff) add(f.dropoff,'',ico('carro')); return; }
+    add(a.name,f.address||(a.mapq&&a.mapq!=='-'?a.mapq:''),ico(a.cat)); });
+  return out; }
+function placeFieldHTML(k,l,f){ const L=placeSugs(EDDAY); const ak=k+'Addr';
+  return `<div class="field pfield"><label>${l}</label><input type="text" class="pinp" name="f_${k}" value="${esc(f[k]||'')}" placeholder="Toque para escolher ou digite" autocomplete="off"><input type="hidden" name="f_${ak}" value="${esc(f[ak]||'')}"><div class="psug" hidden>${L.map(x=>`<button type="button" class="psi" data-act="psugpick" data-k="${k}" data-n="${esc(x.n)}" data-a="${esc(x.a)}">${x.ic}<span><b>${esc(x.n)}</b><small class="${x.a?'':'noad'}">${esc(x.a||'Sem endereço cadastrado')}</small></span></button>`).join('')}</div>${f[ak]&&f[ak]!==f[k]?`<div class="help">${esc(f[ak])}</div>`:''}</div>`; }
+document.addEventListener('focusin',e=>{ const t=e.target; if(!(t&&t.classList&&t.classList.contains('pinp'))) return; document.querySelectorAll('.psug').forEach(x=>{ x.hidden=x.previousElementSibling.previousElementSibling!==t; }); });
+document.addEventListener('input',e=>{ const t=e.target; if(!(t&&t.classList&&t.classList.contains('pinp'))) return; const h=t.nextElementSibling; if(h) h.value=''; const q=nrm(t.value); const L=h&&h.nextElementSibling; if(L){ L.hidden=false; L.querySelectorAll('.psi').forEach(b=>{ b.hidden=!!q&&!nrm(b.dataset.n+' '+b.dataset.a).includes(q); }); } });
+document.addEventListener('click',e=>{ if(e.target.closest&&(e.target.closest('.pfield'))) return; document.querySelectorAll('.psug').forEach(x=>x.hidden=true); });
 function mapsURL(a){
   if(a.mapq==='-'||(ROUTE.includes(a.cat)&&!a.mapq)) return '';
   if(a.cat==='carro'){ const q=(a.f&&a.f.pickup)||''; return q? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):''; }
@@ -3796,6 +3843,7 @@ function mapsURL(a){
 }
 const CODELBL={onibus:'Nº da passagem',trem:'Nº da passagem',maritimo:'Nº da passagem',voo:'Localizador',carro:'Nº da reserva',hotel:'Nº da reserva',atracao:'Nº do ingresso',refeicao:'Nº da reserva',outro:'Código'};
 function codeHTML(a){
+  if(a.cat==='app'&&appKind(a)!=='transfer'&&!getCodes(a).length) return '';
   const show = a.buy!=='na' || a.sched==='date' || a.sched==='time' || ['carro','hotel',...ROUTE].includes(a.cat) || getCodes(a).length || filesOf(a.files).length;
   if(!show) return '';
   const lbl=CODELBL[a.cat]||'Código'; const L=getCodes(a);
@@ -4055,7 +4103,7 @@ function cardHTML(pid,p,i,list){
   let h=`<article class="card cat-${a.cat} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${flowCls(pid,p)} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
   <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?(stayNightsOf(a).length>1?' · custo dividido pelas noites':' · custo já somado lá'):''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
-  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
+  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)&&codeHTML(a)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
 }
@@ -4071,12 +4119,13 @@ function expandHTML(pid,p,a){
   // 3. custo (o status já aparece no card e no painel de reserva)
   if(a.cost && a.cat==='atracao') h+=`<div class="chips" style="margin:0 0 6px">${a.cost==='free'?'<span class="chip free">🆓 Grátis</span>':'<span class="chip paid">💰 Pago</span>'}</div>`;
   // 4. informações
-  const SHOWN={refeicao:['cuisine','rating','priceRange','hours'],atracao:['hours','sector'],outro:['hours'],carro:['company','model','pickup','dropoff','pickupTime','dropoffTime'],hotel:['room']}[a.cat]||[]; const rows=(FIELDS[a.cat]||[]).filter(([k])=>f[k]&&!k.startsWith('bag')&&!SHOWN.includes(k)&&!(ROUTE.includes(a.cat)&&['from','to','dep','arr','dur'].includes(k))&&!(k==='legs'&&parseLegs(f.legs).length)&&!['roomNo','lockCode','pnr'].includes(k)).map(([k,l])=>`<div class="xrow"><dt>${l}</dt><dd>${esc(a.cat==='hotel'&&k==='kind'?((HKIND.find(x=>x[0]===hkind(f))||[,f.kind])[1]):f[k])}</dd></div>`).join('');
+  const SHOWN={refeicao:['cuisine','rating','priceRange','hours'],atracao:['hours','sector'],outro:['hours'],carro:['company','model','pickup','dropoff','pickupTime','dropoffTime'],hotel:['room']}[a.cat]||[]; const rows=(FIELDS[a.cat]||[]).filter(([k])=>f[k]&&!k.startsWith('bag')&&!SHOWN.includes(k)&&!(ROUTE.includes(a.cat)&&['from','to','dep','arr','dur'].includes(k))&&!(k==='legs'&&parseLegs(f.legs).length)&&!['roomNo','lockCode','pnr'].includes(k)&&!(a.cat==='app'&&['plate','driver','fromAddr','toAddr'].includes(k))).map(([k,l])=>`<div class="xrow"><dt>${l}</dt><dd>${esc(a.cat==='hotel'&&k==='kind'?((HKIND.find(x=>x[0]===hkind(f))||[,f.kind])[1]):a.cat==='app'&&k==='kind'?((AKIND.find(x=>x[0]===appKind(a))||[,f.kind])[1]):f[k])}</dd></div>`).join('');
   if(rows) h+=`<dl class="xgrid" style="margin:10px 0">${rows}</dl>`;
   if(a.cat==='voo'&&(f.bagHoldQty||f.bagCabQty||f.bagHandQty)){ const b=(ic,l,q,kg,u)=>`<div class="bgr ${+q?'':'none'}">${icn(ic)}<span class="t">${l}<small>${u}</small></span><span class="v"><small>qtd · peso</small>${esc(q||'0')}×${kg?' '+esc(kg)+' kg':''}</span></div>`;
     h+=`<div class="bagl"><div class="bgh">${icn('lug')}Bagagens</div>${b('lug','Despachada',f.bagHoldQty,f.bagHoldKg,'no total, para a família')}${b('brief','Cabine',f.bagCabQty,f.bagCabKg,'por pessoa')}${b('pack','Item pessoal',f.bagHandQty,f.bagHandKg,'por pessoa')}</div>`; }
   // 5. compra e reserva (com código e gasto)
-  const hasBook=a.buy!=='na'||a.sched!=='none';
+  const hasBook=a.buy!=='na'||a.sched!=='none'; const noBook=a.cat==='app'&&appKind(a)!=='transfer'&&!hasBook;
+  if(!noBook){
   h+= hasBook? '<div class="xsec"><h4>Compra e reserva</h4><div class="panel">' : '<div class="xsec"><div class="panel">';
   if(a.buy!=='na'){
     h+=`<div class="prow"><label>${a.cat==='voo'||TICKETC.includes(a.cat)?'Compra':'Reserva'}</label><div class="seg"><button class="${a.buy==='todo'?'on r':''}" data-act="setstatus" data-id="${a.id}" data-field="buy" data-v="todo">${buySeg(a.cat)[0]}</button><button class="${a.buy==='done'?'on g':''}" data-act="setstatus" data-id="${a.id}" data-field="buy" data-v="done">${buySeg(a.cat)[1]}</button></div></div>`; }
@@ -4084,8 +4133,8 @@ function expandHTML(pid,p,a){
   if(a.sched==='date'||a.sched==='time'){
     h+=`<div class="prow"><label>${a.cat==='refeicao'?'Mesa':'Agenda'}</label><div class="seg"><button class="${!a.schedDone?'on r':''}" data-act="setstatus" data-id="${a.id}" data-pid="${pid}" data-field="schedDone" data-v="0">Pendente</button><button class="${a.schedDone?'on g':''}" data-act="setstatus" data-id="${a.id}" data-pid="${pid}" data-field="schedDone" data-v="1">${a.sched==='time'?'Horário marcado':'Data marcada'}</button></div></div>
     <div class="prow"><label>${a.schedDone?(a.sched==='time'?'Data e hora marcadas':'Data marcada'):(a.sched==='time'?'Data e hora a marcar':'Data a marcar')}</label><span>${esc(dayShort(p.day))}${a.sched==='time'&&p.time?' às '+esc(p.time):''} <small style="color:var(--muted)">· do roteiro</small></span></div>`; }
-  h+=`<div class="prow"><label>Estimativa</label><input class="fi" type="text" inputmode="decimal" placeholder="R$ (para orçar)" data-bind="acts.${a.id}.est" value="${esc(a.est||'')}"></div>`;
-  h+='</div></div>';
+  h+=`<div class="prow estf"><label>Estimativa <span class="estt">só para orçar</span></label><input class="fi" type="text" inputmode="decimal" placeholder="R$" data-bind="acts.${a.id}.est" value="${esc(a.est||'')}"></div>`;
+  h+='</div></div>'; }
   const wp=whoPays(a,p.day);
   if(wp.length) h+=`<div class="xsec"><h4>Quem paga neste dia</h4><ul class="detlist">${wp.map(x=>`<li class="wpl">${avaHTML(x.t,26)}<span><b>${esc(x.t.nome.split(' ')[0])}</b>${x.age!=null?' ('+x.age+')':''}: ${x.r?PAYL[x.r]:'sem data de nascimento'}</span></li>`).join('')}</ul></div>`;
   const fl=filesOf(a.files);
@@ -4694,7 +4743,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v110';
+const APP_VER='v111';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -4897,7 +4946,7 @@ function extraSheet(iso,id,link){
   <div class="field"><label for="exd">Descrição (opcional)</label><input id="exd" type="text" autocomplete="off" value="${esc(e.d||'')}" placeholder="Ex.: Uber até o Serra Park"></div>
   ${fxBlockHTML('ex',id?(e.cur||'BRL'):dayCur(iso),id?(e.vo!=null?e.vo:e.v):'',e.fx||'')}
   ${id&&String(id).startsWith('lg_')?`<div class="help" style="margin:-4px 0 10px">Valor de um deslocamento do dia. Para mudar o dia, mude o trecho.</div>`:''}<div class="field" ${id&&String(id).startsWith('lg_')?'hidden':''}><label for="exday">Dia</label><select id="exday">${DAYS.map(d=>`<option value="${d.iso}" ${d.iso===iso?'selected':''}>${WD[d.wd]} ${d.n}</option>`).join('')}</select></div>
-  ${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" id="expriv" ${e.priv?'checked':''}><span><b>Restrita</b> · não aparece para quem tem gastos restritos</span></label>`:''}
+  ${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" id="expriv" ${e.priv?'checked':''}><span><b>Restrita</b> · não aparece para alguns viajantes</span></label>`:''}
   <div class="btns"><button class="btn pri" data-ok data-act="extraok">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button>${id?`<button class="btn danger" data-act="extradel" data-day="${iso}" data-id="${id}">Excluir</button>`:''}</div></div>`);
   setTimeout(()=>{ const i=$('#exv'); if(i&&id){ i.focus(); i.select&&i.select(); } fxSync('ex',iso,false); },260);
 }
@@ -5247,8 +5296,10 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   if(k==='gates') return `<div class="field"><label>${l}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="f_gates" value="${esc(f.gates||'')}">${fstepHTML('f_gates',f.gates||'',false)}<div class="help">Fica no card ao lado do início. O chegar antes conta a partir do início.</div></div>`;
   if(RANGEF.includes(k)) return timeFieldHTML(k,k==='hours'?'Horário de funcionamento':l,f[k],true);
   if(ONEF.includes(k)) return timeFieldHTML(k,l,f[k],false);
-  if(k==='legs') return legsHTML(f.legs);
-  if(k==='dur'&&ROUTE.includes(cat)) return durField(l,f.dur);
+  if(k==='legs') return legsFormHTML(f.legs);
+  if(cat==='app'&&['from','to'].includes(k)) return placeFieldHTML(k,l,f);
+  if(cat==='app'&&['fromAddr','toAddr','kind'].includes(k)) return '';
+  if(k==='dur'&&ROUTE.includes(cat)) return durField(l,f.dur,cat);
   if(k==='bagHoldQty') return bagHTML(f);
   if(k.startsWith('bag')) return '';
   if(k==='svc') return `<div class="field"><label>${l}</label><select name="f_svc">${SVC.map(([v,t])=>`<option value="${v}" ${(f.svc||'reserva')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
@@ -5258,7 +5309,7 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   if(cat==='hotel'&&k==='kind') return `<div class="field"><label>${l}</label><div class="opts">${HKIND.map(([v,t])=>`<label style="--c:var(--c-hotel)"><input type="radio" name="f_kind" value="${v}" ${hkind(f)===v?'checked':''}>${v==='cruzeiro'?SHIPI:v==='hotel'?ico('hotel'):''}${t}</label>`).join('')}</div>${hkind(f)==='cruzeiro'&&ACTID_EDIT?`<button type="button" class="btn" style="margin-top:8px" data-act="routeopen" data-id="${ACTID_EDIT}">${SHIPI} Roteiro do cruzeiro</button>`:''}</div>`;
   return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['pnr','coach','cabin','vehicle'].includes(k)&&f.svc!==undefined||['pnr','coach','cabin','vehicle'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
 let ACTID_EDIT='';
-function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ x.style.display=sv&&sv.value==='regular'?'none':''; }); const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
+function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ x.style.display=sv&&sv.value==='regular'?'none':''; }); const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; { const ce=r.querySelector('[name="cat"]:checked'); const isApp=!!ce&&ce.value==='app'; r.querySelectorAll('[data-appx]').forEach(x=>{ x.style.display=isApp&&v!=='transfer'?'none':''; }); } r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
   const cz=v==='cruzeiro'; [['f_checkin_a','Check-in a partir de','Embarque até'],['f_checkout_a','Check-out até','Desembarque a partir de']].forEach(([n,a,b])=>{ const i=r.querySelector(`[name="${n}"]`); const l=i&&i.closest('.field')&&i.closest('.field').querySelector('label'); if(l) l.textContent=cz?b:a; });
   const al=r.querySelector('[name="aloc"]'); const afl=al&&al.closest('.field')&&al.closest('.field').querySelector('label'); if(afl){ if(!afl.dataset.l0) afl.dataset.l0=afl.textContent; afl.textContent=cz?'Porto de embarque':afl.dataset.l0; } }
 function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return `<div class="field"><label>${pk[1]}</label><input type="text" name="f_${pk[0]}" value="${esc(f[pk[0]]||'')}" placeholder="${esc(pk[2])}"></div>`; }
@@ -5275,7 +5326,7 @@ function syncNew(){ const r=$('#editform'); if(!r) return; const e=r.querySelect
   const loc=r.querySelector('[data-loc]'); if(loc&&loc.dataset.cats.split(',').includes(c)){ const wh=r.querySelector('[name="f_where"]:checked'); loc.style.display=onb||(c==='esporte'&&!(wh&&wh.value==='outro'))?'none':''; const l=$('#lloc'); if(l) l.textContent=c==='compras'?(md&&md.value==='regiao'?'Região (bairro ou rua)':'Endereço da loja'):(LOCLBL[c]||'Local'); }
   const te=$('#toevento'); if(te){ const sc=r.querySelector('[name="sched"]:checked'); te.hidden=!(c==='atracao'&&sc&&sc.value==='time'&&[...r.querySelectorAll('[name^="seat_"]')].some(x=>x.value.trim())); }
   if(c==='evento'){ const t=r.querySelector('[name="sched"][value="time"]'); if(t&&!t.checked){ t.checked=true; syncSched(); } } }
-const grp=(t,inner,open,cats)=>`<details class="fgroup" ${open?'open':''} ${cats?`data-cats="${cats}"`:''}><summary>${t}</summary>${inner}</details>`;
+const grp=(t,inner,open,cats,x)=>`<details class="fgroup" ${open?'open':''} ${cats?`data-cats="${cats}"`:''} ${x||''}><summary>${t}</summary>${inner}</details>`;
 let EDF={}, EDEV='start', EDDAY='', EDLOC=false, EDAC=null;
 /* Campos de horário estruturados, guardados como texto legível (o resto do app só exibe):
    faixa "09:00–17:00 · obs" (hours, breakfastHours) e hora única "14:00 · obs" (checkin, checkout). */
@@ -5334,18 +5385,18 @@ function timeFieldHTML(k,l,v,range){ const t=tmParse(v);
   return `<div class="field tfx"><label>${l}</label><div class="trow">${range?`<span>Abre</span>${tinH('f_'+k+'_a',t.a)}<span>Fecha</span>${tinH('f_'+k+'_b',t.b)}`:tinH('f_'+k+'_a',t.a)}</div>
   <input type="text" name="f_${k}_o" value="${esc(t.obs)}" placeholder="Observação (opcional)" autocomplete="off">${t.conv?`<div class="help">Convertido de: ${esc(v)}</div>`:!t.canon?'<div class="help">Texto antigo mantido como observação. Se quiser, marque os horários acima.</div>':''}</div>`; }
 const legRow=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
-function legsHTML(v){ const L=parseLegs(v); const raw=legsStr(v).trim(); const row=legRow; const _old=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
+function legsFormHTML(v){ const L=parseLegs(v); const raw=legsStr(v).trim(); const row=legRow; const _old=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
   return `<div class="field"><label>Trechos e conexões</label><div id="legsbox">${(L.length?L:[{},{}]).map(row).join('')}</div><button type="button" class="btn" data-act="legadd" style="margin-top:6px">＋ Trecho</button>${raw&&!L.length?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:'<div class="help">Hora local de cada aeroporto ou estação. Deixe em branco se for direto.</div>'}</div>`; }
 function legsRead(root){ const out=[]; root.querySelectorAll('#legsbox .lgrow').forEach(r=>{ const t=r.querySelectorAll('input.tin'); const f=r.querySelector('.lg-f').value.trim(), to=r.querySelector('.lg-t').value.trim(), d=t[0].value, a=t[1].value; if(f&&to&&d&&a) out.push(`${f} ${d} → ${to} ${a}`); }); return out.join('; '); }
 function bagHTML(f){ const R=[['Hold','Porão','total (kg)'],['Cab','Cabine','por pessoa (kg)'],['Hand','Item pessoal','por pessoa (kg)']];
   return `<div class="field"><label>Bagagem (família)</label><table class="bagt"><thead><tr><th></th><th>Qtd.</th><th>Peso</th></tr></thead><tbody>${R.map(([k,l,w])=>`<tr><th>${l}</th><td><input type="text" inputmode="numeric" name="f_bag${k}Qty" value="${esc(f['bag'+k+'Qty']||'')}"></td><td><input type="text" inputmode="decimal" name="f_bag${k}Kg" value="${esc(f['bag'+k+'Kg']||'')}" placeholder="${w}"></td></tr>`).join('')}</tbody></table></div>`; }
-function durField(l,v){ return `<div class="field"><label>${l}</label><div class="trow"><input type="text" name="f_dur" value="${esc(v||'')}" placeholder="ex.: 2h10" style="flex:1"><button type="button" class="btn" data-act="durcalc">Calcular</button></div><div class="help">Calcula pelo relógio de saída e chegada. Com fuso diferente, ajuste à mão.</div></div>`; }
+function durField(l,v,cat){ return `<div class="field"><label>${l}</label><div class="trow"><input type="text" name="f_dur" value="${esc(v||'')}" placeholder="${cat==='app'?'ex.: 30min':'ex.: 2h10'}" style="flex:1"><button type="button" class="btn" data-act="durcalc">Calcular</button></div><div class="help">${cat==='app'?'Calcula pelo início e pelo fim.':'Calcula pelo relógio de saída e chegada. Com fuso diferente, ajuste à mão.'}</div></div>`; }
 function durCalc(){ const r=$('#editform'); if(!r) return; const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||''); const toM=v=>{ const m=v.match(/^(\d{1,2}):(\d{2})/); return m?+m[1]*60+ +m[2]:null; };
   let d=toM(g('time')), a=toM(g('f_arr')); const o=+((r.querySelector('[name="f_arrOff"]:checked')||{}).value||0); if(d==null||a==null){ toast('Preencha saída e chegada'); return; }
   let m=a+o*1440-d; if(m<0) m+=1440; const el=r.querySelector('[name="f_dur"]'); if(el) el.value=fmtMin(m).replace(' min','min'); }
 /* Horário único: o horário do roteiro é a saída do transporte, a retirada/devolução do carro e o horário marcado.
    Hospedagem é exceção: check-in/check-out da reserva ficam à parte do horário em que vocês chegam ou saem. */
-function timeLabel(cat,ev){ if(ROUTE.includes(cat)) return LOCALT.includes(cat)?'Horário pretendido':'Saída (hora local)'; if(cat==='carro') return ev==='end'?'Hora da devolução':'Hora da retirada'; if(cat==='hotel') return ev==='end'?'Saída da hospedagem (no roteiro)':'Chegada na hospedagem (no roteiro)'; return 'Início'; }
+function timeLabel(cat,ev){ if(cat==='app') return 'Início'; if(ROUTE.includes(cat)) return LOCALT.includes(cat)?'Horário pretendido':'Saída (hora local)'; if(cat==='carro') return ev==='end'?'Hora da devolução':'Hora da retirada'; if(cat==='hotel') return ev==='end'?'Saída da hospedagem (no roteiro)':'Chegada na hospedagem (no roteiro)'; return 'Início'; }
 function timeOf(a,ev,p){ const f=a.f||{}; const ok=v=>/^\d{1,2}:\d{2}$/.test(String(v||''))?String(v).padStart(5,'0'):''; if(ROUTE.includes(a.cat)) return ok(f.dep); if(a.cat==='carro') return ok(ev==='end'?f.dropoffTime:f.pickupTime); if(a.sched==='time'&&a.schedDone&&(!p||!a.schedDate||p.day===a.schedDate)) return ok(a.schedTime); return ''; }
 const isoAdd=(iso,n)=>{ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
@@ -5354,7 +5405,7 @@ function arrOff(f,day){ const v=String((f||{}).arrDate||''); if(/^\d{4}-\d{2}-\d
 const fstepHTML=(name,val,big)=>`<div class="fstep" data-for="${name}">${big?'<button type="button" data-act="fstep" data-d="-30">−30</button>':''}<button type="button" data-act="fstep" data-d="-5">−5</button><b>${esc(val||'--:--')}</b><button type="button" data-act="fstep" data-d="5">+5</button>${big?'<button type="button" data-act="fstep" data-d="30">+30</button>':''}</div>`;
 function fstepGo(btn){ const s=btn.closest('.fstep'); const r=btn.closest('#editform,.sheet'); if(!s||!r) return; const i=r.querySelector(`[name="${s.dataset.for}"]`); if(!i) return; let m=hhmmMin(i.value); if(m==null) m=i.name==='time'?12*60:0; m=Math.max(0,Math.min(23*60+55,m+(+btn.dataset.d))); i.value=hhmm(m); i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); }
 /* v83: linha de agenda. Início → Duração → Fim numa linha, com um resumo embaixo. O início é a âncora. */
-const agLabel=(cat,ev)=>ROUTE.includes(cat)?(LOCALT.includes(cat)?'Horário':'Saída'):cat==='carro'?(ev==='end'?'Devolução':'Retirada'):cat==='hotel'?(ev==='end'?'Saída':'Chegada'):'Início';
+const agLabel=(cat,ev)=>cat==='app'?'Início':ROUTE.includes(cat)?(LOCALT.includes(cat)?'Horário':'Saída'):cat==='carro'?(ev==='end'?'Devolução':'Retirada'):cat==='hotel'?(ev==='end'?'Saída':'Chegada'):'Início';
 const endLabel=(cat,ev)=>cat==='hotel'&&ev!=='end'?'Livre às':'Fim';
 const DURC=()=>ACTV.concat('hotel','carro');
 /* Botões rápidos por tipo: preenchem só a duração deste dia (e o fim, se houver início). Nada fica na atividade. */
@@ -5403,61 +5454,63 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
   const blk=(t,sub,inner,id,hid)=>`<section class="fblk"${id?` id="${id}"`:''}${hid?' hidden':''}><div class="fblkh"><b>${t}</b><span>${sub}</span></div>${inner}</section>`;
   const dsel=place?`<div class="opts">${DAYS.map(d=>`<label><input type="radio" name="day" value="${d.iso}" ${d.iso===p.day?'checked':''}>${WD[d.wd]} ${d.n}</label>`).join('')}</div>`:sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]));
-  const nday=blk('Neste dia','vale só para este dia',`<div class="dday"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
+  const ndayIn=`<div class="dday${a.cat==='app'&&appKind(a)!=='transfer'?' dsolo':''}"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
    ${a.cat==='hotel'&&EDEV!=='end'&&(a.f||{}).checkin?`<div class="help" data-cats="hotel" style="margin:-6px 0 12px">A hospedagem libera o quarto às ${esc(tmParse(a.f.checkin).a||a.f.checkin)}. Chegando antes, confirme o check-in antecipado.</div>`:''}
    ${earlyFieldHTML(a,p)}
    <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
-</div>`,'ndayblk',mode==='root');
-  const dact=blk('Da atividade','vale para qualquer dia',`
-   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div><div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
+</div>`; const nday=blk('Neste dia','vale só para este dia',ndayIn,'ndayblk',mode==='root');
+  const dactIn=`
+   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div>${a.cat==='app'?`<div class="opts akind">${AKIND.map(([v,t])=>`<label style="--c:var(--c-app)"><input type="radio" name="f_kind" value="${v}" ${appKind(a)===v?'checked':''}>${t}</label>`).join('')}</div>`:''}<div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
-   ${(()=>{ const C=[...new Set(places().map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
+   ${(()=>{ const C=[...new Set((a.cat==='app'?places().filter(x=>(!x.start||x.start<=p.day)&&(!x.end||p.day<=x.end)):places()).map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
    ${hasCruise()?`<div class="field" data-cats="atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-aboard><label>Onde acontece</label><div class="opts"><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="0" ${(a.f||{}).onboard?'':'checked'}>${icn('pin')}Em terra</label><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="1" ${(a.f||{}).onboard?'checked':''}>${SHIPI}A bordo do navio</label></div><div class="help">A bordo vale nos dias de cruzeiro: sem endereço, sem trajeto e sem pendência de local.</div></div>
    <div class="field" data-shipspot><label>Onde no navio <small>(opcional)</small></label><input type="text" name="shipspot" value="${esc((a.f||{}).shipSpot||'')}" placeholder="Ex.: Teatro, deck 7" autocomplete="off"></div>`:''}
-   <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`);
+   <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`; const dact=blk('Da atividade','vale para qualquer dia',dactIn);
+  /* v111: corrida de app ou táxi existe só no dia: um bloco só, sem "Da atividade" e "Neste dia". */
+  const one=a.cat==='app'&&appKind(a)!=='transfer'&&mode!=='place'&&mode!=='root'?blk('Corrida','',dactIn+ndayIn,'ndayblk'):'';
   const ttl=mode==='place'?'Adicionar ao roteiro?':mode==='edit'?'Editar '+esc(a.name):mode==='root'?'Nova atividade':'Nova atividade em '+dayShort(day0);
   const ban=mode==='place'?(o.fresh?`${esc(a.name)} foi criada. Escolha o dia e o horário, ou deixe fora do roteiro por enquanto. Os campos em dourado valem só para este dia.`:'Os campos em dourado valem só para este dia.'):mode==='root'?'Aqui você cria só a atividade, sem dia. Ao salvar, o app pergunta em que dia e horário colocar.':mode==='new'?`Você está criando a atividade e já adicionando a ${dayShort(day0)}. Os campos em dourado valem só para este dia.`:'';
   const btns=mode==='place'?`<button class="btn pri" data-act="saveedit" id="savebtn" data-lbl="Adicionar a {d}">Adicionar</button><button class="btn" data-act="${o.fresh?'placeskip':'sheetclose'}">${o.fresh?'Deixar fora do roteiro':'Cancelar'}</button>`
     :`<button class="btn pri" data-act="saveedit" id="savebtn"${mode==='new'?' data-lbl="Criar e adicionar a {d}"':''}>${mode==='root'?'Criar atividade':'Salvar'}</button><button class="btn" data-act="sheetclose">Cancelar</button>`;
-  const body=mode==='place'?`<input type="radio" name="cat" value="${a.cat}" checked hidden>${nday}`:mode==='edit'?nday+dact+`
+  const body=mode==='place'?`<input type="radio" name="cat" value="${a.cat}" checked hidden>${nday}`:mode==='edit'?(one||nday+dact)+`
   ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
-   <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para quem tem gastos restritos</span></label>`:''}
+   <div class="field estf"><label>Estimativa <span class="estt">só para orçar</span></label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||(a.cat==='app'?(a.f||{}).fare||'':''))}" placeholder="R$"><div class="help">Apenas para orçar. Não entra nos gastos da viagem.</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para alguns viajantes</span></label>`:''}
    <div class="field" data-cats="atracao"><label>Custo</label>${optc('cost',a.cost||'',[['','Não se aplica','var(--muted)'],['free','🆓 Grátis','var(--okfill)'],['paid','💰 Pago','var(--gold)']])}</div>`,true)}
   ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro')}
   ${grp('Compra e reserva',`
    <div class="field"><label>Compra antecipada</label>${optc('buy',a.buy,[['na','Não precisa','var(--muted)'],['todo','🎟 A comprar ou reservar','var(--must)'],['done','✔ Já comprado ou reservado','var(--okfill)']])}</div>
-   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','∞ Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
+   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
    <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
    <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
-   <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'))}
+   <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'),'','data-appx')}
   ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
   ${grp('Funcionamento',openHoursHTML(a),wd.length>0||!!a.openH||!!a.openX,'atracao,refeicao,outro,compras,bemestar,noite,experiencia,lazer,logistica')}
   ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>${seatGridHTML(a)}<div class="help" data-cats="logistica">Logística é uma tarefa: aparece no dia com ✓ e não conta como atividade.</div><div class="help" data-cats="lazer">Lazer livre é sem ingresso. Se tiver ingresso, é Atração.</div><div class="help" data-cats="evento">Evento tem sempre horário marcado.</div>`,true)}
   ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
-`:dact+nday+`
+`:(one||dact+nday)+`
   ${hideMoney()?'':grp('Valores',`
    <div id="pricef">${priceFieldHTML(a.cat,a.f||{})}</div>
-   <div class="field"><label>Estimativa (para orçar)</label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||'')}" placeholder="R$"><div class="help">O valor pago entra pelo botão "Lançar gasto" do card (com moeda e câmbio).</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para quem tem gastos restritos</span></label>`:''}
+   <div class="field estf"><label>Estimativa <span class="estt">só para orçar</span></label><input type="text" name="est" inputmode="decimal" value="${esc(a.est||(a.cat==='app'?(a.f||{}).fare||'':''))}" placeholder="R$"><div class="help">Apenas para orçar. Não entra nos gastos da viagem.</div></div>${isOwner()?`<label class="chkrow" style="border:0"><input type="checkbox" name="priv" ${a.priv?'checked':''}><span><b>Valor restrito</b> · o valor deste card não aparece para alguns viajantes</span></label>`:''}
    <div class="field" data-cats="atracao"><label>Custo</label>${optc('cost',a.cost||'',[['','Não se aplica','var(--muted)'],['free','🆓 Grátis','var(--okfill)'],['paid','💰 Pago','var(--gold)']])}</div>`,true)}
   ${grp('Cobertura',`<div class="field"><label>Cobertura</label>${optc('cover',a.cover||'',[['','Não se aplica','var(--muted)'],['c','☂️ Coberta','var(--info)'],['p','⛅ Parcial','var(--warn)'],['a','🌧️ Ao ar livre','var(--bad)']])}</div>`,false,'atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro')}
   ${grp('Compra e reserva',`
    <div class="field"><label>Compra antecipada</label>${optc('buy',a.buy,[['na','Não precisa','var(--muted)'],['todo','🎟 A comprar ou reservar','var(--must)'],['done','✔ Já comprado ou reservado','var(--okfill)']])}</div>
-   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','∞ Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
+   <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
    <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
    <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
-   <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'))}
+   <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'),'','data-appx')}
   ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
   ${grp('Funcionamento',openHoursHTML(a),wd.length>0||!!a.openH||!!a.openX,'atracao,refeicao,outro,compras,bemestar,noite,experiencia,lazer,logistica')}
   ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>${seatGridHTML(a)}<div class="help" data-cats="logistica">Logística é uma tarefa: aparece no dia com ✓ e não conta como atividade.</div><div class="help" data-cats="lazer">Lazer livre é sem ingresso. Se tiver ingresso, é Atração.</div><div class="help" data-cats="evento">Evento tem sempre horário marcado.</div>`,true)}
   ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
 `;
-  openSheet(`<h3>${ttl}</h3><div id="editform" data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
+  openSheet(`<h3>${ttl}</h3><div id="editform"${one?' class="efapp"':''} data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
   syncSched(); syncCat(); editSync();
 }
 function syncSched(){
@@ -5761,6 +5814,7 @@ document.addEventListener('click',e=>{
     case 'oxdel': { const r=t.closest('.oxr'); if(r) r.remove(); break; }
     case 'legadd': { const b=$('#legsbox'); if(b) b.insertAdjacentHTML('beforeend',legRow({})); break; }
     case 'legdel': { const r=t.closest('.lgrow'); if(r) r.remove(); break; }
+    case 'psugpick': { const fl=t.closest('.pfield'); if(!fl) break; const i=fl.querySelector('.pinp'), h=fl.querySelector('input[type=hidden]'); if(i) i.value=t.dataset.n||''; if(h) h.value=t.dataset.a||''; const L=fl.querySelector('.psug'); if(L) L.hidden=true; break; }
     case 'durcalc': durCalc(); break;
     case 'editday': editDaySheet(day); break;
     case 'saveday': { const r=$('#dayform'); const iso=r.dataset.day; const t=r.querySelector('[name="title"]').value.trim(); const n=r.querySelector('[name="note"]').value; closeSheet(); commit({['meta.days.'+dayKey(iso)]:{title:t,note:n}}); toast('Dia atualizado'); break; }
