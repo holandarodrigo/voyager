@@ -1623,6 +1623,30 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 @keyframes spslide{0%{transform:translateY(-140%)}14%,84%{transform:translateY(0)}100%{transform:translateY(-140%)}}
 @keyframes spsheen{to{transform:translateX(120%)}}
 @media (prefers-reduced-motion: reduce){.spop,.spop .selo,.spop .selo::after{animation:none!important}}
+/* v112 (28/12): cabeçalho dos cards FIXOS em cor sólida. Escuro: tom profundo (a cor do tipo escurecida, letra branca);
+   claro: a cor do tipo cheia. Voo e Hospedagem seguem em cor cheia. Sugestões e opções ficam como antes (esmaecidas).
+   Nos fixos as texturas dos transportes (listras, tracejado, ondas, linha dupla) saem: fundo liso. Feito = verde profundo. */
+.card.role-fixo .chead{border-bottom:0}
+:root[data-theme="dark"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--c) 42%,#0B0F14)!important;color:#fff!important}
+:root[data-theme="dark"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+:root[data-theme="dark"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--okfill) 55%,#0B0F14)!important}
+:root[data-theme="dark"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:#fff!important}
+:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
+:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--okfill)!important;color:#fff!important}
+:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:#fff!important}
+/* Viagem concluída: o feito volta à cor do tipo (regra v101), agora no mesmo tom sólido. */
+:root[data-theme="dark"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--c) 42%,#0B0F14)!important;color:#fff!important}
+:root[data-theme="dark"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+/* v112 (28/12): ícone do cabeçalho dos cards FIXOS numa pílula escura com aro fino na cor do tipo e o desenho na cor viva.
+   Voo e Hospedagem (cabeçalho em cor cheia): pílula escura sem aro. Feito: aro e desenho em verde. Sugestões e opções como antes. */
+html .card.role-fixo .chead .ico{width:26px!important;height:26px!important;border-radius:8px!important;display:grid!important;place-items:center;flex:0 0 auto;background:#0B0F14!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)!important}
+html .card.role-fixo .chead .ico svg{width:16px!important;height:16px!important;stroke-width:2!important}
+html .card.role-fixo.cat-voo .chead .ico,html .card.role-fixo.cat-hotel .chead .ico{box-shadow:none!important}
+html:not([data-fim="1"]) .card.done.role-fixo .chead .ico{color:var(--ok)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--okfill) 70%,transparent)!important}
+html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico,html:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .ico{color:var(--okfill)!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1936,18 +1960,23 @@ function retint(){ const lt=isLight(); const key=lt?'l':'d'; if(TINT_ON===key) r
   [[PTY,1],[POR,1],[TST,2],[PSEC,1]].forEach(([T,i])=>Object.values(T).forEach(x=>{ if(x.__o==null) x.__o=x[i]; x[i]=lt?darkTo(x.__o):x.__o; })); }
 function onColor(hex){ const h=String(hex).replace('#',''); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
   return 1.05/(L+0.05) >= 4 ? '#FFFFFF' : '#1C1A17'; } /* texto branco se tiver contraste ≥ 4:1; senão, escuro */
+/* v112 (28/12): no escuro, o fundo da tela fica perto do da versão antiga (#0C0F14, com só um toque do fundo do tema)
+   e o card perde quase todo o tingido do tema (#161B21, como na versão antiga). Ouro e Prata ficam no cinza de antes. */
+const GREY_BG=['ouro','prata'];
+const DARKER_BG=t=>!t[5]&&!GREY_BG.includes(t[0]);
+function themeBg(t){ if(!DARKER_BG(t)) return t[3]; const o=[12,15,20]; return '#'+hexRGB(t[3]).map((v,i)=>Math.round(v*0.35+o[i]*0.65).toString(16).padStart(2,'0')).join('').toUpperCase(); }
 function themeVars(t){ let [,,a,b,,lt]=t; if(lt) a=darkTo(a,4.5); const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
   return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#57514A',
       '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#57514A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#57514A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
-    : {'--gold':a,'--snow':b,'--paper':mx(a,5,'#161B22'),'--field':mx(a,4,'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
-      '--head':b,'--head2':mx(a,8,'#1F2630'),'--barbg':mx(b,92,'transparent'),'--navbg':mx(a,5,'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
+    : {'--gold':a,'--snow':themeBg(t),'--paper':(DARKER_BG(t)?mx(a,3,'#161B21'):mx(a,5,'#161B22')),'--field':(DARKER_BG(t)?mx(a,3,'#10141A'):mx(a,4,'#10151C')),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
+      '--head':themeBg(t),'--head2':mx(a,8,'#1F2630'),'--barbg':mx(themeBg(t),92,'transparent'),'--navbg':(DARKER_BG(t)?mx(a,3,'#161B21'):mx(a,5,'#161B22')),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
   applyPalette(effPal());
   const t=themeOf(effTheme()), th=t[5]?'light':'dark', r=document.documentElement;
   if(r.dataset.theme!==th) r.dataset.theme=th; const lk=logoKey(t); if(r.dataset.logo!==lk){ r.dataset.logo=lk; lsSet('voyager_logo_last',lk); } retint(); r.dataset.fim=tripStatus(trip())==='done'?'1':'';
   if(THEME_ON!==t[0]){ THEME_ON=t[0]; const V=themeVars(t); ['--gold','--ongold','--snow','--paper','--field','--soft','--soft2','--track','--line','--ink','--muted','--head','--head2','--headink','--headsub','--barbg','--navbg','--navline','--navink','--navon','--navonink','--pri','--onpri'].forEach(k=>r.style.removeProperty(k)); Object.entries(V).forEach(([k,v])=>r.style.setProperty(k,v));
-    const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t[3]; }
+    const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=themeBg(t); }
   lsSet(LS_THEME+'last',th);
   return th;
 }
@@ -4743,7 +4772,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v111';
+const APP_VER='v112';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
