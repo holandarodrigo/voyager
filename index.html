@@ -191,7 +191,6 @@ main{padding:12px 12px 4px;max-width:720px;margin:0 auto}
 .cat-atracao .side:before{top:-18px}.cat-atracao .side:after{bottom:-18px}
 
 .cat-refeicao{background:color-mix(in srgb,var(--c) 5%,var(--paper))}
-.cat-refeicao:after{content:'';position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-radius:12px;pointer-events:none}
 .cat-refeicao .cname{font-style:italic}
 .cat-refeicao .chead{background:color-mix(in srgb,var(--c) 14%,var(--paper))}
 .cat-refeicao.role-opc{background:transparent}
@@ -1628,19 +1627,19 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
    Nos fixos as texturas dos transportes (listras, tracejado, ondas, linha dupla) saem: fundo liso. Feito = verde profundo. */
 .card.role-fixo .chead{border-bottom:0}
 :root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
-:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead > .ico{color:var(--onc)!important}
 :root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--okfill)!important;color:#fff!important}
-:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:#fff!important}
+:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead > .ico{color:#fff!important}
 /* Viagem concluída: o feito volta à cor do tipo (regra v101), agora no mesmo tom sólido. */
 :root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
-:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead > .ico{color:var(--onc)!important}
 /* v112 (28/12): ícone do cabeçalho dos cards FIXOS numa pílula escura com aro fino na cor do tipo e o desenho na cor viva.
    Voo e Hospedagem (cabeçalho em cor cheia): pílula escura sem aro. Feito: aro e desenho em verde. Sugestões e opções como antes. */
-html .card.role-fixo .chead .ico{width:26px!important;height:26px!important;border-radius:8px!important;display:grid!important;place-items:center;flex:0 0 auto;background:#0B0F14!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)!important}
-html .card.role-fixo .chead .ico svg{width:16px!important;height:16px!important;stroke-width:2!important}
-html .card.role-fixo.cat-voo .chead .ico,html .card.role-fixo.cat-hotel .chead .ico{box-shadow:none!important}
-html:not([data-fim="1"]) .card.done.role-fixo .chead .ico{color:var(--ok)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--okfill) 70%,transparent)!important}
-html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico,html:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .ico{color:var(--okfill)!important;box-shadow:none!important}
+html .card.role-fixo .chead > .ico{width:26px!important;height:26px!important;border-radius:8px!important;display:grid!important;place-items:center;flex:0 0 auto;background:#0B0F14!important;color:var(--c)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)!important}
+html .card.role-fixo .chead > .ico svg{width:16px!important;height:16px!important;stroke-width:2!important}
+html .card.role-fixo.cat-voo .chead > .ico,html .card.role-fixo.cat-hotel .chead > .ico{box-shadow:none!important}
+html:not([data-fim="1"]) .card.done.role-fixo .chead > .ico{color:var(--ok)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--okfill) 70%,transparent)!important}
+html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead > .ico,html:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead > .ico{color:var(--okfill)!important;box-shadow:none!important}
 /* v113 (28/12): no ESCURO, cabeçalho dos cards FIXOS como no print antigo: faixa estreita, preenchimento leve (16% da cor do tipo),
    letra na cor do tipo (clareada só onde precisa para ler, 5:1, calculada por paleta em typeColorCSS: --ct), pílula na cor viva com o desenho
    PRETO. Voo e Hospedagem seguem em cor cheia com pílula escura. Feito = verde no mesmo estilo. Sugestões, opções e o tema claro como antes.
@@ -1648,13 +1647,13 @@ html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico,html:not([data
 :root[data-theme="dark"] .card.role-fixo .chead{padding:7px 12px!important}
 :root[data-theme="dark"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--c) 16%,var(--paper))!important;color:var(--ct,var(--c))!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--okfill) 24%,var(--paper))!important;color:var(--ok)!important}
-:root[data-theme="dark"] .card.role-fixo .chead .ico{width:24px!important;height:24px!important;border-radius:7px!important;background:var(--c)!important;color:#000!important;box-shadow:none!important}
-:root[data-theme="dark"] .card.role-fixo .chead .ico svg{width:16px!important;height:16px!important;stroke-width:2.6!important}
-:root[data-theme="dark"] .card.role-fixo .chead .ico svg,:root[data-theme="dark"] .card.role-fixo .chead .ico svg *{stroke:#000!important;opacity:1!important}
-:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .ico,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .ico{background:#0B0F14!important}
-:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .ico svg *,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .ico svg *{stroke:var(--c)!important}
-:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{background:var(--okfill)!important}
-:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico svg *,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .ico svg *{stroke:var(--okfill)!important}
+:root[data-theme="dark"] .card.role-fixo .chead > .ico{width:24px!important;height:24px!important;border-radius:7px!important;background:var(--c)!important;color:#000!important;box-shadow:none!important}
+:root[data-theme="dark"] .card.role-fixo .chead > .ico svg{width:16px!important;height:16px!important;stroke-width:2.6!important}
+:root[data-theme="dark"] .card.role-fixo .chead > .ico svg,:root[data-theme="dark"] .card.role-fixo .chead > .ico svg *{stroke:#000!important;opacity:1!important}
+:root[data-theme="dark"] .card.role-fixo.cat-voo .chead > .ico,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead > .ico{background:#0B0F14!important}
+:root[data-theme="dark"] .card.role-fixo.cat-voo .chead > .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-voo .chead > .ico svg *,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead > .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead > .ico svg *{stroke:var(--c)!important}
+:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead > .ico{background:var(--okfill)!important}
+:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead > .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead > .ico svg *,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead > .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead > .ico svg *{stroke:var(--okfill)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-carro:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-carro .chead{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 23%,var(--paper)) 0 14px,color-mix(in srgb,var(--c) 9%,var(--paper)) 14px 28px)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-app:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-app .chead{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 26%,transparent) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 8%,transparent) 0 1px,transparent 1px 4px),color-mix(in srgb,var(--c) 16%,var(--paper))!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-onibus:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-onibus .chead{background:radial-gradient(14px 6px at 7px 100%,color-mix(in srgb,var(--c) 23%,var(--paper)) 98%,transparent) 0 100%/14px 6px repeat-x,color-mix(in srgb,var(--c) 16%,var(--paper))!important}
@@ -1687,6 +1686,18 @@ html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .ico,html:not([data
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-hotel:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-hotel .chead{background:repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 3px,transparent 3px 16px),var(--c)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-parada:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-parada .chead{background:linear-gradient(115deg,color-mix(in srgb,var(--c) 16%,var(--paper)) 0 62%,color-mix(in srgb,var(--c) 33%,var(--paper)) 62% 72%,color-mix(in srgb,var(--c) 16%,var(--paper)) 72%)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-outro:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-outro .chead{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--c) 16%,transparent) 0 2px,transparent 2px 9px),color-mix(in srgb,var(--c) 16%,var(--paper))!important}
+/* v114 (28/12): pílula de opções O3 no escuro: mesmo formato e cor da pílula do ícone (24 px, cantos de 7 px, cor do tipo),
+   ramificação e número pretos. Voo e Hospedagem (cabeçalho cheio): pílula escura com ramificação e número na cor, como o ícone.
+   Feito (antes do fim da viagem): verde, como a pílula do ícone. Rodapé "Opções" fino (R3): 24 px, letra 11,5. */
+:root[data-theme="dark"] .card.role-fixo .chead .optsel{height:24px;padding:0 9px;border-radius:7px;gap:4px;background:var(--c);color:#000;font-size:12px;font-weight:800}
+:root[data-theme="dark"] .card.role-fixo .chead .optsel .ico svg,:root[data-theme="dark"] .card.role-fixo .chead .optsel .ico svg *{stroke:#000!important;stroke-width:2.6}
+:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .optsel,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .optsel{background:#0B0F14;color:var(--c)}
+:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .optsel .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-voo .chead .optsel .ico svg *,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .optsel .ico svg,:root[data-theme="dark"] .card.role-fixo.cat-hotel .chead .optsel .ico svg *{stroke:var(--c)!important}
+:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .optsel{background:var(--okfill)}
+:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .optsel,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .optsel{color:var(--okfill)}
+:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .optsel .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead .optsel .ico svg *,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .optsel .ico svg,:root[data-theme="dark"]:not([data-fim="1"]) .card.done.role-fixo.cat-hotel .chead .optsel .ico svg *{stroke:var(--okfill)!important}
+html .card .cfoot{min-height:24px;padding:3px 12px;font-size:11.5px}
+html .card .cfoot .ico svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -4812,7 +4823,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v113';
+const APP_VER='v114';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
