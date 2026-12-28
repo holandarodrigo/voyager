@@ -484,6 +484,14 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .akind{margin-top:8px}
 .estf input{border:1.5px solid color-mix(in srgb,var(--info) 65%,transparent)!important;background:color-mix(in srgb,var(--info) 7%,var(--paper))!important}.estt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent);vertical-align:1px}
 .pfield{position:relative}.psug{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}.psi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}.psi:last-child{border-bottom:0}.psi .ico{flex:0 0 auto}.psi span{display:flex;flex-direction:column;min-width:0}.psi b{font-size:14.5px;font-weight:700}.psi small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psi small.noad{color:var(--warn);font-style:italic}
+.route.rapp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:12px;margin:6px 0 4px}
+.route.rapp b{display:block;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.route.rapp span{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums}
+.route.rapp .ln{margin-top:9px;min-width:48px;padding-top:4px;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent);text-align:center;font-size:12px;line-height:1.2;color:var(--muted)}
+#editform.efapp .field{margin-bottom:8px}#editform.efapp .fblkh{margin:2px 0 6px}#editform.efapp .fblk{margin:0 0 8px}
+#editform.efapp .help{display:none}#editform.efapp .estf .help{display:block}
+#editform.efapp #catfields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}#editform.efapp #catfields>*{grid-column:auto}#editform.efapp #catfields>.pfield,#editform.efapp #catfields>.field:first-child{grid-column:1/-1}
+#editform.efapp #catfields .trow .btn{padding:6px 8px;font-size:12.5px}#editform.efapp .opts label{padding-top:6px;padding-bottom:6px}#editform.efapp .akind{margin-top:6px}
 .route .tbd{color:var(--muted);font-weight:600}.csub.appwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em;border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
 .lgrow{display:grid;grid-template-columns:minmax(54px,1fr) 64px 12px minmax(54px,1fr) 64px 28px;gap:4px;align-items:center;margin-bottom:6px}
 .lgrow input{min-width:0;padding-left:4px;padding-right:4px;text-align:center;font-size:15px}.lgrow .lg-f,.lgrow .lg-t{text-transform:uppercase;letter-spacing:.04em}.lgrow span{color:var(--muted);font-weight:800}
@@ -5444,7 +5452,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const wd=a.openWd||[]; EDF=Object.assign({},a.f||{}); EDEV=isNew?'start':(evOf(a,pid,p)||'start'); EDDAY=p.day; EDAC=a;
   const blk=(t,sub,inner,id,hid)=>`<section class="fblk"${id?` id="${id}"`:''}${hid?' hidden':''}><div class="fblkh"><b>${t}</b><span>${sub}</span></div>${inner}</section>`;
   const dsel=place?`<div class="opts">${DAYS.map(d=>`<label><input type="radio" name="day" value="${d.iso}" ${d.iso===p.day?'checked':''}>${WD[d.wd]} ${d.n}</label>`).join('')}</div>`:sel('day',p.day,DAYS.map(d=>[d.iso,WD[d.wd]+' '+d.n]));
-  const ndayIn=`<div class="dday${a.cat==='app'?' dsolo':''}"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
+  const ndayIn=`<div class="dday${a.cat==='app'&&appKind(a)!=='transfer'?' dsolo':''}"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
    ${a.cat==='hotel'&&EDEV!=='end'&&(a.f||{}).checkin?`<div class="help" data-cats="hotel" style="margin:-6px 0 12px">A hospedagem libera o quarto às ${esc(tmParse(a.f.checkin).a||a.f.checkin)}. Chegando antes, confirme o check-in antecipado.</div>`:''}
    ${earlyFieldHTML(a,p)}
    <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
@@ -5458,7 +5466,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field" data-shipspot><label>Onde no navio <small>(opcional)</small></label><input type="text" name="shipspot" value="${esc((a.f||{}).shipSpot||'')}" placeholder="Ex.: Teatro, deck 7" autocomplete="off"></div>`:''}
    <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`; const dact=blk('Da atividade','vale para qualquer dia',dactIn);
   /* v111: corrida de app ou táxi existe só no dia: um bloco só, sem "Da atividade" e "Neste dia". */
-  const one=a.cat==='app'&&mode!=='place'&&mode!=='root'?blk('Corrida','',dactIn+ndayIn,'ndayblk'):'';
+  const one=a.cat==='app'&&appKind(a)!=='transfer'&&mode!=='place'&&mode!=='root'?blk('Corrida','',dactIn+ndayIn,'ndayblk'):'';
   const ttl=mode==='place'?'Adicionar ao roteiro?':mode==='edit'?'Editar '+esc(a.name):mode==='root'?'Nova atividade':'Nova atividade em '+dayShort(day0);
   const ban=mode==='place'?(o.fresh?`${esc(a.name)} foi criada. Escolha o dia e o horário, ou deixe fora do roteiro por enquanto. Os campos em dourado valem só para este dia.`:'Os campos em dourado valem só para este dia.'):mode==='root'?'Aqui você cria só a atividade, sem dia. Ao salvar, o app pergunta em que dia e horário colocar.':mode==='new'?`Você está criando a atividade e já adicionando a ${dayShort(day0)}. Os campos em dourado valem só para este dia.`:'';
   const btns=mode==='place'?`<button class="btn pri" data-act="saveedit" id="savebtn" data-lbl="Adicionar a {d}">Adicionar</button><button class="btn" data-act="${o.fresh?'placeskip':'sheetclose'}">${o.fresh?'Deixar fora do roteiro':'Cancelar'}</button>`
@@ -5500,7 +5508,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   ${grp('Informações da atividade',`<div id="catfields">${catFieldsHTML(a.cat,a.f||{})}</div>${seatGridHTML(a)}<div class="help" data-cats="logistica">Logística é uma tarefa: aparece no dia com ✓ e não conta como atividade.</div><div class="help" data-cats="lazer">Lazer livre é sem ingresso. Se tiver ingresso, é Atração.</div><div class="help" data-cats="evento">Evento tem sempre horário marcado.</div>`,true)}
   ${grp('Detalhes e observações',`<div class="field"><label>Uma linha por item. Use "Rótulo: valor" quando quiser destacar o rótulo.</label><textarea name="details" rows="6">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
 `;
-  openSheet(`<h3>${ttl}</h3><div id="editform" data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
+  openSheet(`<h3>${ttl}</h3><div id="editform"${one?' class="efapp"':''} data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
   syncSched(); syncCat(); editSync();
 }
 function syncSched(){
