@@ -1703,6 +1703,7 @@ html .card .cfoot .ico svg{width:13px;height:13px}
 .tak{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
 .tak li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .tak li>span:first-child{color:var(--gold);font-weight:800}
+.tak .tok{color:var(--ok)}.tak .tno{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -4735,8 +4736,8 @@ function tripAskHTML(kind,manual){ const T=trip(), td=todayISO(); const dd=(x,y)
     q=manual?'Concluir a viagem?':'A viagem terminou?'; v='done'; yes=manual?'Concluir':'Sim, concluir';
     p=esc(T.title)+' foi '+esc(rangeTxt(T)?('de '+rangeTxt(T)):'')+'. Confira o ✓ antes de concluir.';
     L=['Todos os cards voltam à cor original'];
-    if(ok) L.push(ok+(ok===1?' atividade com ✓ fica no dia':' atividades com ✓ ficam nos dias'));
-    L.push(no?(no+(no===1?' atividade sem ✓':' atividades sem ✓')+(nfx?', inclusive as marcadas como fixas,':'')+(no===1?' vai':' vão')+' para Não feitas, no fim de cada dia'):'Todas as atividades têm ✓'); }
+    if(ok) L.push(`<b class="tok">${ok+(ok===1?' atividade com ✓':' atividades com ✓')}</b>`+(ok===1?' fica no dia':' ficam nos dias'));
+    L.push(no?(`<b class="tno">${no+(no===1?' atividade sem ✓':' atividades sem ✓')}</b>`+(nfx?', inclusive as marcadas como fixas,':'')+(no===1?' vai':' vão')+' para Não feitas, no fim de cada dia'):'Todas as atividades têm ✓'); }
   return `<div class="tsk">${seloHTML()}<h3>${q}</h3><p class="help">${p}</p></div>${li(L)}<div class="btns"><button class="btn" data-act="sheetclose">${manual?'Voltar':'Ainda não'}</button><button class="btn pri" data-act="tstset" data-v="${v}" data-ok="1">${yes}</button></div>`; }
 function tripAsk(){ if(UI.phase!=='app'||!isOwner()||!DAYS.length||sheetIsOpen()) return; const T=trip(); if(!T.start||!T.end) return; const st=tripStatus(T), td=todayISO();
   const K='voyager_'+CUR_TRIP+'_ask_'; const ls=k=>{ try{ return localStorage.getItem(K+k); }catch(e){ return null; } };
