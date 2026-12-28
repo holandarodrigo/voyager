@@ -1960,16 +1960,16 @@ function retint(){ const lt=isLight(); const key=lt?'l':'d'; if(TINT_ON===key) r
   [[PTY,1],[POR,1],[TST,2],[PSEC,1]].forEach(([T,i])=>Object.values(T).forEach(x=>{ if(x.__o==null) x.__o=x[i]; x[i]=lt?darkTo(x.__o):x.__o; })); }
 function onColor(hex){ const h=String(hex).replace('#',''); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)); const L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
   return 1.05/(L+0.05) >= 4 ? '#FFFFFF' : '#1C1A17'; } /* texto branco se tiver contraste ≥ 4:1; senão, escuro */
-/* v112 (28/12): no escuro, o fundo da tela fica bem mais escuro (45% do fundo do tema sobre o preto) e o card um pouco mais escuro.
-   Ouro e Prata ficam no cinza de antes. */
+/* v112 (28/12): no escuro, o fundo da tela fica perto do da versão antiga (#0C0F14, com só um toque do fundo do tema)
+   e o card perde quase todo o tingido do tema (#161B21, como na versão antiga). Ouro e Prata ficam no cinza de antes. */
 const GREY_BG=['ouro','prata'];
 const DARKER_BG=t=>!t[5]&&!GREY_BG.includes(t[0]);
-function themeBg(t){ if(!DARKER_BG(t)) return t[3]; return '#'+hexRGB(t[3]).map(v=>Math.round(v*0.45).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function themeBg(t){ if(!DARKER_BG(t)) return t[3]; const o=[12,15,20]; return '#'+hexRGB(t[3]).map((v,i)=>Math.round(v*0.35+o[i]*0.65).toString(16).padStart(2,'0')).join('').toUpperCase(); }
 function themeVars(t){ let [,,a,b,,lt]=t; if(lt) a=darkTo(a,4.5); const mx=(c1,p,c2)=>`color-mix(in srgb,${c1} ${p}%,${c2})`;
   return Object.assign({'--ongold':onColor(a)}, lt? {'--gold':a,'--snow':b,'--paper':mx(b,45,'#FFFDF8'),'--field':mx(b,35,'#FFFDF8'),'--soft':mx(a,8,b),'--soft2':mx(a,4,b),'--track':mx(a,14,'#DDD6CA'),'--line':mx(a,16,'#D9D2C5'),'--ink':'#1C1A17','--muted':'#57514A',
       '--head':mx(a,8,b),'--head2':mx(a,14,b),'--headink':'#1C1A17','--headsub':'#57514A','--barbg':mx(b,94,'transparent'),'--navbg':mx(b,45,'#FFFDF8'),'--navline':mx(a,16,'#D9D2C5'),'--navink':'#57514A','--navon':a,'--navonink':'#1C1A17','--pri':a,'--onpri':'#FFFFFF'}
-    : {'--gold':a,'--snow':themeBg(t),'--paper':mx(a,5,DARKER_BG(t)?'#11151B':'#161B22'),'--field':mx(a,4,DARKER_BG(t)?'#0B0E13':'#10151C'),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
-      '--head':themeBg(t),'--head2':mx(a,8,'#1F2630'),'--barbg':mx(themeBg(t),92,'transparent'),'--navbg':mx(a,5,DARKER_BG(t)?'#11151B':'#161B22'),'--navline':mx(a,14,'#2B3440')}); }
+    : {'--gold':a,'--snow':themeBg(t),'--paper':(DARKER_BG(t)?mx(a,3,'#161B21'):mx(a,5,'#161B22')),'--field':(DARKER_BG(t)?mx(a,3,'#10141A'):mx(a,4,'#10151C')),'--soft':mx(a,8,'#1F2630'),'--soft2':mx(a,5,'#131920'),'--track':mx(a,12,'#252E39'),'--line':mx(a,14,'#2B3440'),
+      '--head':themeBg(t),'--head2':mx(a,8,'#1F2630'),'--barbg':mx(themeBg(t),92,'transparent'),'--navbg':(DARKER_BG(t)?mx(a,3,'#161B21'):mx(a,5,'#161B22')),'--navline':mx(a,14,'#2B3440')}); }
 let THEME_ON='';
 function applyTheme(){
   applyPalette(effPal());
