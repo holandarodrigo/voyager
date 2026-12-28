@@ -1623,6 +1623,23 @@ details[open]>summary>.xchev{transform:rotate(90deg)}
 @keyframes spslide{0%{transform:translateY(-140%)}14%,84%{transform:translateY(0)}100%{transform:translateY(-140%)}}
 @keyframes spsheen{to{transform:translateX(120%)}}
 @media (prefers-reduced-motion: reduce){.spop,.spop .selo,.spop .selo::after{animation:none!important}}
+/* v112 (28/12): cabeçalho dos cards FIXOS em cor sólida. Escuro: tom profundo (a cor do tipo escurecida, letra branca);
+   claro: a cor do tipo cheia. Voo e Hospedagem seguem em cor cheia. Sugestões e opções ficam como antes (esmaecidas).
+   Nos fixos as texturas dos transportes (listras, tracejado, ondas, linha dupla) saem: fundo liso. Feito = verde profundo. */
+.card.role-fixo .chead{border-bottom:0}
+:root[data-theme="dark"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--c) 42%,#0B0F14)!important;color:#fff!important}
+:root[data-theme="dark"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+:root[data-theme="dark"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--okfill) 55%,#0B0F14)!important}
+:root[data-theme="dark"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:#fff!important}
+:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
+:root[data-theme="light"] .card.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
+:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--okfill)!important;color:#fff!important}
+:root[data-theme="light"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:#fff!important}
+/* Viagem concluída: o feito volta à cor do tipo (regra v101), agora no mesmo tom sólido. */
+:root[data-theme="dark"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:color-mix(in srgb,var(--c) 42%,#0B0F14)!important;color:#fff!important}
+:root[data-theme="dark"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead{background:var(--c)!important;color:var(--onc)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo:not(.cat-voo):not(.cat-hotel) .chead .ico{color:var(--onc)!important}
 </style>
 </head>
 <body>
@@ -4743,7 +4760,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v111';
+const APP_VER='v112';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
