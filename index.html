@@ -1704,6 +1704,92 @@ html .card .cfoot .ico svg{width:13px;height:13px}
 .tak li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .tak li>span:first-child{color:var(--gold);font-weight:800}
 .tak .tok{color:var(--ok)}.tak .tno{color:var(--bad)}
+
+/* v117: botões do card em coluna curta à direita (✓, relógio, mapa, lápis e ⋯ logo abaixo); o que vem depois usa a largura toda. */
+.card .cbody{display:block}
+.card .cbody:after{content:'';display:block;clear:both}
+.card .cbody>.side{float:right;margin:0 -2px 6px 10px;gap:6px}
+.card .cbody>.side .sgrow{display:none}
+.card .side .mapb,.card .side .editb,.card .side .nowb{width:36px;height:36px;border-radius:10px}
+.card .side .editb .icn,.card .side .mapb .icn,.card .side .mapb .ico svg,.card .side .editb .ico svg,.card .side .nowb svg{width:17px;height:17px}
+.card .side .kebab{height:24px}
+.cat-atracao .side:after{display:none}
+/* v117: bloco de ingressos, reservas e bilhetes */
+.tq{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.tqrows{display:block}
+.tqr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 4px;border-top:1px solid var(--line)}
+.tqr:first-child,.tqr.grp+.tqr{border-top:0}
+.tqr.grp{background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:10px;border-top:0}
+.tqn{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.tqn b{font-weight:700}
+.tqg{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c,var(--acc)) 22%,transparent);color:var(--c,var(--acc));flex:none}
+.tqg .ico{width:14px;height:14px}
+.tql{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.tqa{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.tqa.lg{white-space:normal}
+.tqa small{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tqa b{font-size:13px;font-weight:700}
+.tqf{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;justify-content:flex-end}
+.tqb{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--ink);text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.tqb .ico{width:14px;height:14px;color:var(--c)}
+.tqb i{font-style:normal;opacity:.75;font-size:11px}
+.tqno{font-size:11.5px;color:var(--muted)}
+.tqref{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12.5px}
+.tqref small{color:var(--muted);font-size:12px;white-space:nowrap}
+.tqref code{font:700 13.5px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--ink);overflow-wrap:anywhere}
+.tqref .ico{width:14px;height:14px;color:var(--muted);flex:none}
+.tqt{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);padding:2px 4px}
+.tqt em{font-style:normal;font-size:10.5px;min-width:18px;height:18px;border-radius:9px;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.tqt .ico{width:15px;height:15px}
+.tqd{display:flex;flex-direction:column;gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--line) 40%,transparent)}
+.tqdh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.tqdh .ico{width:14px;height:14px}
+.tqdr{display:flex;align-items:center;gap:8px;min-height:28px;font-size:12.5px;padding-left:26px}
+.tqdr small{color:var(--muted);white-space:nowrap}
+.tqdr code{font:600 12.5px ui-monospace,Menlo,monospace;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tqdr span{flex:1}
+.tqdc{all:unset;cursor:pointer;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--muted)}
+.tqdc .ico{width:14px;height:14px}
+.vstub .codeline .tq{margin-top:6px}
+/* janelas */
+.tqform{display:flex;flex-direction:column;gap:10px}
+.tqnew{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:800}
+.tqnew small{font-weight:500;color:var(--muted);font-size:12px}
+.tqeh{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tqeh.hl{border-color:var(--ink)}
+.tqehh{display:flex;align-items:center;gap:8px;font-size:14.5px}.tqehh small{color:var(--muted);font-size:12px}
+.tqeb{display:flex;gap:6px;flex-wrap:wrap}
+.tqeadd{all:unset;cursor:pointer;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center}
+.tqfr{display:grid;grid-template-columns:26px minmax(0,1fr) auto 26px;gap:6px;align-items:center}
+.tqfi{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.tqfi .ico{width:15px;height:15px}
+.tqfo{font-size:12px;font-weight:700;color:var(--muted);text-decoration:none}
+.tqel,.tqedr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 26px;gap:6px;align-items:center}
+.tqedr{grid-template-columns:minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.2fr) 26px}
+.tqform input,.tqform select,.tqgi,#tqnout{height:38px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:0 9px;font:inherit;font-size:13.5px;min-width:0;width:100%;box-sizing:border-box}
+.tqform .tqftit{font-weight:700}
+.tqet{font-size:11.5px!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)!important}
+.tqev.mono{font-family:ui-monospace,Menlo,monospace!important}
+.tqex{all:unset;cursor:pointer;text-align:center;color:var(--muted)}
+.tqesec{display:flex;flex-direction:column;gap:8px}.tqesec h4{margin:4px 0 0;font-size:14px}.tqesec h4 small{color:var(--muted);font-weight:600;margin-left:6px}
+.tqmh{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.tqmh small{color:var(--muted);font-size:12.5px}
+.tqgo{border:1px solid var(--line);border-radius:12px;padding:12px 10px;margin:10px 0 0}.tqgo small{display:block;color:var(--muted);font-weight:500;font-size:12px}.tqchev{margin-left:auto;font-size:20px;color:var(--muted)}
+.tqpk{display:flex;flex-wrap:wrap;gap:6px}.tqpk button{all:unset;cursor:pointer;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);font-size:13px;font-weight:700}
+.tqpk button.on{background:var(--ink);color:var(--snow);border-color:var(--ink)}
+.tqnout{display:flex;gap:6px;margin-top:2px}
+.tqnl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px;align-items:center}
+.tqgrid{display:grid;gap:6px;align-items:center}
+.tqgrid .h{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tqgrid .p{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;min-width:0}
+.tqgc{display:flex;gap:4px;min-width:0}
+.tqgf{flex:none;width:36px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink);text-decoration:none}
+.tqgf .ico{width:16px;height:16px}.tqgf i{font-style:normal;font-size:11px;opacity:.75}
+.tqgf.wm{all:unset;cursor:pointer;flex:none;width:36px;height:38px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;opacity:.4}
+
+/* v117: Compra e reserva com as pílulas alinhadas entre as linhas */
+.panel .prow:has(>.seg)>label{width:78px;min-width:78px;flex:none}
+.panel .prow>.seg{display:inline-grid;grid-template-columns:1fr 1fr;width:min(100%,250px)}
+.panel .prow>.seg button{white-space:nowrap;text-align:center;padding:7px 6px}
 </style>
 </head>
 <body>
@@ -1838,14 +1924,14 @@ const FIELDS={
   metro:[['kind','Tipo'],['line','Linha'],['from','Embarque (estação ou parada)'],['to','Desembarque (estação ou parada)'],['dep','Horário pretendido'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Tarifa']],
   carro:[['company','Locadora'],['model','Modelo ou categoria'],['price','Valor do aluguel (pagar na retirada)'],['pickupTime','Hora da retirada'],['pickup','Local da retirada'],['dropoffTime','Hora da devolução'],['dropoff','Local da devolução'],['plate','Placa'],['phone','Telefone da locadora']],
   hotel:[['kind','Tipo de hospedagem'],['company','Companhia'],['ship','Navio'],['cabinNo','Nº da cabine'],['deck','Deck'],['cabinType','Tipo de cabine'],['boardCard','Cartão de bordo'],['roomNo','Nº do quarto ou apto'],['lockCode','Senha da fechadura (eletrônica)'],['address','Endereço'],['checkin','Check-in a partir de'],['checkout','Check-out até'],['desPort','Porto de desembarque'],['room','Tipo de quarto ou acomodação'],['phone','Telefone'],['breakfast','Café da manhã (incluso? valor?)'],['breakfastHours','Horário do café da manhã'],['reception','Recepção (horário ou 24h)'],['host','Anfitrião (nome e contato)'],['access','Como entrar (chave, cofre, teclado, portaria)'],['parking','Estacionamento'],['wifi','Wi-Fi (rede e senha)'],['rules','Regras e tarefas do check-out']],
-  atracao:[['atype','Tipo da atração'],['hours','Horário'],['openDays','Dias de funcionamento'],['price','Preço'],['sector','Setor'],['address','Endereço ou local']],
+  atracao:[['atype','Tipo da atração'],['hours','Horário'],['openDays','Dias de funcionamento'],['price','Preço'],['address','Endereço ou local']],
   refeicao:[['cuisine','Tipo de comida'],['rating','Avaliação'],['priceRange','Faixa de preço'],['hours','Horário'],['address','Endereço ou local'],['phone','Telefone']],
   outro:[['hours','Horário'],['address','Local']],
   passeio:[['ptype','Tipo do passeio'],['to','Ponto de chegada (se for outro)'],['guide','Guia ou empresa'],['address','Ponto de partida']],
   compras:[['mode','Onde'],['ctype','Tipo'],['ref','Ponto de referência'],['list','O que comprar'],['address','Local']],
   esporte:[['sport','Esporte'],['where','Local'],['class','Aula ou instrutor'],['rent','Aluguel de equipamento'],['address','Local']],
   bemestar:[['btype','Tipo'],['address','Endereço ou local']],
-  evento:[['etype','Tipo'],['gates','Abertura dos portões'],['sector','Setor'],['address','Endereço ou local']],
+  evento:[['etype','Tipo'],['gates','Abertura dos portões'],['address','Endereço ou local']],
   noite:[['ntype','Tipo'],['address','Endereço ou local']],
   experiencia:[['xtype','Tipo'],['lang','Idioma'],['address','Ponto de encontro']],
   lazer:[['ltype','Tipo'],['address','Endereço ou local']],
@@ -1904,9 +1990,9 @@ function chipFieldHTML(k,l,f,cat){ const v=String(f[k]||''); const L=chipOpts(k,
   return `<div class="field" data-chip="${k}"><label>${l}</label>${body}${hasOutro?`<input type="text" name="f_${k}_x" value="${esc(other)}" placeholder="${k==='sport'?'Qual esporte?':'Qual?'}" data-outro="${k}" ${other||isOutro(v)?'':'hidden'}>`:''}</div>`; }
 function chipVal(root,k){ const e=root.querySelector(`[name="f_${k}"]:checked`); if(!e) return ''; const x=root.querySelector(`[name="f_${k}_x"]`); return isOutro(e.value)&&x&&x.value.trim()?x.value.trim():e.value; }
 /* v79: setor e assento, cada um na sua caixa, por viajante (atração e evento). a.sect[viajante], a.seat[viajante]. */
-function seatGridHTML(a){ const tv=travelers(); if(!tv.length) return ''; const st=a.seat||{}, sc=a.sect||{}; const leg=Object.keys(sc).length?'':String((a.f||{}).sector||'');
+function seatGridHTML(a){ return ''; /* v117: setor e assento ficam em Ingressos e reservas */ const tv=travelers(); if(!tv.length) return ''; const st=a.seat||{}, sc=a.sect||{}; const leg=Object.keys(sc).length?'':String((a.f||{}).sector||'');
   return `<div class="field" data-cats="${SEATC.join(',')}" id="seatgrid"><label>Setor e assento por viajante</label><div class="sgrid"><span class="pxh">Viajante</span><span class="pxh">Setor</span><span class="pxh">Assento</span>${tv.map(t=>`<span class="sgn">${avaHTML(t,24)}<span>${esc(t.nome.split(' ')[0])}</span></span><input type="text" name="sect_${t.id}" value="${esc(sc[t.id]||leg)}" placeholder="—" autocomplete="off" aria-label="Setor de ${esc(t.nome.split(' ')[0])}"><input type="text" name="seat_${t.id}" value="${esc(st[t.id]||'')}" placeholder="—" maxlength="8" autocapitalize="characters" autocomplete="off" aria-label="Assento de ${esc(t.nome.split(' ')[0])}">`).join('')}</div><div class="help">No card aparece só o que estiver preenchido: setor e assento em caixas separadas, ou só o assento.</div><div class="xhint" id="toevento" hidden>Tem horário marcado e assento por pessoa: isso costuma ser um Evento. <button type="button" class="btn" data-act="toevento">Mudar para Evento</button></div></div>`; }
-function sectSeatHTML(a){ if(!SEATC.includes(a.cat)) return ''; const tv=travelers(); if(!tv.length) return ''; const st=a.seat||{}, sc=a.sect||{};
+function sectSeatHTML(a){ return ''; /* v117: dentro do bloco de ingressos */ const tv=travelers(); if(!tv.length) return ''; const st=a.seat||{}, sc=a.sect||{};
   const hasS=tv.some(t=>sc[t.id]), hasA=tv.some(t=>st[t.id]), tix=a.cat==='evento'; if(!hasS&&!hasA&&!tix) return '';
   const fl=filesOf(a.files); const who=t=>esc(t.nome.split(' ')[0]);
   const mk=t=>{ const f=fl.find(x=>x.viajante===t.id&&x.tipo==='ingresso'); return f?`<a class="pxm on" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Abrir ingresso de ${who(t)}" title="Ingresso"><span>🎫</span><i>↗</i></a>`:`<button class="pxm off" data-act="paxup" data-id="${a.id}" data-t="${t.id}" data-k="ingresso" aria-label="Enviar ingresso de ${who(t)}" title="Ingresso"><span>🎫</span><i>＋</i></button>`; };
@@ -2620,7 +2706,7 @@ function friendlyBody(x,kind,id){ if(x.rotulo) return fnSafe(x.rotulo);
   const o=fileOwner(kind,id); const P=[];
   if(kind==='doc'){ P.push(FTIPO_CURTO[x.tipo]||'Documento', (o.nome||'').trim()); }
   else { const pl=actPlacements(id)[0]; const d=(pl&&pl[1].day)||o.schedDate||'';
-    P.push(o.name||'Card', x.tipo==='outro'?(x.rotuloIA||origLabel(x.nome)||'Arquivo'):(FTIPO_CURTO[x.tipo]||'Arquivo'),
+    P.push(o.name||'Card', x.tit?x.tit:x.tipo==='outro'?(x.rotuloIA||origLabel(x.nome)||'Arquivo'):(FTIPO_CURTO[x.tipo]||'Arquivo'),
       x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):'', /^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(8,10)+'-'+d.slice(5,7):''); }
   return fnSafe(P.filter(Boolean).map(fnSafe).join(' - ')).slice(0,110)||'Arquivo'; }
 const friendlyName=(x,kind,id)=>friendlyBase(x,kind,id)+'.'+fileExt(x);
@@ -2747,8 +2833,11 @@ function parseLegacyCodes(a){
   });
   return out.map((x,i)=>Object.assign({id:'c'+i,o:i},x));
 }
+function tqOldCodes(a){ const m=a&&a.codes; if(m&&typeof m==='object'&&Object.keys(m).length) return Object.entries(m).filter(([,x])=>x&&x.v).map(([id,x])=>Object.assign({id},x)).sort((x,y)=>(x.o||0)-(y.o||0)); return a?parseLegacyCodes(a):[]; }
 function getCodes(a){
   if(!a) return [];
+  if(tqOn(a)&&!(a.tq&&a.tq.ok)){ const V=tqLegacy(a); return (V.ref?[{id:'ref',t:V.ref.t,v:V.ref.v,who:''}]:[]).concat(V.det.filter(d=>tqIsCode(d.v)).map(d=>({id:d.id,t:d.t,v:d.v,who:d.who==='grupo'?'':d.who}))); }
+  if(a.tq&&a.tq.ok){ const V=tqView(a); return (V.ref?[{id:'ref',t:V.ref.t,v:V.ref.v,who:''}]:[]).concat(V.det.filter(d=>tqIsCode(d.v)).map(d=>({id:d.id,t:d.t,v:d.v,who:d.who==='grupo'?'':d.who}))); }
   const m=a.codes; if(m&&typeof m==='object'&&Object.keys(m).length) return Object.entries(m).filter(([,x])=>x&&x.v).map(([id,x])=>Object.assign({id},x)).sort((x,y)=>(x.o||0)-(y.o||0));
   return parseLegacyCodes(a);
 }
@@ -3111,7 +3200,7 @@ async function storedPart(x){ try{ const r=await fetch(x.url,{mode:'cors'}); if(
 const fileB64=f=>new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=ko; r.readAsDataURL(f); });
 
 /* ----- Leituras guardadas (trips/{id}/leituras/{fileId}) ----- */
-function pnrFromCodes(doc,cat){ if(!doc) return; doc.f=doc.f||{}; if(doc.f.pnr||!(ROUTE.includes(cat)||['hotel','carro'].includes(cat)||ROUTE.includes(doc.cat))) return;
+function pnrFromCodes(doc,cat){ if(!doc) return; doc.f=doc.f||{}; if(!doc.f.pnr&&doc.ref&&doc.ref.v&&(ROUTE.includes(cat)||['hotel','carro'].includes(cat)||ROUTE.includes(doc.cat))) doc.f.pnr=String(doc.ref.v).trim().toUpperCase(); if(doc.f.pnr||!(ROUTE.includes(cat)||['hotel','carro'].includes(cat)||ROUTE.includes(doc.cat))) return;
   const C=(doc.codes||[]).filter(c=>c&&c.v); const k=C.find(c=>/locali|reserva|pnr|booking|confirma/i.test(c.t||''))||(C.length===1?C[0]:null);
   if(k) doc.f.pnr=String(k.v).replace(/^\s*N[ºo°]\s*/i,'').trim().toUpperCase(); }
 const leitRef=fid=>CLOUD.doc(CLOUD.db,'trips',tripKey(),'leituras',fid);
@@ -3195,9 +3284,12 @@ function aiReadPrompt(cat,known,R0){
 Responda SÓ com JSON neste formato (omita o que não estiver no documento; não invente nada):
 {"cat":"uma de: ${cats}","name":"nome curto do serviço ou lugar","city":"cidade","date":"AAAA-MM-DD do uso/evento/check-in/retirada","time":"HH:MM","endDate":"AAAA-MM-DD (check-out/devolução, se houver)",
 "f":{ chaves possíveis por categoria (chave = significado): ${Object.entries(FIELDS).map(([c,L])=>c+': '+L.map(x=>x[0]+'='+x[1]).join('; ')).join(' | ')} },
-"codes":[{"t":"título do grupo (ex.: Planetário, Admissão geral, Ida, Volta)","v":"número/localizador/código","traveler":"nome do passageiro ou titular, se houver"}],
+"ref":{"t":"Nº do pedido, Nº da reserva, Localizador ou Nº do voucher","v":"o número ÚNICO da compra ou reserva, o que se mostra na entrada; vazio se não houver"},
+"codes":[{"t":"o que é: Nº do ingresso, Nº do bilhete, Nº do voucher; ou o nome do produto quando a pessoa tem mais de um (ex.: Museu, Planetário)","v":"SÓ o número ou código, sem palavras","traveler":"nome do viajante dono do número; vazio se vale para o grupo"}],
+"lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão ou Sessão","v":"valor"}],
+"notas":[{"traveler":"nome do viajante ou vazio","t":"rótulo curto: Categoria (Adulto, Infantil, Meia), Reserva em nome de, Titular","v":"texto"}],
 "docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
-Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
+Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
 "pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
@@ -3352,8 +3444,9 @@ function aiReview(){
    ${pernHTML(R)}
    ${aiRealHTML(R)}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
-   ${codes.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>${esc(CODELBL[a.cat]||'Códigos')} (${codes.length})</b><span>${codes.map(c=>esc((c.t?c.t+': ':'')+c.v+(c.traveler?' · '+c.traveler:''))).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
-   ${seatsD.length?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
+   ${(()=>{ const D=R.doc||{}; const tqL=[].concat(D.ref&&D.ref.v?[(D.ref.t||'Código')+': '+D.ref.v+' (à vista)']:[],(D.lugar||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v),codes.map(c=>(c.traveler||'Grupo')+' · '+(c.t?c.t+': ':'')+c.v),(D.notas||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v));
+     return tqL.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>Ingressos e reservas (${tqL.length})</b><span>${tqL.map(esc).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''; })()}
+   ${seatsD.length&&!tqOn(a)?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${aiPendL(R.doc).length?`<label class="airow"><input type="checkbox" name="aipend" checked><div class="grow"><b>Pendências</b><span>${aiPendL(R.doc).map(x=>`<em class="pty" style="--c:${PTY[x.k][1]}">${PTY[x.k][0]}</em> ${esc(x.t)}`).join('<br>')}</span><small class="src t0">📄 documento · entram em Pendências com origem IA</small></div></label>`:''}
    ${(R.doc&&R.doc.details||[]).length?`<label class="airow"><input type="checkbox" name="aidet" checked><div class="grow"><b>Regras e observações</b><span>${R.doc.details.map(d=>esc((d.k?d.k+': ':'')+d.v)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${conflictHTML?`<div class="xsec"><h4>Não preenchido: vira pendência</h4>${conflictHTML}</div>`:''}
@@ -3392,11 +3485,18 @@ function aiApply(){
   if(date&&a.cat!=='app'&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
   const cbox=root.querySelector('[name="aicodes"]');
-  if(cbox&&cbox.checked){ const cur=getCodes(a); const tv=travelers(); const have=new Set(cur.map(c=>normV(c.v)));
-    const add=(R.doc.codes||[]).filter(c=>c&&c.v&&!have.has(normV(c.v))).map(c=>{ const t=matchTrav(c.traveler)||(!c.traveler&&matchTrav(R.doc.holder))||null; return {id:'',t:c.t||'',v:String(c.v),who:t?t.id:''}; });
+  if(cbox&&cbox.checked&&tqOn(a)){ const D=R.doc||{}; const V=tqView(a); const who=n=>{ const t=matchTrav(n)||(!n&&null); return t?t.id:'grupo'; }; const have=new Set(V.det.map(d=>normV(d.v)).concat(V.ref?[normV(V.ref.v)]:[]));
+    if(D.ref&&D.ref.v&&!(V.ref&&V.ref.v)){ V.ref={t:String(D.ref.t||tqRefT(a)),v:String(D.ref.v)}; have.add(normV(D.ref.v)); }
+    (D.lugar||[]).filter(x=>x&&x.v&&x.t).forEach((x,i)=>{ const w=who(x.traveler); const r=V.rows.find(y=>y.who===w&&lqNorm(y.t)===lqNorm(x.t)); if(r) r.v=String(x.v); else V.rows.push({id:'q'+uid()+'l'+i,who:w,t:tqCap(x.t),v:String(x.v)}); });
+    (D.codes||[]).filter(c=>c&&c.v&&!have.has(normV(c.v))).forEach((c,i)=>{ have.add(normV(c.v)); const w=c.traveler?who(c.traveler):(matchTrav(D.holder)?matchTrav(D.holder).id:'grupo'); V.det.push({id:'q'+uid()+'c'+i,who:w,t:tqCap(c.t)||(TICKETC.includes(a.cat)?'Nº do ingresso':'Código'),v:String(c.v)}); });
+    (D.notas||[]).filter(x=>x&&x.v).forEach((x,i)=>{ V.det.push({id:'q'+uid()+'n'+i,who:who(x.traveler),t:String(x.t||'Observação'),v:String(x.v)}); });
+    if(!(a.tq&&a.tq.ok)){ const bak={}; ['codes','code','codeTrav','sect'].forEach(k=>{ if(a[k]!=null){ bak[k]=a[k]; delete a[k]; } }); if(a.seat){ bak.seat=a.seat; delete a.seat; } if(a.f.sector){ bak.sector=a.f.sector; delete a.f.sector; } if(Object.keys(bak).length) a.tqBak=JSON.parse(JSON.stringify(bak)); }
+    a.tq=tqPack(V); }
+  else if(cbox&&cbox.checked){ const cur=getCodes(a); const tv=travelers(); const have=new Set(cur.map(c=>normV(c.v)));
+    const add=(R.doc.codes||[]).concat(R.doc.ref&&R.doc.ref.v&&!ROUTE.includes(a.cat)?[{t:R.doc.ref.t,v:R.doc.ref.v}]:[]).filter(c=>c&&c.v&&!have.has(normV(c.v))).map(c=>{ const t=matchTrav(c.traveler)||(!c.traveler&&matchTrav(R.doc.holder))||null; return {id:'',t:c.t||'',v:String(c.v),who:t?t.id:''}; });
     const L=cur.concat(add); const map={}; L.forEach((x,i)=>{ map[x.id&&!/^c\d+$/.test(x.id)?x.id:'k'+uid()+i]={t:x.t||'',v:x.v,who:x.who||'',o:i}; }); a.codes=map; a.code=codesText(Object.entries(map).map(([id,x])=>Object.assign({id},x))); delete a.codeTrav; }
   const sbox=root.querySelector('[name="aiseats"]');
-  if(sbox&&sbox.checked){ a.seat=Object.assign({},a.seat||{}); (R.doc.seats||[]).forEach(x=>{ const t=matchTrav(x&&x.traveler); if(t&&x.seat&&!a.seat[t.id]) a.seat[t.id]=String(x.seat).toUpperCase().replace(/\s+/g,''); }); }
+  if(sbox&&sbox.checked&&!tqOn(a)){ a.seat=Object.assign({},a.seat||{}); (R.doc.seats||[]).concat((R.doc.lugar||[]).filter(x=>x&&/assento|poltrona/i.test(x.t||'')).map(x=>({traveler:x.traveler,seat:x.v}))).forEach(x=>{ const t=matchTrav(x&&x.traveler); if(t&&x.seat&&!a.seat[t.id]) a.seat[t.id]=String(x.seat).toUpperCase().replace(/\s+/g,''); }); }
   const dbox=root.querySelector('[name="aidet"]');
   if(dbox&&dbox.checked){ a.details=(a.details||[]).concat((R.doc.details||[]).filter(d=>d&&d.v).map(d=>({k:String(d.k||''),v:String(d.v)}))); }
   const pbox=root.querySelector('[name="aipend"]');
@@ -3443,7 +3543,7 @@ function ticketItems(iso,list){
 function ticketsSheet(iso){
   const L=ticketItems(iso,placements(iso));
   const h=L.map(x=>{ const cat=CAT[x.a.cat]||CAT.outro; const lbl=CODELBL[x.a.cat]||'Código'; const f=x.a.f||{};
-    const meta=[x.lab, SEATC.includes(x.a.cat)?sectSum(x.a):(f.sector?'Setor: '+f.sector:''), x.booked?(ROUTE.includes(x.a.cat)||TICKETC.includes(x.a.cat)?'✔ Comprado':'✔ Reservado'):''].filter(Boolean).join(' · ');
+    const meta=[x.lab, tqOn(x.a)?tqSum(x.a):(f.sector?'Setor: '+f.sector:''), x.booked?(ROUTE.includes(x.a.cat)||TICKETC.includes(x.a.cat)?'✔ Comprado':'✔ Reservado'):''].filter(Boolean).join(' · ');
     return `<div class="tk"><h4><span style="--c:${cat.color};display:inline-flex">${ico(x.a.cat)}</span>${esc(x.a.name)}</h4><div class="meta">${esc(meta)}</div>${x.codes.map((c,i)=>`${c.t&&(i===0||x.codes[i-1].t!==c.t)?`<div class="cgt" style="margin-top:6px">${esc(c.t)}</div>`:''}<div class="cl"><code>${esc(c.v)}</code>${codeWho(c)?`<span class="who">${esc(codeWho(c))}</span>`:''}<button class="btn" data-act="copytxt" data-v="${esc(c.v)}" aria-label="Copiar ${esc(lbl)}">📋</button></div>`).join('')||'<div class="help">Sem código registrado.</div>'}${filesOf(x.a.files).map(fx=>fileRow(fx,FTIPOS,'fdel',x.a.id)).join('')}${x.a.hint?`<div class="help" style="margin-top:6px">${esc(x.a.hint)}</div>`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-act="goto" data-pid="${x.pid}">Abrir card</button></div></div>`; }).join('');
   openSheet(`<h3 data-back="tix">🎟 Ingressos e reservas · ${dayShort(iso)}</h3>${h||'<div class="empty">Nada com código ou reserva neste dia.</div>'}`);
 }
@@ -3925,6 +4025,7 @@ function placeSugs(iso){ const out=[], seen=new Set(); const add=(n,ad,ic)=>{ co
   return out; }
 function placeFieldHTML(k,l,f){ const L=placeSugs(EDDAY); const ak=k+'Addr';
   return `<div class="field pfield"><label>${l}</label><input type="text" class="pinp" name="f_${k}" value="${esc(f[k]||'')}" placeholder="Toque para escolher ou digite" autocomplete="off"><input type="hidden" name="f_${ak}" value="${esc(f[ak]||'')}"><div class="psug" hidden>${L.map(x=>`<button type="button" class="psi" data-act="psugpick" data-k="${k}" data-n="${esc(x.n)}" data-a="${esc(x.a)}">${x.ic}<span><b>${esc(x.n)}</b><small class="${x.a?'':'noad'}">${esc(x.a||'Sem endereço cadastrado')}</small></span></button>`).join('')}</div>${f[ak]&&f[ak]!==f[k]?`<div class="help">${esc(f[ak])}</div>`:''}</div>`; }
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.closest&&t.closest('#tqform')) tqFromForm(); if(t&&t.closest&&t.closest('#tqnform')) tqNewKeep(); });
 document.addEventListener('focusin',e=>{ const t=e.target; if(!(t&&t.classList&&t.classList.contains('pinp'))) return; document.querySelectorAll('.psug').forEach(x=>{ x.hidden=x.previousElementSibling.previousElementSibling!==t; }); });
 document.addEventListener('input',e=>{ const t=e.target; if(!(t&&t.classList&&t.classList.contains('pinp'))) return; const h=t.nextElementSibling; if(h) h.value=''; const q=nrm(t.value); const L=h&&h.nextElementSibling; if(L){ L.hidden=false; L.querySelectorAll('.psi').forEach(b=>{ b.hidden=!!q&&!nrm(b.dataset.n+' '+b.dataset.a).includes(q); }); } });
 document.addEventListener('click',e=>{ if(e.target.closest&&(e.target.closest('.pfield'))) return; document.querySelectorAll('.psug').forEach(x=>x.hidden=true); });
@@ -3935,7 +4036,130 @@ function mapsURL(a){
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 }
 const CODELBL={onibus:'Nº da passagem',trem:'Nº da passagem',maritimo:'Nº da passagem',voo:'Localizador',carro:'Nº da reserva',hotel:'Nº da reserva',atracao:'Nº do ingresso',refeicao:'Nº da reserva',outro:'Código'};
+
+/* ===== v117 (29/12): Ingressos, reservas e bilhetes, um bloco só =====
+   a.tq = {ok:1, rows:{id:{who,t,v,o}}, ref:{t,v}, det:{id:{who,t,v,o}}}. who = 'grupo' ou id do viajante.
+   rows: títulos e textos à vista (Setor, Assento, Mesa...). ref: o código da reserva à vista. det: recolhidos em Códigos e detalhes.
+   Cards antigos (codes, sect, seat, f.sector) são lidos por tqLegacy sem gravar nada; a primeira edição grava a.tq e guarda o antigo em a.tqBak. */
+const TQ_TIT=['Setor','Fila','Assento','Mesa','Poltrona','Sessão','Vagão','Cabine','Categoria','Check-in'];
+const TQ_REFRE=/reserva|pedido|locali|voucher|compra|confirma|booking|pnr/i;
+const tqOn=a=>!!a&&!ROUTE.includes(a.cat)&&a.cat!=='app'&&a.cat!=='parada';
+const tqCap=t=>{ t=String(t||'').trim(); return t&&t===t.toUpperCase()&&/[A-ZÀ-Ú]{2}/.test(t)?t.charAt(0)+t.slice(1).toLowerCase():t; };
+const tqIsCode=v=>{ v=String(v||'').trim(); return /\d/.test(v)&&v.split(/\s+/).length<=2&&!/\b(nome|cpf|levar|chegar)\b/i.test(v); };
+const tqWhoOk=w=>w&&w!=='grupo'&&((S.meta.travelers||{})[w])?w:'grupo';
+const tqRefT=a=>['refeicao','hotel','carro'].includes(a.cat)?'Nº da reserva':TICKETC.includes(a.cat)?'Nº do pedido':'Código';
+const fileTitle=x=>x.tit||(x.tipo==='outro'?(x.rotuloIA||''):'')||FTIPO_CURTO[x.tipo]||'Arquivo';
+function tqLegacy(a){
+  const tv=travelers(), rows=[], det=[]; let ref=null; const f=a.f||{}, sc=a.sect||{}, st=a.seat||{}; const lbl=TICKETC.includes(a.cat)?'Nº do ingresso':(CODELBL[a.cat]||'Código');
+  if(SEATC.includes(a.cat)){ const S1=tv.map(t=>sc[t.id]).filter(Boolean); const same=S1.length&&S1.length===tv.length&&S1.every(x=>x===S1[0]);
+    if(same) rows.push({who:'grupo',t:'Setor',v:S1[0]}); else tv.forEach(t=>{ if(sc[t.id]) rows.push({who:t.id,t:'Setor',v:sc[t.id]}); });
+    if(!S1.length&&f.sector) rows.push({who:'grupo',t:'Setor',v:f.sector});
+    tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
+  else if(f.sector) rows.push({who:'grupo',t:'Setor',v:f.sector});
+  let L=tqOldCodes(a);
+  if(f.pnr&&['hotel','carro'].includes(a.cat)){ ref={t:'Nº da reserva',v:f.pnr}; L=L.filter(c=>normV(c.v)!==normV(f.pnr)); }
+  const keep=[];
+  L.forEach(c=>{ let v=String(c.v||'').trim(); const w=tqWhoOk(c.who); if(!v) return;
+    const m=v.match(/^mesa\s*[:nº°#]*\s*(.+)$/i); if(m){ rows.push({who:w,t:'Mesa',v:m[1].trim()}); return; }
+    const k=v.match(/^(.*\S)\s+(adultos?|infantil|crian[çc]a|meia|inteira|idoso|estudante)$/i); if(k&&tqIsCode(k[1])){ v=k[1]; det.push({who:w,t:'Categoria',v:tqCap(k[2].charAt(0).toUpperCase()+k[2].slice(1).toLowerCase())}); }
+    if(!tqIsCode(v)){ det.push({who:w,t:tqCap(c.t)||'Observação',v}); return; }
+    keep.push({who:w,t:tqCap(c.t),v}); });
+  if(!ref){ const g=keep.filter(c=>c.who==='grupo'); const r=g.find(c=>TQ_REFRE.test(c.t))||(keep.length===1&&g.length===1?g[0]:null);
+    if(r){ ref={t:r.t||tqRefT(a),v:r.v}; keep.splice(keep.indexOf(r),1); } }
+  keep.forEach(c=>det.push({who:c.who,t:c.t||lbl,v:c.v}));
+  det.sort((x,y)=>(x.who==='grupo'?-1:0)-(y.who==='grupo'?-1:0));
+  return {rows:rows.map((r,i)=>Object.assign({id:'L'+i,o:i},r)),ref,det:det.map((d,i)=>Object.assign({id:'D'+i,o:i},d)),legacy:true};
+}
+function tqView(a){ const T=a&&a.tq; if(!(T&&T.ok)) return tqLegacy(a||{});
+  const ls=m=>Object.entries(m||{}).filter(([,x])=>x).map(([id,x])=>Object.assign({id},x,{who:tqWhoOk(x.who)})).sort((x,y)=>(x.o||0)-(y.o||0));
+  return {rows:ls(T.rows),ref:T.ref&&T.ref.v?{t:T.ref.t||'Nº da reserva',v:T.ref.v}:(T.ref&&T.ref.t?{t:T.ref.t,v:''}:null),det:ls(T.det)}; }
+function tqPack(V){ const m=L=>{ const o={}; L.forEach((x,i)=>{ const id=x.id&&!/^[LD]\d+$/.test(x.id)?x.id:'q'+uid()+i; o[id]={who:x.who||'grupo',t:String(x.t||''),v:String(x.v||''),o:i}; }); return o; };
+  return {ok:1,rows:m(V.rows),ref:V.ref&&(V.ref.v||V.ref.t)?{t:String(V.ref.t||''),v:String(V.ref.v||'')}:null,det:m(V.det)}; }
+/* Grava o bloco. Na primeira gravação de um card antigo, guarda o formato antigo em tqBak e apaga os campos antigos. */
+function tqSave(a,V,extra){ const u=Object.assign({['acts.'+a.id+'.tq']:tqPack(V)},extra||{});
+  if(!(a.tq&&a.tq.ok)){ const bak={}; ['codes','code','codeTrav','sect'].forEach(k=>{ if(a[k]!=null){ bak[k]=a[k]; u['acts.'+a.id+'.'+k]=DEL; } });
+    if(a.seat&&!ROUTE.includes(a.cat)){ bak.seat=a.seat; u['acts.'+a.id+'.seat']=DEL; } if((a.f||{}).sector){ bak.sector=a.f.sector; u['acts.'+a.id+'.f.sector']=DEL; }
+    if(Object.keys(bak).length) u['acts.'+a.id+'.tqBak']=JSON.parse(JSON.stringify(bak)); }
+  commit(u); }
+const tqVis=V=>({rows:V.rows.filter(r=>String(r.v||'').trim()),det:V.det.filter(d=>String(d.v||'').trim())});
+function tqDetHTML(a,D,route){ UI.tqOpen=UI.tqOpen||new Set(); const on=UI.tqOpen.has(a.id); const n=D.length;
+  if(!n&&!route) return '';
+  let h=`<button type="button" class="tqt ${on?'on':''}" data-act="tqtog" data-id="${a.id}"><span>Códigos e detalhes</span>${n?`<em>${n}</em>`:''}${icn(on?'chevu':'chevd')}</button>`;
+  if(on&&!route&&n){ const ws=[...new Set(D.map(x=>x.who))]; h+=`<div class="tqd">${ws.map(w=>`<div class="tqdg"><div class="tqdh">${w==='grupo'?icn('fam')+'Grupo':avaHTML(Object.assign({id:w},(S.meta.travelers||{})[w]),20)+esc(trvName(w))}</div>${D.filter(x=>x.who===w).map(x=>`<div class="tqdr"><small>${esc(x.t)}</small>${tqIsCode(x.v)?`<code>${esc(x.v)}</code><button type="button" class="tqdc" data-act="copytxt" data-v="${esc(x.v)}" aria-label="Copiar">${icn('copy')}</button>`:`<span>${esc(x.v)}</span>`}</div>`).join('')}</div>`).join('')}</div>`; }
+  return h; }
+function tqHTML(a){ const V0=tqView(a), V=tqVis(V0); const tv=travelers(); const fl=filesOf(a.files);
+  const pairs=w=>V.rows.filter(r=>r.who===w).map(r=>`<button type="button" class="tqa ${String(r.v).length>22?'lg':''}" data-act="tqrow" data-id="${a.id}" data-v="${w}"><small>${esc(r.t)}</small><b>${esc(r.v)}</b></button>`).join('');
+  const fb=x=>`<a class="tqb" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,'act',a.id))}">${tipoInfo(FTIPOS,x.tipo)[1]}<span>${esc(fileTitle(x))}</span><i>↗</i></a>`;
+  const gF=fl.filter(isGroupF), gL=pairs('grupo'); const pF=t=>fl.filter(x=>x.viajante===t.id);
+  const anyP=tv.some(t=>pF(t).length||pairs(t.id)); let h='';
+  if(gF.length||gL) h+=`<div class="tqr grp"><button type="button" class="tqn" data-act="tqsheet" data-id="${a.id}" data-v="grupo"><span class="tqg">${icn('fam')}</span><b>Grupo</b></button>${gL?`<div class="tql">${gL}</div>`:''}<div class="tqf">${gF.map(fb).join('')}</div></div>`;
+  if(anyP) tv.forEach(t=>{ const F=pF(t), P=pairs(t.id); h+=`<div class="tqr"><button type="button" class="tqn" data-act="tqsheet" data-id="${a.id}" data-v="${t.id}">${avaHTML(t,24)}<b>${esc(t.nome.split(' ')[0])}</b></button>${P?`<div class="tql">${P}</div>`:''}<div class="tqf">${F.map(fb).join('')||(P?'':'<span class="tqno">sem arquivo</span>')}</div></div>`; });
+  const ref=V0.ref&&V0.ref.v?`<button type="button" class="tqref" data-act="copytxt" data-v="${esc(V0.ref.v)}"><small>${esc(V0.ref.t)}</small><code>${esc(V0.ref.v)}</code>${icn('copy')}</button>`:'';
+  const det=tqDetHTML(a,V.det,false);
+  if(!h&&!ref&&!det) return '';
+  return `<div class="tq" data-noexp>${h?`<div class="tqrows">${h}</div>`:''}${ref}${det}</div>`; }
+const tqTvSel=(w)=>`<option value="grupo" ${w==='grupo'?'selected':''}>Grupo</option>`+travelers().map(t=>`<option value="${t.id}" ${w===t.id?'selected':''}>${esc(t.nome.split(' ')[0])}</option>`).join('');
+const tqLine=r=>`<div class="tqel" data-r="${esc(r.id)}"><input class="tqet" data-k="t" value="${esc(r.t)}" placeholder="Título" list="tqtl" autocomplete="off"><input class="tqev" data-k="v" value="${esc(r.v)}" placeholder="Texto" autocomplete="off"><button type="button" class="tqex" data-act="tqdel" data-v="${esc(r.id)}" data-k="rows" aria-label="Excluir">✕</button></div>`;
+const tqDL=`<datalist id="tqtl">${TQ_TIT.map(t=>`<option value="${t}">`).join('')}</datalist>`;
+function tqHead(w,sz){ return w==='grupo'?`<span class="tqg">${icn('fam')}</span>`:avaHTML(Object.assign({id:w},(S.meta.travelers||{})[w]),sz||26); }
+function tqSheet(aid,focus){ const a=S.acts[aid]; if(!a) return; if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
+  UI.tqS={id:aid,mode:'all',focus}; const V=tqView(a); const tv=travelers(); const fl=filesOf(a.files);
+  const box=w=>{ const F=fl.filter(x=>w==='grupo'?isGroupF(x):x.viajante===w); const R=V.rows.filter(r=>r.who===w);
+    return `<div class="tqeh ${focus===w?'hl':''}" data-w="${w}"><div class="tqehh">${tqHead(w)}<b>${esc(w==='grupo'?'Grupo':trvName(w))}</b>${w==='grupo'?'<small>vale para todos</small>':''}</div>
+     ${F.map(x=>`<div class="tqfr"><span class="tqfi">${tipoInfo(FTIPOS,x.tipo)[1]}</span><input class="tqftit" data-f="${esc(x.id)}" value="${esc(fileTitle(x))}" maxlength="30" aria-label="Nome do arquivo"><a class="tqfo" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" class="tqex" data-act="fdel" data-id="${aid}" data-v="${esc(x.id)}" aria-label="Excluir arquivo">✕</button></div>`).join('')}
+     ${R.map(tqLine).join('')}
+     <div class="tqeb"><button type="button" class="tqeadd" data-act="paxup" data-id="${aid}" data-t="${w}" data-k="${defTipo(a.cat)}">＋ Arquivo</button><button type="button" class="tqeadd" data-act="tqadd" data-id="${aid}" data-v="${w}">＋ Título e texto</button></div></div>`; };
+  const ref=V.ref||{t:tqRefT(a),v:''};
+  openSheet(`<h3>Ingressos e reservas · ${esc(a.name)}</h3><div id="tqform" class="tqform" data-id="${aid}">
+   <button type="button" class="tqnew" data-act="tqnew" data-id="${aid}"><span>＋ Novo campo</span><small>Para o grupo, uma pessoa ou cada pessoa</small></button>
+   ${box('grupo')}${tv.map(t=>box(t.id)).join('')}
+   <div class="tqesec"><h4>Código da reserva <small>à vista no card, copia num toque</small></h4><div class="tqel"><input class="tqet" data-ref="t" value="${esc(ref.t)}" placeholder="Título" autocomplete="off"><input class="tqev mono" data-ref="v" value="${esc(ref.v)}" placeholder="Número" autocomplete="off" spellcheck="false"><span></span></div></div>
+   <div class="tqesec"><h4>Códigos e detalhes <small>recolhidos no card</small></h4>${V.det.map(d=>`<div class="tqedr" data-d="${esc(d.id)}"><select data-k="who" aria-label="De quem">${tqTvSel(d.who)}</select><input class="tqet" data-k="t" value="${esc(d.t)}" placeholder="Título" autocomplete="off"><input class="tqev mono" data-k="v" value="${esc(d.v)}" placeholder="Texto ou número" autocomplete="off" spellcheck="false"><button type="button" class="tqex" data-act="tqdel" data-v="${esc(d.id)}" data-k="det" aria-label="Excluir">✕</button></div>`).join('')}<button type="button" class="tqeadd" style="align-self:flex-start" data-act="tqdadd" data-id="${aid}">＋ Título e texto</button></div>
+   ${tqDL}<div class="help">Tudo é salvo ao sair de cada campo. Campo com texto vazio não aparece no card.</div>
+   <div class="btns"><button type="button" class="btn pri" data-act="sheetclose">Pronto</button></div></div>`);
+  if(focus&&focus!=='grupo') setTimeout(()=>{ const b=document.querySelector(`#tqform .tqeh[data-w="${focus}"]`); if(b&&b.scrollIntoView) b.scrollIntoView({block:'center'}); },80); }
+function tqRowSheet(aid,w){ const a=S.acts[aid]; if(!a) return; if(!canEdit()){ toast('Somente leitura nesta viagem'); return; }
+  UI.tqS={id:aid,mode:'row',w}; const V=tqView(a); const R=V.rows.filter(r=>r.who===w);
+  openSheet(`<div class="tqmh">${tqHead(w,36)}<div><h3 style="margin:0">${esc(w==='grupo'?'Grupo':trvName(w))}</h3><small>${esc(a.name)}</small></div></div><div id="tqform" class="tqform" data-id="${aid}">
+   <div class="tqesec"><h4>Títulos e textos desta linha</h4>${R.map(tqLine).join('')}<button type="button" class="tqeadd" style="align-self:flex-start" data-act="tqadd" data-id="${aid}" data-v="${w}" data-k="row">＋ Título nesta linha</button></div>${tqDL}
+   <div class="btns" style="margin-top:12px"><button type="button" class="btn pri" data-act="sheetclose">Pronto</button></div>
+   <button type="button" class="mi tqgo" data-act="tqsheet" data-id="${aid}" data-v="${w}"><span>${icn('tix')}</span><span>Editar tudo<small>Arquivos, grupo e todas as pessoas deste card</small></span><span class="tqchev">›</span></button></div>`); }
+/* Lê a janela aberta e grava (cada campo ao sair dele). */
+function tqFromForm(){ const r=$('#tqform'); if(!r) return; const a=S.acts[r.dataset.id]; if(!a) return; const V=tqView(a); const ex={};
+  r.querySelectorAll('[data-r]').forEach(el=>{ const x=V.rows.find(y=>y.id===el.dataset.r); if(!x) return; x.t=el.querySelector('[data-k="t"]').value.trim(); x.v=el.querySelector('[data-k="v"]').value.trim(); });
+  r.querySelectorAll('[data-d]').forEach(el=>{ const x=V.det.find(y=>y.id===el.dataset.d); if(!x) return; x.who=el.querySelector('[data-k="who"]').value; x.t=el.querySelector('[data-k="t"]').value.trim(); x.v=el.querySelector('[data-k="v"]').value.trim(); });
+  const rt=r.querySelector('[data-ref="t"]'), rv=r.querySelector('[data-ref="v"]'); if(rt&&rv) V.ref={t:rt.value.trim(),v:rv.value.trim()};
+  r.querySelectorAll('[data-f]').forEach(el=>{ const x=(a.files||{})[el.dataset.f]; if(!x) return; const t=el.value.trim(); const cur=fileTitle(x); if(t!==cur) ex['acts.'+a.id+'.files.'+el.dataset.f+'.tit']=t&&t!==FTIPO_CURTO[x.tipo]?t:DEL; });
+  tqSave(a,V,ex); }
+function tqReopen(aid){ const s=UI.tqS||{}; if(s.mode==='row') tqRowSheet(aid,s.w); else tqSheet(aid,s.focus); }
+function tqAdd(aid,w,where){ tqFromForm(); const a=S.acts[aid]; const V=tqView(a); const nw={id:'q'+uid(),who:w,t:'',v:''};
+  if(where==='det') V.det.push(nw); else V.rows.push(nw); tqSave(a,V); setTimeout(()=>{ tqReopen(aid); const el=document.querySelector(`#tqform [data-${where==='det'?'d':'r'}="${nw.id}"] input`); if(el) el.focus(); },60); }
+function tqDel(aid,id,k){ tqFromForm(); const a=S.acts[aid]; const V=tqView(a); V[k]=V[k].filter(x=>x.id!==id); tqSave(a,V); setTimeout(()=>tqReopen(aid),60); }
+/* Novo campo: para quem, títulos, preencher. Com Cada pessoa vira uma grade. */
+function tqNewSheet(aid){ const a=S.acts[aid]; if(!a) return; const N=UI.tqN&&UI.tqN.id===aid?UI.tqN:(UI.tqN={id:aid,who:'grupo',tit:[],val:{}}); const tv=travelers(); const fl=filesOf(a.files);
+  const TT=['Ingresso'].concat(TQ_TIT.filter(t=>t!=='Check-in')).concat(N.tit.filter(t=>t!=='Ingresso'&&!TQ_TIT.includes(t)));
+  const whoL=N.who==='all'?tv.map(t=>t.id):[N.who];
+  const cell=(w,t)=>{ const k=w+'|'+t, v=N.val[k]||''; if(t!=='Ingresso') return `<input class="tqgi" data-nk="${esc(k)}" value="${esc(v)}" placeholder="—" autocomplete="off">`;
+    const F=fl.filter(x=>(w==='grupo'?isGroupF(x):x.viajante===w)&&['ingresso','bilhete','voucher'].includes(x.tipo));
+    return F.length?`<a class="tqgf ok" href="${esc(F[0].url)}" target="_blank" rel="noopener">${tipoInfo(FTIPOS,F[0].tipo)[1]}<i>↗</i></a>`:`<span class="tqgc"><button type="button" class="tqgf wm" data-act="paxup" data-id="${aid}" data-t="${w}" data-k="${defTipo(a.cat)}" aria-label="Enviar arquivo">${icn('tix')}</button><input class="tqgi" data-nk="${esc(k)}" value="${esc(v)}" placeholder="ou texto" autocomplete="off"></span>`; };
+  let fill='';
+  if(N.tit.length){ if(N.who==='all'){ fill=`<div class="tqgrid" style="grid-template-columns:minmax(0,1.1fr) ${N.tit.map(t=>t==='Ingresso'?'minmax(0,1.3fr)':'minmax(0,1fr)').join(' ')}"><span class="h">Pessoa</span>${N.tit.map(t=>`<span class="h">${esc(t)}</span>`).join('')}${whoL.map(w=>`<span class="p">${tqHead(w,22)}<b>${esc(trvName(w))}</b></span>${N.tit.map(t=>cell(w,t)).join('')}`).join('')}</div>`; }
+    else fill=N.tit.map(t=>`<div class="tqnl"><span class="tqet">${esc(t)}</span>${cell(N.who,t)}</div>`).join(''); }
+  openSheet(`<h3>Novo campo · ${esc(a.name)}</h3><div id="tqnform" data-id="${aid}">
+   <div class="tqesec"><h4>Para quem</h4><div class="tqpk">${[['grupo','Grupo']].concat(tv.map(t=>[t.id,t.nome.split(' ')[0]])).concat([['all','Cada pessoa']]).map(([k,l])=>`<button type="button" class="${N.who===k?'on':''}" data-act="tqnwho" data-id="${aid}" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>
+   <div class="tqesec"><h4>Títulos <small>escolha um ou mais</small></h4><div class="tqpk">${TT.map(t=>`<button type="button" class="${N.tit.includes(t)?'on':''}" data-act="tqntit" data-id="${aid}" data-v="${esc(t)}">${esc(t==='Ingresso'?'Ingresso (arquivo)':t)}</button>`).join('')}</div>
+    <div class="tqnout"><input id="tqnout" placeholder="Outro título" autocomplete="off"><button type="button" class="tqeadd" data-act="tqnout" data-id="${aid}">Incluir</button></div></div>
+   ${N.tit.length?`<div class="tqesec"><h4>Preencher <small>${N.who==='all'?'uma linha por pessoa':esc(N.who==='grupo'?'Grupo':trvName(N.who))}</small></h4>${fill}${N.tit.includes('Ingresso')?'<div class="help">Ícone apagado: arquivo ainda não enviado (toque para enviar). Dá para escrever um texto no lugar, como Gratuidade.</div>':''}</div>`:''}
+   <div class="btns" style="margin-top:12px"><button type="button" class="btn pri" data-act="tqnok" data-id="${aid}" ${N.tit.length?'':'disabled'}>Adicionar</button><button type="button" class="btn" data-act="tqsheet" data-id="${aid}">Voltar</button></div></div>`); }
+function tqNewKeep(){ const r=$('#tqnform'); if(!r||!UI.tqN) return; r.querySelectorAll('[data-nk]').forEach(el=>{ UI.tqN.val[el.dataset.nk]=el.value; }); }
+function tqNewOk(aid){ tqNewKeep(); const N=UI.tqN; const a=S.acts[aid]; if(!N||!a) return; const V=tqView(a); let n=0;
+  Object.entries(N.val).forEach(([k,v])=>{ v=String(v||'').trim(); if(!v) return; const [w,t]=k.split('|'); if(!N.tit.includes(t)) return; if(N.who!=='all'&&w!==N.who) return;
+    const x=V.rows.find(r=>r.who===w&&lqNorm(r.t)===lqNorm(t)); if(x) x.v=v; else V.rows.push({id:'q'+uid()+n,who:w,t,v}); n++; });
+  if(n) tqSave(a,V); UI.tqN=null; toast(n?(n>1?n+' campos incluídos':'Campo incluído'):'Nada preenchido'); tqSheet(aid,N.who==='all'?'':N.who); }
+/* Resumo curto para a folha de ingressos do dia. */
+function tqSum(a){ const V=tqVis(tqView(a)); const g=V.rows.filter(r=>r.who==='grupo').map(r=>r.t+': '+r.v); const p=V.rows.filter(r=>r.who!=='grupo'); return g.concat(p.length?[p.length+(p.length>1?' itens por pessoa':' item por pessoa')]:[]).join(' · '); }
 function codeHTML(a){
+  if(tqOn(a)) return tqHTML(a);
   if(a.cat==='app'&&appKind(a)!=='transfer'&&!getCodes(a).length) return '';
   const show = a.buy!=='na' || a.sched==='date' || a.sched==='time' || ['carro','hotel',...ROUTE].includes(a.cat) || getCodes(a).length || filesOf(a.files).length;
   if(!show) return '';
@@ -3943,10 +4167,11 @@ function codeHTML(a){
   const groups=[]; L.forEach(x=>{ let g=groups.find(y=>y.t===(x.t||'')); if(!g){ g={t:x.t||'',L:[]}; groups.push(g); } g.L.push(x); });
   const titles=[...new Set(L.map(x=>x.t).filter(Boolean))];
   UI.cpt=UI.cpt||{}; const curT=UI.cpt[a.id]!=null?UI.cpt[a.id]:(L.length?L[L.length-1].t||'':'');
-  return `<div class="codeline" data-noexp><label>${lbl}${L.length>1?` · ${L.length}`:''}</label>${isBooked(a)?pnrHTML(a):''}${isBooked(a)?paxHTML(a):''}
+  UI.tqOpen=UI.tqOpen||new Set(); const rOpen=a.cat==='app'||UI.tqOpen.has(a.id); const tk=ticketChipsHTML(a);
+  return `<div class="codeline" data-noexp><label>${lbl}</label>${isBooked(a)?pnrHTML(a):''}${isBooked(a)?paxHTML(a):''}${a.cat==='app'?'':`<div class="tq">${tqDetHTML(a,L.concat(tk?[0]:[]),true)}</div>`}${rOpen?`
    ${groups.map(g=>`<div class="cg">${g.t?`<div class="cgt">${esc(g.t)} · ${g.L.length}</div>`:''}<div class="cpills">${g.L.map(x=>`<span class="cpill"><button class="cpv" data-act="cpedit" data-id="${a.id}" data-v="${esc(x.id)}">${codeWho(x)?`<small>${esc(codeWho(x))}</small>`:''}<code>${esc(x.v)}</code></button>${(()=>{ const ff=ROUTE.includes(a.cat)?null:fileOfCode(a,x); return ff?`<a class="cpo" href="${esc(ff.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(tipoInfo(FTIPOS,ff.tipo)[2])}">${tipoInfo(FTIPOS,ff.tipo)[1]}</a>`:''; })()}<button class="cpc" data-act="copytxt" data-v="${esc(x.v)}" aria-label="Copiar">📋</button></span>`).join('')}</div></div>`).join('')}
    ${ticketChipsHTML(a)}
-   <div class="cadd">${titles.length?`<div class="tpills">${titles.map(t=>`<button type="button" class="${!(UI.cptNew||{})[a.id]&&t===curT?'on':''}" data-act="cptpick" data-id="${a.id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="${(UI.cptNew||{})[a.id]?'on':''}" data-act="cptnew" data-id="${a.id}">+ Novo título</button></div>`:''}<input class="cpt" data-id="${a.id}" list="cptl-${a.id}" value="${esc((UI.cptNew||{})[a.id]?'':curT)}" placeholder="Título (ex.: Planetário)" autocomplete="off"${titles.length&&!(UI.cptNew||{})[a.id]?' hidden':''}><input class="cpn" data-id="${a.id}" placeholder="${a.cat==='voo'?'Localizador':'Nº'} e Enter" autocomplete="off" spellcheck="false" enterkeyhint="enter"><button class="btn" data-act="cpadd" data-id="${a.id}" aria-label="Adicionar">＋</button><datalist id="cptl-${a.id}">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div></div>`;
+   <div class="cadd">${titles.length?`<div class="tpills">${titles.map(t=>`<button type="button" class="${!(UI.cptNew||{})[a.id]&&t===curT?'on':''}" data-act="cptpick" data-id="${a.id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="${(UI.cptNew||{})[a.id]?'on':''}" data-act="cptnew" data-id="${a.id}">+ Novo título</button></div>`:''}<input class="cpt" data-id="${a.id}" list="cptl-${a.id}" value="${esc((UI.cptNew||{})[a.id]?'':curT)}" placeholder="Título (ex.: Planetário)" autocomplete="off"${titles.length&&!(UI.cptNew||{})[a.id]?' hidden':''}><input class="cpn" data-id="${a.id}" placeholder="${a.cat==='voo'?'Localizador':'Nº'} e Enter" autocomplete="off" spellcheck="false" enterkeyhint="enter"><button class="btn" data-act="cpadd" data-id="${a.id}" aria-label="Adicionar">＋</button><datalist id="cptl-${a.id}">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>`:''}</div>`;
 }
 function cpAdd(aid){
   const a=S.acts[aid]; if(!a) return; const n=document.querySelector(`.cpn[data-id="${aid}"]`), t=document.querySelector(`.cpt[data-id="${aid}"]`);
@@ -4196,8 +4421,7 @@ function cardHTML(pid,p,i,list){
   const ev=evOf(a,pid,p); const evT=!p.time&&ev?evTime(a,ev):''; const pls=ev?actPlacements(a.id):[];
   let h=`<article class="card cat-${a.cat} ${a.cat==='metro'?'mk-'+metroKind(a):''} ${ev==='end'||ev==='mid'?'ev-sub':''} role-${p.role} st-${cardStatus(a,p)} ${p.done?'done':''} ${p.ghost?'ghost':''} ${sib?'sibdone':''} ${flowCls(pid,p)} ${rainA?'rain-a':''}" style="--c:${cat.color}" data-pid="${pid}">
   <div class="chead" data-act="toggle" data-pid="${pid}">${isCruise(a)?SHIPI:ico(a.cat)}<span>${isCruise(a)&&(ev==='start'||ev==='end')?'Cruzeiro · '+(ev==='start'?'Embarque':'Desembarque'):ev?EVL[a.cat][ev]:cat.label}${p.tag&&p.tag!==(ev?EVL[a.cat][ev]:'')?` · ${esc(p.tag)}`:''}</span><span class="grow"></span>${['done','arch'].includes(tripStatus(trip()))?'':`<span class="pill ${a.cat==='logistica'?'task':p.role}">${a.cat==='logistica'?'Tarefa':(ROLE[p.role]||'')}</span>`}${(p.time||evT)&&headTime(a,p,ev,evT)?`<span class="time">${headTime(a,p,ev,evT)}</span>`:''}</div>
-  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?(stayNightsOf(a).length>1?' · custo dividido pelas noites':' · custo já somado lá'):''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div>
-  <div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div></div>${ROUTE.includes(a.cat)&&codeHTML(a)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
+  <div class="cbody" data-act="toggle" data-pid="${pid}"><div class="side"><button class="chk" data-act="done" data-pid="${pid}" aria-label="${p.done?'Desmarcar':'Concluir'}">✓</button>${ev==='mid'?'':`<button class="nowb ${p.rs&&!p.re?'on':''}" data-act="nowsheet" data-pid="${pid}" aria-label="Início e fim">${NOWCLK}</button>`}${mapsURL(a)&&!onShip(a,p)?`<a class="mapb" href="${mapsURL(a)}" target="_blank" rel="noopener" aria-label="Abrir no Google Maps">${icn('map')}</a>`:''}<button class="editb" data-act="edit" data-pid="${pid}" aria-label="Editar">${icn('edit')}</button><span class="sgrow"></span><button class="kebab" data-act="menu" data-pid="${pid}" aria-label="Mais ações">${icn('hdots')}</button></div><div class="main">${cnameHTML(a,p)}${durHTML(a,p)}${realHTML(a,p)}${flowHTML(pid,p)}${subHTML(a,p)}${isCruise(a)?`<button class="adjb" type="button" data-act="routeopen" data-id="${a.id}" data-v="${p.day}">${SHIPD?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHIPD}"/></svg>`:''}Roteiro do cruzeiro</button>`:a.cat==='hotel'?roomInline(a)+(ev==='start'?`<button class="adjb" type="button" data-act="adjarr" data-pid="${pid}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ajustar chegada</button>`:''):''}${sectSeatHTML(a)}${chipsHTML(a,p)}${ev==='end'||ev==='mid'?`<div class="evlink">Parte da reserva · ${EVL[a.cat].start.toLowerCase()} ${pls.length?dayShort(pls[0][1].day):''}${parseBRL(a.paid)?(stayNightsOf(a).length>1?' · custo dividido pelas noites':' · custo já somado lá'):''}</div>`:spendHTML(a,p)}${ev==='start'&&pls.length<2?`<button class="spendb" data-act="addend" data-pid="${pid}">＋ ${EVL[a.cat].end}</button>`:''}${ROUTE.includes(a.cat)?'':codeHTML(a)}</div></div>${ROUTE.includes(a.cat)&&codeHTML(a)?`<div class="vstub">${codeHTML(a)}</div>`:''}`;
   if(open) h+=expandHTML(pid,p,a);
   return h+'</article>';
 }
@@ -4232,6 +4456,7 @@ function expandHTML(pid,p,a){
   const wp=whoPays(a,p.day);
   if(wp.length) h+=`<div class="xsec"><h4>Quem paga neste dia</h4><ul class="detlist">${wp.map(x=>`<li class="wpl">${avaHTML(x.t,26)}<span><b>${esc(x.t.nome.split(' ')[0])}</b>${x.age!=null?' ('+x.age+')':''}: ${x.r?PAYL[x.r]:'sem data de nascimento'}</span></li>`).join('')}</ul></div>`;
   const fl=filesOf(a.files);
+  if(tqOn(a)&&canEdit()) h+=`<div class="btns" style="margin:4px 0 10px"><button class="btn" data-act="tqsheet" data-id="${a.id}">${icn('tix')} Ingressos e reservas ›</button></div>`;
   h+=`<div class="xsec"><h4>Arquivos</h4>${fl.map(x=>fileRow(x,FTIPOS,'fdel',a.id)).join('')||'<div class="help" style="margin:0 0 6px">Nenhum arquivo. Envie o PDF ou a foto do ingresso, voucher ou reserva.</div>'}<div class="btns"><button class="btn" data-act="fadd" data-id="${a.id}">＋ Enviar arquivo</button></div></div>`;
   // 6. detalhes e observações
   if(a.details&&a.details.length) h+=`<div class="xsec"><h4>Detalhes</h4><ul class="detlist">${a.details.map(d=>`<li>${d.k?`<b>${esc(d.k)}:</b> `:''}${esc(d.v)}</li>`).join('')}</ul></div>`;
@@ -4861,7 +5086,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v116';
+const APP_VER='v117';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5207,13 +5432,14 @@ function menuSheet(pid){
   const p=S.plan[pid], a=S.acts[p.act];
   openSheet(`<h3 data-back="menu">${esc(a.name)}</h3>
   <button class="mi" data-act="move" data-pid="${pid}"><span>${icn('move')}</span><span>Mover para outro dia<small>Mostra em quais dias abre</small></span></button>
+  ${tqOn(a)&&canEdit()?`<button class="mi" data-act="tqsheet" data-id="${a.id}"><span>${icn('tix')}</span><span>Ingressos e reservas<small>Arquivos, assentos, mesas e códigos</small></span></button>`:''}
   <button class="mi" data-act="dup" data-pid="${pid}"><span>${icn('copy')}</span><span>Repetir em outro dia<small>Mantém neste dia e copia para outro</small></span></button>
   ${ordBtns(pid,p)}
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="fixo"><span>${icn('pin')}</span><span>Marcar como Fixo</span></button>
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="sug"><span>${icn('star')}</span><span>Marcar como Sugestão principal</span></button>
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="opc"><span>${icn('ring')}</span><span>Marcar como Opção</span></button>
+  ${p.role!=='fixo'?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="fixo"><span>${icn('pin')}</span><span>Marcar como Fixo</span></button>`:''}
+  ${p.role!=='sug'?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="sug"><span>${icn('star')}</span><span>Marcar como Sugestão</span></button>`:''}
+  ${p.role!=='opc'&&!EVL[a.cat]?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="opc"><span>${icn('ring')}</span><span>Marcar como Opção<small>Escolha de qual atividade do dia ela é opção</small></span></button>`:''}
   <button class="mi" data-act="unask" data-pid="${pid}"><span>${icn('minus')}</span><span>Tirar deste dia<small>Continua disponível para incluir depois</small></span></button>
-  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias; pede confirmação</small></span></button>`);
+  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias</small></span></button>`);
 }
 function moveSheet(pid,mode){
   const p=S.plan[pid], a=S.acts[p.act];
@@ -5321,7 +5547,12 @@ function incOpen(actId,o){ o=o||{}; const a=S.acts[actId]; if(!a) return; const 
 function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) return; const c=(CAT[a.cat]||CAT.outro).color, ev=EVL[a.cat];
   const strip=`<div class="incst">${DAYS.map(d=>{ const on=I.day===d.iso||I.end===d.iso; const dots=dayPl(d.iso).slice(0,5).map(x=>`<i style="background:${(CAT[x.a.cat]||CAT.outro).color}"></i>`).join(''); return `<button class="${on?'on':''} ${ev&&I.day&&d.iso<I.day&&!I.end?'dim':''}" data-act="incday" data-day="${d.iso}"><small>${WD[d.wd]}</small><b>${d.n}</b><span>${dots}</span></button>`; }).join('')}</div>`;
   const step=(n,t,on,done)=>`<div class="incstep ${on?'on':''} ${done?'done':''}"><span>${done?'✓':n}</span>${t}</div>`;
-  let h=`<h3>${I.mode==='move'?'Mover':I.mode==='dup'?'Repetir':'Incluir'}</h3><div class="inchead" style="--c:${c}"><span class="alq">${ico(a.cat)}</span><b>${esc(a.name)}</b></div>`;
+  let h=`<h3>${I.asOpt?'Marcar como opção':I.mode==='move'?'Mover':I.mode==='dup'?'Repetir':'Incluir'}</h3><div class="inchead" style="--c:${c}"><span class="alq">${ico(a.cat)}</span><b>${esc(a.name)}</b></div>`;
+  if(I.asOpt&&I.day){ const L0=dayPl(I.day).filter(x=>x.pid!==I.pid&&!x.p.nr); const P=L0.filter(x=>x.p.role!=='opc'&&x.a.id!==a.id&&!(EVL[x.a.cat]&&evOf(x.a,x.pid,x.p)==='mid'));
+    h+=`<div class="help">Deixa de ser ${(S.plan[I.pid]||{}).role==='sug'?'sugestão':'fixa'} e passa a ser opção de uma atividade de ${esc(dayShort(I.day))}. Opção de qual atividade?</div>`+(P.length?`<div class="incprev">${P.map(x=>`<button class="incp ${I.parent===x.pid?'on':''}" data-act="incpar" data-pid="${x.pid}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${ico(x.a.cat)}<span class="grow">${x.p.time?`<b>${esc(x.p.time)}</b> `:''}${esc(x.a.name)} · ${x.p.role==='sug'?'sugestão':'fixa'}</span>${I.parent===x.pid?'<em>principal</em>':''}</button>`).join('')}</div>`:`<div class="help">Este dia não tem atividade fixa ou sugestão para ser a principal.</div>`);
+    const pn=I.parent&&S.plan[I.parent]&&S.acts[S.plan[I.parent].act];
+    h+=`<button class="btn pri incgo" data-act="incgo" ${I.parent?'':'disabled'}>${pn?`Virar opção de ${esc(pn.name)}`:'Escolha a atividade principal'}</button>`;
+    openSheet(h); return; }
   if(ev){ h+=step(1,`${ev.start} e ${ev.end}: toque no dia de início e depois no de fim`,!I.end,!!I.end)+strip;
     if(I.day) h+=`<div class="help">${ev.start}: <b>${dayShort(I.day)}</b> · ${ev.end}: <b>${I.end?dayShort(I.end):'escolha o dia'}</b></div>`;
     h+=`<button class="btn pri incgo" data-act="incgo" ${I.day&&I.end?'':'disabled'}>${I.day&&I.end?`Incluir de ${dayShort(I.day)} a ${dayShort(I.end)}`:'Escolha início e fim'}</button>`;
@@ -5578,7 +5809,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const ndayIn=`<div class="dday${a.cat==='app'&&appKind(a)!=='transfer'?' dsolo':''}"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
    ${a.cat==='hotel'&&EDEV!=='end'&&(a.f||{}).checkin?`<div class="help" data-cats="hotel" style="margin:-6px 0 12px">A hospedagem libera o quarto às ${esc(tmParse(a.f.checkin).a||a.f.checkin)}. Chegando antes, confirme o check-in antecipado.</div>`:''}
    ${earlyFieldHTML(a,p)}
-   <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
+   <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
 </div>`; const nday=blk('Neste dia','vale só para este dia',ndayIn,'ndayblk',mode==='root');
   const dactIn=`
@@ -5605,7 +5836,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
-   <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
+   ${isNew?'<div class="help">Ingressos, assentos e códigos: salve a atividade e use Ingressos e reservas, no card ou no menu ⋯.</div>':tqOn(a)?`<button type="button" class="mi tqgo" data-act="tqsheet" data-id="${a.id}"><span>${icn('tix')}</span><span>Ingressos e reservas<small>Arquivos, títulos e textos de cada pessoa e do grupo</small></span><span class="tqchev">›</span></button>`:`<div class="help">${CODELBL[a.cat]||'Códigos'}: ficam no card, em Códigos e detalhes.</div>`}
    <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
    <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'),'','data-appx')}
   ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
@@ -5623,7 +5854,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field"><label>Agendamento</label>${optc('sched',a.sched,[['none','Nenhum','var(--muted)'],['open','Bilhete aberto (sem data)'],['date','📅 Data marcada'],['time','⏰ Horário marcado']])}</div>
    <div id="schedbox"><div class="field"><label>Situação</label>${optc('schedDone',a.schedDone?'1':'0',[['0','A marcar','var(--must)'],['1','Já marcado','var(--okfill)']])}</div>
    <div class="help" id="fdate">A data e o horário marcados são o dia e o horário desta atividade no roteiro (em Básico).</div></div>
-   <div class="help">${CODELBL[a.cat]||'Códigos'}: ${isNew?'salve a atividade e adicione os números direto no card, um por vez (Enter cria cada um).':'ficam no card, em pílulas: digite o título uma vez e cada Enter cria um número.'}</div>
+   ${isNew?'<div class="help">Ingressos, assentos e códigos: salve a atividade e use Ingressos e reservas, no card ou no menu ⋯.</div>':tqOn(a)?`<button type="button" class="mi tqgo" data-act="tqsheet" data-id="${a.id}"><span>${icn('tix')}</span><span>Ingressos e reservas<small>Arquivos, títulos e textos de cada pessoa e do grupo</small></span><span class="tqchev">›</span></button>`:`<div class="help">${CODELBL[a.cat]||'Códigos'}: ficam no card, em Códigos e detalhes.</div>`}
    <div class="field"><label>Prioridade da compra ou reserva</label>${optc('req',a.req||'must',[['must','Obrigatória ou esgota','var(--must)'],['rec','Recomendada','var(--recc)']])}</div>
    <div class="field"><label>Aviso curto (aparece em destaque)</label><input type="text" name="hint" value="${esc(a.hint)}"><div class="help">Texto em destaque no card, por exemplo: levar documento.</div></div>`,(a.buy&&a.buy!=='na')||(a.sched&&a.sched!=='none'),'','data-appx')}
   ${grp('Crianças e idades',`<div class="two"><div class="field"><label>Grátis até (anos)</label><input type="number" min="0" max="120" name="ageFree" value="${esc(a.age&&a.age.free!=null?a.age.free:'')}"></div><div class="field"><label>Meia ou infantil até (anos)</label><input type="number" min="0" max="120" name="ageHalf" value="${esc(a.age&&a.age.half!=null?a.age.half:'')}"></div></div><div class="help">Com as datas de nascimento dos viajantes, o card mostra quem paga inteira, meia ou nada na data da atividade. Deixe em branco se não se aplica.</div>`,!!(a.age&&(a.age.free!=null||a.age.half!=null)),'atracao,voo,onibus,trem,maritimo')}
@@ -5688,7 +5919,8 @@ function saveEdit(){
   const isNew=!pid; const cat=g('cat'); const name=g('name').trim(); if(!name){toast('Dê um nome à atividade');return;}
   const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act]; const isRoot=root.dataset.mode==='root'&&ACTV.includes(cat);
   const f={}; (FIELDS[cat]||[]).forEach(([k])=>{ const el=root.querySelector(`[name="f_${k}"]`); let v; if(!el) v=String(((old.f)||{})[k]||''); else if(el.type==='radio') v=chipVal(root,k); else if(el.type==='checkbox') v=el.checked?'sim':''; else v=k==='list'?String(el.value).split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):String(el.value).trim(); if(v) f[k]=v; });
-  if(SEATC.includes(cat)&&root.querySelector('#seatgrid')) delete f.sector;
+  /* v117: setor antigo (f.sector) continua guardado até o card passar para o bloco de ingressos. */
+  if(((old.f||{}).sector)&&!(old.tq&&old.tq.ok)) f.sector=old.f.sector;
   RANGEF.concat(ONEF).forEach(k=>{ const a=root.querySelector(`[name="f_${k}_a"]`); if(!a) return; const b=root.querySelector(`[name="f_${k}_b"]`); const o=((root.querySelector(`[name="f_${k}_o"]`)||{}).value||'').trim();
     const t=a.value?(b&&b.value?a.value+'–'+b.value:a.value):''; const v=[t,o].filter(Boolean).join(' · '); if(v) f[k]=v; else delete f[k]; });
   if(root.querySelector('#legsbox')){ const L=legsRead(root); const oldL=String(((old.f)||{}).legs||''); if(L) f.legs=L; else if(oldL&&!parseLegs(oldL).length) f.legs=oldL; else delete f.legs; }
@@ -5813,6 +6045,17 @@ document.addEventListener('click',e=>{
     case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; if(q('admin1')) o.admin1=q('admin1'); if(q('country')) o.country=q('country'); if(q('tz')) o.tz=q('tz'); } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
     case 'placedel': if(confirm('Excluir esta cidade?')){ closeSheet(); commit({['meta.trip.places.'+id]:DEL}); } break;
     case 'tickets': ticketsSheet(day); break;
+    case 'tqtog': { UI.tqOpen=UI.tqOpen||new Set(); UI.tqOpen.has(id)?UI.tqOpen.delete(id):UI.tqOpen.add(id); render(); break; }
+    case 'tqsheet': UI.tqN=null; tqSheet(id,v||''); break;
+    case 'tqrow': tqRowSheet(id,v); break;
+    case 'tqadd': tqAdd(id||($('#tqform')||{dataset:{}}).dataset.id,v,'rows'); break;
+    case 'tqdadd': tqAdd(id,'grupo','det'); break;
+    case 'tqdel': tqDel(($('#tqform')||{dataset:{}}).dataset.id,v,t.dataset.k); break;
+    case 'tqnew': tqFromForm(); UI.tqN=null; tqNewSheet(id); break;
+    case 'tqnwho': tqNewKeep(); UI.tqN.who=v; tqNewSheet(id); break;
+    case 'tqntit': { tqNewKeep(); const T=UI.tqN.tit; const i=T.indexOf(v); if(i>=0) T.splice(i,1); else T.push(v); tqNewSheet(id); break; }
+    case 'tqnout': { tqNewKeep(); const x=(($('#tqnout')||{}).value||'').trim(); if(x&&!UI.tqN.tit.some(y=>lqNorm(y)===lqNorm(x))) UI.tqN.tit.push(tqCap(x)); tqNewSheet(id); break; }
+    case 'tqnok': tqNewOk(id); break;
     case 'copytxt': (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast(v)); break;
     case 'issnew': issueSheet(null); break;
     case 'issedit': issueSheet(id); break;
@@ -5964,7 +6207,7 @@ document.addEventListener('click',e=>{
     case 'dupto': { const p=S.plan[pid]; const a=S.acts[p.act]; closeSheet(); UI.day=day; saveUI();
       if(EVL[a.cat]&&(UI.addEnd===pid||day>p.day)){ UI.addEnd=null; if(!p.ev) commit({['plan.'+pid+'.ev']:'start'}); addPlace(p.act,day,{role:'fixo',slot:'',time:evTime(a,'end'),tag:'',ev:'end'}); toast(EVL[a.cat].end+' em '+dayShort(day)); break; }
       addPlace(p.act,day,{role:p.role,slot:p.slot,time:p.time,tag:p.tag}); toast('Repetido em '+dayShort(day)); break; }
-    case 'setrole': { const p=S.plan[pid]; if(v==='opc'){ incOpen(p.act,{mode:'move',pid,day:p.day}); if(UI.inc){ UI.inc.role='opc'; incRender(); } break; }
+    case 'setrole': { const p=S.plan[pid]; if(v==='opc'){ incOpen(p.act,{mode:'move',pid,day:p.day}); if(UI.inc){ UI.inc.role='opc'; UI.inc.asOpt=true; incRender(); } break; }
       closeSheet(); const u={['plan.'+pid+'.role']:v,['plan.'+pid+'.wasRole']:DEL,['plan.'+pid+'.parent']:DEL}; kidsOf([pid]).forEach(()=>{}); commit(u); break; }
     case 'nft': UI.nfOpen=UI.nfOpen||new Set(); UI.nfOpen.has(day)?UI.nfOpen.delete(day):UI.nfOpen.add(day); render(); break;
     case 'resnf': UI.resNf=UI.resNf||new Set(); UI.resNf.has(day)?UI.resNf.delete(day):UI.resNf.add(day); render(); break;
