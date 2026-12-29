@@ -2733,6 +2733,38 @@ async function leitAuto(actId,fid,blob){ try{ if(!CFG.firebase||!(CFG.ai||{}).re
 async function fileAiTitle(kind,id,fid,blob){ try{ if(!CFG.firebase||!(CFG.ai||{}).recaptchaSiteKey) return; await aiInit();
     const t=jsonFrom(await AIX.read([{text:'Este é um documento de viagem. Responda só JSON {"titulo":"..."} com um título curto em português (2 a 5 palavras) que diga do que se trata, sem datas nem nomes de pessoas. Exemplos: "Seguro viagem", "Voucher do hotel", "Comprovante de pagamento", "Mapa do parque".'},{inlineData:{mimeType:blob.type||'application/pdf',data:await fileB64(blob)}}]));
     const tt=fnSafe((t&&t.titulo)||'').slice(0,40); if(tt&&fileRec(kind,id,fid)) commit({[filePath(kind,id,fid)+'.rotuloIA']:tt},false,true); }catch(e){ console.warn('título IA',e); } }
+/* v118: arquivo enviado pela janela de ingressos é lido pela IA, que abre a conferência só de Ingressos e reservas.
+   Nada muda no card antes de você tocar em Aplicar. A leitura também fica guardada, como no envio comum. */
+async function tqAiAfter(aid,L,who){ if(!L.length) return;
+  if(!CFG.firebase||!(CFG.ai||{}).recaptchaSiteKey){ L.forEach(([fid,f])=>leitAuto(aid,fid,f)); return; }
+  const a=S.acts[aid]; if(!a) return; toast('Lendo o arquivo com a IA…'); let D=null;
+  try{ await aiInit();
+    for(const [fid,f] of L){ if(!/pdf|image/.test(f.type||'')) continue;
+      const doc=jsonFrom(await AIX.read([{text:aiReadPrompt(a.cat,JSON.stringify({name:a.name,cat:a.cat}))},{inlineData:{mimeType:f.type,data:await fileB64(f)}}]));
+      leitSave(aid,fid,doc).catch(e=>console.warn('leitura',e));
+      if(!D) D=doc; else { if(!(D.ref&&D.ref.v)&&doc.ref) D.ref=doc.ref; ['lugar','codes','notas'].forEach(k=>{ D[k]=(D[k]||[]).concat(doc[k]||[]); }); } }
+  }catch(e){ console.warn(e); toast('A IA não conseguiu ler o arquivo: '+aiErr(e)); return; }
+  if(!D) return;
+  if(who&&who!=='grupo'){ const nm=trvName(who); ['lugar','codes','notas'].forEach(k=>(D[k]||[]).forEach(x=>{ if(x&&!x.traveler) x.traveler=nm; })); }
+  const n=(D.ref&&D.ref.v?1:0)+(D.lugar||[]).filter(x=>x&&x.v).length+(D.codes||[]).filter(x=>x&&x.v).length+(D.notas||[]).filter(x=>x&&x.v).length;
+  if(!n){ toast('A IA não achou assento, setor, mesa nem códigos neste arquivo'); return; }
+  UI.aiRes={base:JSON.parse(JSON.stringify(S.acts[aid])),ctx:{actId:aid,day:UI.day},props:[],doc:{ref:D.ref,lugar:D.lugar,codes:D.codes,notas:D.notas,holder:D.holder},tqOnly:true};
+  aiReview(); }
+/* v118: o que a IA devolve passa pelo padrão do app antes da conferência: títulos de lugar só da lista,
+   valor sem repetir o título, setor igual para todos vira Grupo, o que não é código vai para notas, sem repetidos. */
+const TQ_SYN=[['Setor',/^(setor|sector|área|area|zona|zone|bloco)$/i],['Fila',/^(fila|fileira|row)$/i],['Assento',/^(assento|seat|lugar|cadeira|assentos)$/i],['Mesa',/^(mesa|table)$/i],['Poltrona',/^(poltrona|poltronas)$/i],['Cabine',/^(cabine|cabin|camarote)$/i],['Vagão',/^(vag[aã]o|carro|coach|wagon)$/i],['Sessão',/^(sess[aã]o|session|hor[aá]rio da sess[aã]o)$/i],['Check-in',/^(check-?in)$/i]];
+function tqNormDoc(D){ if(!D||D._tqn) return D; D._tqn=1; const cut=(v,n)=>String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,n); const empty=v=>!v||/^[-–—.·]+$/.test(v);
+  const notas=(D.notas||[]).filter(x=>x).map(x=>({traveler:cut(x.traveler,40),t:cut(x.t,24)||'Observação',v:cut(x.v,80)})).filter(x=>!empty(x.v));
+  let lug=[]; (D.lugar||[]).filter(x=>x).forEach(x=>{ let t=cut(x.t,24), v=cut(x.v,40); if(empty(v)) return; const hit=TQ_SYN.find(([,re])=>re.test(t)); if(!hit){ notas.push({traveler:cut(x.traveler,40),t:t||'Observação',v}); return; }
+    t=hit[0]; v=v.replace(new RegExp('^'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:nº°#-]*\\s*','i'),'').trim()||v; lug.push({traveler:cut(x.traveler,40),t,v}); });
+  const tv=travelers(); const byT={}; lug.forEach(x=>{ (byT[x.t]=byT[x.t]||[]).push(x); });
+  Object.entries(byT).forEach(([t,L])=>{ const ws=new Set(L.map(x=>(matchTrav(x.traveler)||{}).id||'')); const vs=new Set(L.map(x=>lqNorm(x.v)));
+    if(tv.length>1&&vs.size===1&&tv.every(p=>ws.has(p.id))) lug=lug.filter(x=>x.t!==t).concat([{traveler:'',t,v:L[0].v}]); });
+  const seen=new Set(); let ref=D.ref&&D.ref.v?{t:cut(D.ref.t,24),v:cut(D.ref.v,40)}:null;
+  if(ref&&!tqIsCode(ref.v)){ notas.push({traveler:'',t:ref.t||'Reserva',v:ref.v}); ref=null; } if(ref) seen.add(normV(ref.v));
+  const codes=[]; (D.codes||[]).filter(x=>x).forEach(c=>{ const v=cut(c.v,40); if(empty(v)) return; if(!tqIsCode(v)){ notas.push({traveler:cut(c.traveler,40),t:cut(c.t,24)||'Observação',v}); return; } const k=normV(v); if(seen.has(k)) return; seen.add(k); codes.push({t:cut(c.t,24),v,traveler:cut(c.traveler,40)}); });
+  const nseen=new Set(); D.notas=notas.filter(x=>{ const k=lqNorm(x.traveler+'|'+x.t+'|'+x.v); if(nseen.has(k)||seen.has(normV(x.v))) return false; nseen.add(k); return true; });
+  D.lugar=lug; D.codes=codes; D.ref=ref; return D; }
 const isGroupF=x=>!x.viajante||x.viajante==='grupo';
 const TKT=['bilhete','embarque','ingresso','voucher'];
 /* Arquivo ligado a um número: o do mesmo viajante (bilhete/ingresso/voucher). Arquivo de grupo não prende número. */
@@ -2779,7 +2811,7 @@ function uploadSheet(kind,id,pre){ pre=pre||{};
   const L=isAct?FTIPOS:DTIPOS; const def=pre.tipo||(isAct?defTipo(o.cat):'rg');
   if(!canUpload()){ openSheet(`<h3>Enviar arquivo</h3><div class="help">${CFG.firebase?'O envio de arquivos precisa da conexão com a nuvem e do Firebase Storage ativado no projeto. Tente de novo com internet; se o erro continuar, o Storage ainda não foi ativado.':'No modo local (sem Firebase) não há nuvem para guardar arquivos.'}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); return; }
   const tv=travelers();
-  openSheet(`<h3>${isAct?'Arquivo da reserva':'Documento'} · ${esc(isAct?o.name:o.nome)}</h3><div id="fform" data-kind="${kind}" data-id="${esc(id)}">
+  openSheet(`<h3>${isAct?'Arquivo da reserva':'Documento'} · ${esc(isAct?o.name:o.nome)}</h3><div id="fform" data-kind="${kind}" data-id="${esc(id)}"${pre.tq?' data-tq="1"':''}>${pre.tq?'<div class="help" style="margin:0 0 8px">Depois do envio, a IA lê o arquivo e mostra o que achou (assento, setor, mesa, códigos) para você aprovar.</div>':''}
    <div class="field"><label>Tipo</label><div class="opts">${L.map(([k,e,l])=>`<label><input type="radio" name="tipo" value="${k}" ${k===def?'checked':''}>${e} ${l}</label>`).join('')}</div></div>
    ${isAct&&tv.length?`<div class="field"><label>De quem é</label><select name="viajante"><option value="grupo">Grupo / família (um arquivo para todos)</option>${tv.map(t=>`<option value="${t.id}" ${pre.viajante===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></div>`:''}
    <div class="field"><label>Arquivos (PDF ou imagem, até 20 MB cada; pode escolher vários)</label><input type="file" id="fpick" accept="application/pdf,image/*" multiple></div>
@@ -2799,7 +2831,7 @@ async function sendFiles(){
   if(!fl.length){ toast('Escolha um arquivo'); return; }
   const tipo=(r.querySelector('[name="tipo"]:checked')||{}).value||'outro'; const vj=(r.querySelector('[name="viajante"]')||{}).value||'';
   const bad=fl.find(f=>!(f.type==='application/pdf'||/^image\//.test(f.type))||f.size>20*1024*1024); if(bad){ toast(bad.name+': só PDF ou imagem até 20 MB'); return; }
-  closeSheet();
+  closeSheet(); const tqUp=[];
   for(let i=0;i<fl.length;i++){ const f=fl[i]; const fid='f'+uid();
     const path= kind==='act'? `trips/${tripKey()}/acts/${id}/${fid}-${safeName(f.name)}` : `trips/${tripKey()}/travelers/${id}/${fid}-${safeName(f.name)}`;
     try{
@@ -2807,10 +2839,11 @@ async function sendFiles(){
       const rec={tipo,nome:f.name,path,url,size:f.size,mime:f.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''}; if(vj) rec.viajante=vj;
       commit({[(kind==='act'?'acts.'+id+'.files.':'meta.travelers.'+id+'.docs.')+fid]:rec});
       if(kind==='act'&&tipo==='outro') fileAiTitle('act',id,fid,f);
-      if(kind==='act') leitAuto(id,fid,f);
+      if(kind==='act'&&r.dataset.tq==='1') tqUp.push([fid,f]); else if(kind==='act') leitAuto(id,fid,f);
     }catch(e){ toast(stErr(e)); return; }
   }
   toast(fl.length>1?fl.length+' arquivos enviados':'Arquivo enviado');
+  if(tqUp.length) tqAiAfter(id,tqUp,vj);
 }
 /* ----- Regras de criança e quem paga ----- */
 function payRule(a,age){ const g=a.age||{}; if(age==null) return null; if(g.free!==''&&g.free!=null&&age<=+g.free) return 'free'; if(g.half!==''&&g.half!=null&&age<=+g.half) return 'half'; return 'full'; }
@@ -3286,10 +3319,10 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "f":{ chaves possíveis por categoria (chave = significado): ${Object.entries(FIELDS).map(([c,L])=>c+': '+L.map(x=>x[0]+'='+x[1]).join('; ')).join(' | ')} },
 "ref":{"t":"Nº do pedido, Nº da reserva, Localizador ou Nº do voucher","v":"o número ÚNICO da compra ou reserva, o que se mostra na entrada; vazio se não houver"},
 "codes":[{"t":"o que é: Nº do ingresso, Nº do bilhete, Nº do voucher; ou o nome do produto quando a pessoa tem mais de um (ex.: Museu, Planetário)","v":"SÓ o número ou código, sem palavras","traveler":"nome do viajante dono do número; vazio se vale para o grupo"}],
-"lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão ou Sessão","v":"valor"}],
+"lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"SÓ um destes títulos: Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão, Sessão, Check-in","v":"só o valor, curto, sem repetir o título (ex.: 178, não Mesa 178)"}],
 "notas":[{"traveler":"nome do viajante ou vazio","t":"rótulo curto: Categoria (Adulto, Infantil, Meia), Reserva em nome de, Titular","v":"texto"}],
 "docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
-Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
+Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; não invente títulos fora das listas; quando o mesmo setor ou sessão vale para todos, um item só sem traveler; nada com valor vazio ou "-"; textos curtos, em português; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
 "pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
@@ -3432,7 +3465,7 @@ function aiGuessWho(R){
   const one=[...ids]; return ids.size===1&&one[0]?one[0]:'grupo';
 }
 function aiReview(){
-  const R=UI.aiRes; const a=R.base; const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
+  const R=UI.aiRes; const a=R.base; if(R.doc) tqNormDoc(R.doc); const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
   const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
   const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
     return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
@@ -3521,7 +3554,7 @@ function aiApply(){
   if(a.cat==='hotel'&&ed){ const has=iso=>actPlacements(a.id).some(([,x])=>x.day===iso)||Object.entries(upd).some(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id&&v.day===iso);
     const sd=(date&&DAYS.some(d=>d.iso===date))?date:((Object.entries(upd).find(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id)||[])[1]||{}).day||((actPlacements(a.id)[0]||[])[1]||{}).day;
     if(sd) DAYS.filter(d=>d.iso>sd&&d.iso<ed).forEach(d=>{ if(has(d.iso)) return; const mp={act:a.id,day:d.iso,role:'fixo',slot:'',time:'',tag:'',done:false,order:0,ev:'mid'}; mp.order=computeOrder(d.iso,mp); upd['plan.p_'+a.id+'_'+d.iso.slice(8)+'m']=mp; }); }
-  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; UI.aiRes=null; closeSheet(); commit(upd); toast(extra.length?(extra.length+1)+' cards criados com a IA, um por perna':isNew?'Card criado com a IA':'Card atualizado com a IA');
+  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; const tqBack=R.tqOnly&&R.ctx.actId; UI.aiRes=null; closeSheet(); commit(upd); if(tqBack) setTimeout(()=>tqSheet(tqBack),150); toast(extra.length?(extra.length+1)+' cards criados com a IA, um por perna':isNew?'Card criado com a IA':'Card atualizado com a IA');
   if(keep&&canUpload()){ const fid='f'+uid(); const path=`trips/${tripKey()}/acts/${a.id}/${fid}-${safeName(keep.name)}`;
     stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ { const fx=Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{}); commit(Object.fromEntries([a.id].concat(extra).map(id=>['acts.'+id+'.files.'+fid,fx]))); } toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
 }
@@ -5086,7 +5119,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v117';
+const APP_VER='v118';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -6112,7 +6145,7 @@ document.addEventListener('click',e=>{
     case 'tripcreate': tripCreate(); break;
     case 'tripdup': tripDupSheet(); break;
     case 'tripdupok': tripDup(); break;
-    case 'paxup': uploadSheet('act',id,{tipo:t.dataset.k,viajante:t.dataset.t}); break;
+    case 'paxup': uploadSheet('act',id,{tipo:t.dataset.k,viajante:t.dataset.t,tq:!!(t.closest&&t.closest('#tqform,#tqnform'))}); break;
     case 'dadd': uploadSheet('trav',id); break;
     case 'fsend': sendFiles(); break;
     case 'fdl': fileDownload(t.dataset.k,id,v); break;
