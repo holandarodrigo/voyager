@@ -1785,6 +1785,11 @@ html .card .cfoot .ico svg{width:13px;height:13px}
 .tqgf{flex:none;width:36px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink);text-decoration:none}
 .tqgf .ico{width:16px;height:16px}.tqgf i{font-style:normal;font-size:11px;opacity:.75}
 .tqgf.wm{all:unset;cursor:pointer;flex:none;width:36px;height:38px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;opacity:.4}
+
+/* v117: Compra e reserva com as pílulas alinhadas entre as linhas */
+.panel .prow:has(>.seg)>label{width:78px;min-width:78px;flex:none}
+.panel .prow>.seg{display:inline-grid;grid-template-columns:1fr 1fr;width:min(100%,250px)}
+.panel .prow>.seg button{white-space:nowrap;text-align:center;padding:7px 6px}
 </style>
 </head>
 <body>
@@ -5430,11 +5435,11 @@ function menuSheet(pid){
   ${tqOn(a)&&canEdit()?`<button class="mi" data-act="tqsheet" data-id="${a.id}"><span>${icn('tix')}</span><span>Ingressos e reservas<small>Arquivos, assentos, mesas e códigos</small></span></button>`:''}
   <button class="mi" data-act="dup" data-pid="${pid}"><span>${icn('copy')}</span><span>Repetir em outro dia<small>Mantém neste dia e copia para outro</small></span></button>
   ${ordBtns(pid,p)}
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="fixo"><span>${icn('pin')}</span><span>Marcar como Fixo</span></button>
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="sug"><span>${icn('star')}</span><span>Marcar como Sugestão principal</span></button>
-  <button class="mi" data-act="setrole" data-pid="${pid}" data-v="opc"><span>${icn('ring')}</span><span>Marcar como Opção</span></button>
+  ${p.role!=='fixo'?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="fixo"><span>${icn('pin')}</span><span>Marcar como Fixo</span></button>`:''}
+  ${p.role!=='sug'?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="sug"><span>${icn('star')}</span><span>Marcar como Sugestão</span></button>`:''}
+  ${p.role!=='opc'&&!EVL[a.cat]?`<button class="mi" data-act="setrole" data-pid="${pid}" data-v="opc"><span>${icn('ring')}</span><span>Marcar como Opção<small>Escolha de qual atividade do dia ela é opção</small></span></button>`:''}
   <button class="mi" data-act="unask" data-pid="${pid}"><span>${icn('minus')}</span><span>Tirar deste dia<small>Continua disponível para incluir depois</small></span></button>
-  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias; pede confirmação</small></span></button>`);
+  <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias</small></span></button>`);
 }
 function moveSheet(pid,mode){
   const p=S.plan[pid], a=S.acts[p.act];
@@ -5542,7 +5547,12 @@ function incOpen(actId,o){ o=o||{}; const a=S.acts[actId]; if(!a) return; const 
 function incRender(){ const I=UI.inc; if(!I) return; const a=S.acts[I.act]; if(!a) return; const c=(CAT[a.cat]||CAT.outro).color, ev=EVL[a.cat];
   const strip=`<div class="incst">${DAYS.map(d=>{ const on=I.day===d.iso||I.end===d.iso; const dots=dayPl(d.iso).slice(0,5).map(x=>`<i style="background:${(CAT[x.a.cat]||CAT.outro).color}"></i>`).join(''); return `<button class="${on?'on':''} ${ev&&I.day&&d.iso<I.day&&!I.end?'dim':''}" data-act="incday" data-day="${d.iso}"><small>${WD[d.wd]}</small><b>${d.n}</b><span>${dots}</span></button>`; }).join('')}</div>`;
   const step=(n,t,on,done)=>`<div class="incstep ${on?'on':''} ${done?'done':''}"><span>${done?'✓':n}</span>${t}</div>`;
-  let h=`<h3>${I.mode==='move'?'Mover':I.mode==='dup'?'Repetir':'Incluir'}</h3><div class="inchead" style="--c:${c}"><span class="alq">${ico(a.cat)}</span><b>${esc(a.name)}</b></div>`;
+  let h=`<h3>${I.asOpt?'Marcar como opção':I.mode==='move'?'Mover':I.mode==='dup'?'Repetir':'Incluir'}</h3><div class="inchead" style="--c:${c}"><span class="alq">${ico(a.cat)}</span><b>${esc(a.name)}</b></div>`;
+  if(I.asOpt&&I.day){ const L0=dayPl(I.day).filter(x=>x.pid!==I.pid&&!x.p.nr); const P=L0.filter(x=>x.p.role!=='opc'&&x.a.id!==a.id&&!(EVL[x.a.cat]&&evOf(x.a,x.pid,x.p)==='mid'));
+    h+=`<div class="help">Deixa de ser ${(S.plan[I.pid]||{}).role==='sug'?'sugestão':'fixa'} e passa a ser opção de uma atividade de ${esc(dayShort(I.day))}. Opção de qual atividade?</div>`+(P.length?`<div class="incprev">${P.map(x=>`<button class="incp ${I.parent===x.pid?'on':''}" data-act="incpar" data-pid="${x.pid}" style="--c:${(CAT[x.a.cat]||CAT.outro).color}">${ico(x.a.cat)}<span class="grow">${x.p.time?`<b>${esc(x.p.time)}</b> `:''}${esc(x.a.name)} · ${x.p.role==='sug'?'sugestão':'fixa'}</span>${I.parent===x.pid?'<em>principal</em>':''}</button>`).join('')}</div>`:`<div class="help">Este dia não tem atividade fixa ou sugestão para ser a principal.</div>`);
+    const pn=I.parent&&S.plan[I.parent]&&S.acts[S.plan[I.parent].act];
+    h+=`<button class="btn pri incgo" data-act="incgo" ${I.parent?'':'disabled'}>${pn?`Virar opção de ${esc(pn.name)}`:'Escolha a atividade principal'}</button>`;
+    openSheet(h); return; }
   if(ev){ h+=step(1,`${ev.start} e ${ev.end}: toque no dia de início e depois no de fim`,!I.end,!!I.end)+strip;
     if(I.day) h+=`<div class="help">${ev.start}: <b>${dayShort(I.day)}</b> · ${ev.end}: <b>${I.end?dayShort(I.end):'escolha o dia'}</b></div>`;
     h+=`<button class="btn pri incgo" data-act="incgo" ${I.day&&I.end?'':'disabled'}>${I.day&&I.end?`Incluir de ${dayShort(I.day)} a ${dayShort(I.end)}`:'Escolha início e fim'}</button>`;
@@ -5799,7 +5809,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   const ndayIn=`<div class="dday${a.cat==='app'&&appKind(a)!=='transfer'?' dsolo':''}"><div class="field"><label>Dia</label>${dsel}</div>${agendaHTML(a,p,EDEV)}
    ${a.cat==='hotel'&&EDEV!=='end'&&(a.f||{}).checkin?`<div class="help" data-cats="hotel" style="margin:-6px 0 12px">A hospedagem libera o quarto às ${esc(tmParse(a.f.checkin).a||a.f.checkin)}. Chegando antes, confirme o check-in antecipado.</div>`:''}
    ${earlyFieldHTML(a,p)}
-   <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão principal'],['opc','◌ Opção','var(--muted)']])}</div>
+   <div class="field"><label>Papel no dia</label>${optc('role',p.role,[['fixo','📌 Fixo'],['sug','★ Sugestão'],['opc','◌ Opção','var(--muted)']])}</div>
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
 </div>`; const nday=blk('Neste dia','vale só para este dia',ndayIn,'ndayblk',mode==='root');
   const dactIn=`
@@ -6197,7 +6207,7 @@ document.addEventListener('click',e=>{
     case 'dupto': { const p=S.plan[pid]; const a=S.acts[p.act]; closeSheet(); UI.day=day; saveUI();
       if(EVL[a.cat]&&(UI.addEnd===pid||day>p.day)){ UI.addEnd=null; if(!p.ev) commit({['plan.'+pid+'.ev']:'start'}); addPlace(p.act,day,{role:'fixo',slot:'',time:evTime(a,'end'),tag:'',ev:'end'}); toast(EVL[a.cat].end+' em '+dayShort(day)); break; }
       addPlace(p.act,day,{role:p.role,slot:p.slot,time:p.time,tag:p.tag}); toast('Repetido em '+dayShort(day)); break; }
-    case 'setrole': { const p=S.plan[pid]; if(v==='opc'){ incOpen(p.act,{mode:'move',pid,day:p.day}); if(UI.inc){ UI.inc.role='opc'; incRender(); } break; }
+    case 'setrole': { const p=S.plan[pid]; if(v==='opc'){ incOpen(p.act,{mode:'move',pid,day:p.day}); if(UI.inc){ UI.inc.role='opc'; UI.inc.asOpt=true; incRender(); } break; }
       closeSheet(); const u={['plan.'+pid+'.role']:v,['plan.'+pid+'.wasRole']:DEL,['plan.'+pid+'.parent']:DEL}; kidsOf([pid]).forEach(()=>{}); commit(u); break; }
     case 'nft': UI.nfOpen=UI.nfOpen||new Set(); UI.nfOpen.has(day)?UI.nfOpen.delete(day):UI.nfOpen.add(day); render(); break;
     case 'resnf': UI.resNf=UI.resNf||new Set(); UI.resNf.has(day)?UI.resNf.delete(day):UI.resNf.add(day); render(); break;
