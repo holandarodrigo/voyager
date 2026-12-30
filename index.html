@@ -1724,6 +1724,13 @@ html:not([data-fim="1"]) .card.done.role-fixo.cat-voo .chead > .ico,html:not([da
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-hotel:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-hotel .chead{background:repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 3px,transparent 3px 16px),var(--c)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-parada:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-parada .chead{background:linear-gradient(115deg,color-mix(in srgb,var(--c) 16%,var(--paper)) 0 62%,color-mix(in srgb,var(--c) 33%,var(--paper)) 62% 72%,color-mix(in srgb,var(--c) 16%,var(--paper)) 72%)!important}
 :root[data-theme="dark"]:not([data-fim="1"]) .card.role-fixo.cat-outro:not(.done) .chead,:root[data-theme="dark"][data-fim="1"] .card.role-fixo.cat-outro .chead{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--c) 16%,transparent) 0 2px,transparent 2px 9px),color-mix(in srgb,var(--c) 16%,var(--paper))!important}
+/* v123 (30/12): viagem concluída. Voo e Hospedagem feitos voltam à cor cheia com a letra escura da paleta (--onc), como eram antes do ✓
+   (a regra geral da viagem concluída deixava a letra clara em cima do creme da hospedagem e tirava a cor cheia do voo). Vale para os dois temas;
+   no escuro a hospedagem mantém as listras. Parada (cor --muted) ganha letra um pouco mais clara para ter 5:1 em cima da faixa diagonal. */
+:root[data-fim="1"] .card.done.role-fixo.cat-voo .chead,:root[data-theme="light"][data-fim="1"] .card.done.role-fixo.cat-hotel .chead{background:var(--c)!important}
+:root[data-fim="1"] .card.done.role-fixo.cat-voo .chead,:root[data-fim="1"] .card.done.role-fixo.cat-hotel .chead{color:var(--onc)!important}
+:root[data-theme="light"][data-fim="1"] .card.done.role-fixo.cat-voo .chead > .ico,:root[data-theme="light"][data-fim="1"] .card.done.role-fixo.cat-hotel .chead > .ico{color:var(--onc)!important}
+:root[data-theme="dark"] .card.role-fixo.cat-parada{--ct:#B5BCC6}
 /* v114 (28/12): pílula de opções O3 no escuro: mesmo formato e cor da pílula do ícone (24 px, cantos de 7 px, cor do tipo),
    ramificação e número pretos. Voo e Hospedagem (cabeçalho cheio): pílula escura com ramificação e número na cor, como o ícone.
    Feito (antes do fim da viagem): verde, como a pílula do ícone. Rodapé "Opções" fino (R3): 24 px, letra 11,5. */
@@ -1936,10 +1943,13 @@ const PALCITY={
 const palOf=id=>PALETTES[id]?id:'vitral';
 let PAL_ON='vitral';
 function applyPalette(id){ id=palOf(id); if(PAL_ON===id) return; PAL_ON=id; Object.assign(TYPE_COLOR,PALETTES[id].c); const st=document.getElementById('typecolors'); if(st) st.textContent=typeColorCSS(); }
+/* v123 (30/12): no escuro, a letra do cabeçalho dos fixos é calculada contra o tom mais forte da textura que fica atrás dela
+   (antes, só contra o fundo liso de 16%), para ter 5:1 também em cima das ondas, do brilho, das listras e dos prédios. Tipos lisos ficam iguais. */
+const TEXP={carro:23,app:29,trem:23,metro:26,maritimo:33,passeio:23,lazer:23,compras:23,esporte:26,bemestar:20,evento:27,noite:33,outro:29};
 function typeColorCSS(){ const oc=h=>onColor(h); let v='', r='';
   Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=typeColor(t); v+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; r+=`[style*="--c:var(--c-${c})"],.cat-${c}{--onc:var(--oc-${c})}`; });
   ['rest','refeic','lanche','mercado','aereo','pass','hospx','serv','seguro','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros','evento','experiencia','lazer','esporte','bemestar','noite','logistica','encontro'].forEach(k=>{ const h=typeColor(TYPE_X[k]||k); v+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; });
-  let lv='', dv=''; Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=darkTo(typeColor(t)), d=lightTo(typeColor(t)); lv+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; const pm='#'+hexRGB(d).map((v,i)=>Math.round(v*.16+[22,27,33][i]*.84).toString(16).padStart(2,'0')).join(''); dv+=`--c-${c}:${d};--oc-${c}:${oc(d)};--ct-${c}:${lightTo(d,5,pm)};`; r+=`.cat-${c}{--ct:var(--ct-${c})}`; });
+  let lv='', dv=''; Object.entries(CARD_TYPE).forEach(([c,t])=>{ const h=darkTo(typeColor(t)), d=lightTo(typeColor(t)); lv+=`--c-${c}:${h};--oc-${c}:${oc(h)};`; const tp=(TEXP[c]||16)/100, pm='#'+hexRGB(d).map((v,i)=>Math.round(v*tp+[22,27,33][i]*(1-tp)).toString(16).padStart(2,'0')).join(''); dv+=`--c-${c}:${d};--oc-${c}:${oc(d)};--ct-${c}:${lightTo(d,5,pm)};`; r+=`.cat-${c}{--ct:var(--ct-${c})}`; });
   ['rest','refeic','lanche','mercado','aereo','pass','hospx','serv','seguro','carro','onibus','trem','barco','uber','comb','pedagio','estac','publico','bonde','telef','hosp','ingresso','passeio','extra','compras','souvenir','saude','gorjeta','outros','evento','experiencia','lazer','esporte','bemestar','noite','logistica','encontro'].forEach(k=>{ const h=darkTo(typeColor(TYPE_X[k]||k)), d=lightTo(typeColor(TYPE_X[k]||k)); lv+=`--x-${k}:${h};--xo-${k}:${oc(h)};`; dv+=`--x-${k}:${d};--xo-${k}:${oc(d)};`; r+=`[style*="--c:var(--x-${k})"]{--onc:var(--xo-${k})}`; });
   return `html:root,html:root[data-theme]{${v}}html:root[data-theme="light"]{${lv}}html:root[data-theme="dark"]{${dv}}${r}`; }
 (function(){ try{ const st=document.createElement('style'); st.id='typecolors'; st.textContent=typeColorCSS(); document.head.appendChild(st); }catch(e){} })();
@@ -5271,7 +5281,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v122';
+const APP_VER='v123';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
