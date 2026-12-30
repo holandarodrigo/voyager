@@ -493,8 +493,8 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 #editform.efapp #catfields .trow .btn{padding:6px 8px;font-size:12.5px}#editform.efapp .opts label{padding-top:6px;padding-bottom:6px}#editform.efapp .akind{margin-top:6px}
 .route.rapp .lnico{position:absolute;top:-11px;left:calc(50% - 12px);width:24px;height:20px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--c)}.route.rapp .lnico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .route .tbd{color:var(--muted);font-weight:600}.csub.appwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em;border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
-.lgrow{display:grid;grid-template-columns:minmax(54px,1fr) 64px 12px minmax(54px,1fr) 64px 28px;gap:4px;align-items:center;margin-bottom:6px}
-.lgrow input{min-width:0;padding-left:4px;padding-right:4px;text-align:center;font-size:15px}.lgrow .lg-f,.lgrow .lg-t{text-transform:uppercase;letter-spacing:.04em}.lgrow span{color:var(--muted);font-weight:800}
+.lgrow{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 30px;gap:4px 6px;align-items:center;margin-bottom:12px} /* v129: cada trecho em duas linhas: de onde sai e para onde chega, cada uma com horário e dia */.lgrow .lg-f{grid-row:1;grid-column:1}.lgrow input.tin:nth-of-type(2){grid-row:1;grid-column:2}.lgrow .lg-dd{grid-row:1;grid-column:3}.lgrow .lgx{grid-row:1/3;grid-column:4}.lgrow>span{display:none}.lgrow .lg-t{grid-row:2;grid-column:1}.lgrow input.tin:nth-of-type(4){grid-row:2;grid-column:2}.lgrow .lg-ad{grid-row:2;grid-column:3}
+.lgrow input{min-width:0;padding-left:2px;padding-right:2px;text-align:center;font-size:14px;letter-spacing:0}.lgrow .lg-f,.lgrow .lg-t{text-transform:uppercase;letter-spacing:.04em}.lgrow span{color:var(--muted);font-weight:800}
 .lgx{width:30px;height:36px;border:0;background:none;color:var(--muted);font-size:16px}
 .bagt{width:100%;border-collapse:separate;border-spacing:6px 4px;margin-left:-6px}
 .bagt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left}.bagt td input{width:100%;min-width:0}
@@ -622,7 +622,8 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .fblkh{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .fblkh b{color:var(--ink);font-size:13px;letter-spacing:.04em}
 .fblkh{white-space:nowrap}
-.rpern{margin-top:4px}.rpern .mi{border-top:1px solid var(--line)}.fblkh span{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;overflow-wrap:normal}
+.rpern{margin-top:4px}.lgl sup.pd{font-size:10px;font-weight:800;color:var(--gold,currentColor);margin-left:2px;vertical-align:super}.lgrow select{width:100%;min-width:0;padding:9px 2px;font-size:13px;text-align:center;text-align-last:center}.lgl .lay.lng{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.lsplit{font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}.rvolta{border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:10px 10px 2px;margin:2px 0 10px}.rvh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.rvh b{font-size:14px}.rvh span{font-size:12.5px;color:var(--muted)}
+.vxlegs{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}.vxleg b{display:block;font-size:14px}.vxleg small{display:block;color:var(--muted);font-size:12.5px}.vxlay{font-size:12.5px;color:var(--muted);padding:2px 0 2px 8px;border-left:2px dashed var(--line)}.splk{flex-direction:column;align-items:stretch}.rpern .mi{border-top:1px solid var(--line)}.fblkh span{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;overflow-wrap:normal}
 .rolex{margin-top:6px;line-height:1.4}
 .lqfamc{margin:0 0 8px}.lqfamc label{font-size:12.5px;padding:5px 10px}.lqsub{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:2px 0 6px}
 .cbanner{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
@@ -1981,7 +1982,7 @@ const ico = k => `<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">
 const SHIPD='M3 17l2 4h14l2-4M5 17l1-6h12l1 6M9 11V6h6v5M12 3v3';
 const SHIPI=`<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${SHIPD}"/></svg></span>`;
 const FIELDS={
-  voo:[['pnr','Localizador (código da reserva)'],['airline','Companhia'],['from','Origem (aeroporto)'],['to','Destino (aeroporto)'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['dur','Duração'],['arrDate','Data de chegada (se for outro dia)'],['flightNo','Nº do voo'],['legs','Trechos (ex.: SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20)'],['bagHoldQty','Bagagem de porão: quantidade (família)'],['bagHoldKg','Porão: peso total admitido (kg)'],['bagCabQty','Bagagem de cabine: quantidade (família)'],['bagCabKg','Cabine: peso por pessoa (kg)'],['bagHandQty','Item pessoal: quantidade (família)'],['bagHandKg','Item pessoal: peso por pessoa (kg)']],
+  voo:[['pnr','Localizador (código da reserva)'],['airline','Companhia'],['from','Origem (aeroporto)'],['to','Destino (aeroporto)'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['dur','Duração'],['arrDate','Data de chegada (se for outro dia)'],['flightNo','Nº do voo'],['legs','Trechos (ex.: SDU 06:30 → GRU 07:45; GRU 23:10 → LIS 13:20 +1)'],['bagHoldQty','Bagagem de porão: quantidade (família)'],['bagHoldKg','Porão: peso total admitido (kg)'],['bagCabQty','Bagagem de cabine: quantidade (família)'],['bagCabKg','Cabine: peso por pessoa (kg)'],['bagHandQty','Item pessoal: quantidade (família)'],['bagHandKg','Item pessoal: peso por pessoa (kg)']],
   onibus:[['svc','Tipo de serviço'],['pnr','Nº da reserva ou bilhete'],['company','Empresa'],['from','Origem (rodoviária ou terminal)'],['to','Destino (rodoviária ou terminal)'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Linha ou nº do ônibus'],['platform','Plataforma ou box'],['class','Tipo de poltrona'],['freq','Passa a cada (minutos)'],['valid','Validade do bilhete'],['bags','Bagagem (volumes no bagageiro)']],
   trem:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['from','Estação de origem'],['to','Estação de destino'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Nº do trem'],['class','Classe ou ambiente'],['acc','Acomodação'],['coach','Vagão (se for o mesmo para todos)'],['platform','Plataforma'],['freq','Passa a cada (minutos)'],['valid','Validade do bilhete'],['legs','Trechos com conexão (ex.: MIL 08:10 → BOL 09:20; BOL 09:45 → FLR 10:25)']],
   maritimo:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['kind','Tipo (balsa, ferry, catamarã, lancha, cruzeiro)'],['from','Porto ou terminal de embarque'],['to','Porto ou terminal de chegada'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['checkinBy','Embarque até (hh:mm)'],['number','Embarcação'],['acc','Lugar'],['cabin','Nº da cabine'],['cabinType','Tipo de cabine (interna ou externa, nº de camas)'],['vehicle','Veículo embarcado (modelo e placa)'],['vcheck','Check-in do carro até (hh:mm)'],['freq','Passa a cada (minutos)'],['docs','Documentos exigidos no embarque']],
@@ -2917,15 +2918,20 @@ function legsStr(v){ if(v==null) return ''; if(typeof v==='string') return v; co
   return L.map(x=>{ if(x==null) return ''; if(typeof x!=='object') return String(x); const g=k=>x[k]||''; const f=g('from')||g('origem')||g('de'), t=g('to')||g('destino')||g('para'), d=g('dep')||g('saida')||g('partida'), a=g('arr')||g('chegada');
     return f&&t&&d&&a?`${f} ${d} → ${t} ${a}`:''; }).filter(Boolean).join('; '); }
 function parseLegs(str){ return legsStr(str).split(/;|\n/).map(x=>x.trim()).filter(Boolean).map(x=>{
-    const m=x.match(/^(.+?)\s+(\d{1,2}[:h]\d{2})\s*(?:→|->|—|–|-|>)\s*(.+?)\s+(\d{1,2}[:h]\d{2})(?:\s*[·|,]\s*(.+))?$/); if(!m) return null;
+    const m=x.match(/^(.+?)\s+(\d{1,2}[:h]\d{2})(?:\s*\+\s*(\d))?\s*(?:→|->|—|–|-|>)\s*(.+?)\s+(\d{1,2}[:h]\d{2})(?:\s*\+\s*(\d))?(?:\s*[·|,]\s*(.+))?$/); if(!m) return null;
     const tm=v=>{ const [h,mi]=v.replace('h',':').split(':'); return (+h)*60+(+mi); }; const pad=v=>{ const t=tm(v); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
-    return {from:m[1].trim(),dep:pad(m[2]),to:m[3].trim(),arr:pad(m[4]),info:(m[5]||'').trim(),d:tm(m[2]),a:tm(m[4])}; }).filter(Boolean); }
+    return {from:m[1].trim(),dep:pad(m[2]),to:m[4].trim(),arr:pad(m[5]),info:(m[7]||'').trim(),d:tm(m[2]),a:tm(m[5]),dOff:m[3]!=null?+m[3]:null,aOff:m[6]!=null?+m[6]:null}; }).filter(Boolean); }
 const fmtMin=m=>{ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return (h?h+'h':'')+(r?String(r).padStart(h?2:1,'0')+(h?'':' min'):''); };
-function legsInfo(a){ const L=parseLegs((a.f||{}).legs); const out=[]; let off=0;
-  L.forEach((x,i)=>{ let d=x.d+off, ar=x.a+off; if(i){ const pa=out[i-1].ar; while(d<pa){ d+=1440; off+=1440; ar+=1440; } } while(ar<d){ ar+=1440; off+=1440; } out.push(Object.assign({},x,{d,ar,fly:ar-d,lay:i?d-out[i-1].ar:0})); }); return out; }
-function legsHTML(a){ const L=legsInfo(a); if(!L.length) return '';
+function legsInfo(a){ const L=parseLegs((a.f||{}).legs); const out=[]; let pa=null;
+  L.forEach((x,i)=>{ let d; if(x.dOff!=null) d=x.d+1440*x.dOff; else { d=x.d+(pa!=null?Math.floor(pa/1440)*1440:0); if(pa!=null) while(d<pa) d+=1440; }
+    let ar; if(x.aOff!=null) ar=x.a+1440*x.aOff; else { ar=x.a+Math.floor(d/1440)*1440; while(ar<d) ar+=1440; }
+    out.push(Object.assign({},x,{d,ar,fly:ar-d,lay:pa!=null?d-pa:0,dd:Math.floor(d/1440),ad:Math.floor(ar/1440)})); pa=ar; }); return out; }
+/* v129: um trecho em texto, com +N quando cai noutro dia em relação ao dia do card (base = dia de quem começa o card) */
+const plusN=n=>n>0?' +'+n:'';
+function legTxt(x,base){ base=base||0; return `${x.from} ${x.dep}${plusN(x.dd-base)} → ${x.to} ${x.arr}${plusN(x.ad-base)}${x.info?' · '+x.info:''}`; }
+function legsHTML(a,pid){ const L=legsInfo(a); if(!L.length) return '';
   const code=t=>String(t).trim(); const n=L.length-1;
-  return `<div class="xsec legs"><h4>🛫 Trajeto · ${n?n+' escala'+(n>1?'s':''):'direto'}</h4><ol class="lgl">${L.map((x,i)=>`${i?`<li class="lay">⏱ Escala de <b>${fmtMin(x.lay)}</b> em <b>${esc(code(x.from))}</b></li>`:''}<li class="leg"><div class="lgn"><b>${x.dep}</b><span>${esc(x.from)}</span></div><div class="lgm">✈ ${fmtMin(x.fly)}${x.info?`<small>${esc(x.info)}</small>`:''}</div><div class="lgn r"><b>${x.arr}</b><span>${esc(x.to)}</span></div></li>`).join('')}</ol></div>`; }
+  return `<div class="xsec legs"><h4>🛫 Trajeto · ${n?n+' escala'+(n>1?'s':''):'direto'}</h4><ol class="lgl">${L.map((x,i)=>`${i?(x.lay>1440?`<li class="lay lng">⏱ <b>Espera de ${fmtMin(x.lay)} em ${esc(code(x.from))}</b> · mais de 24h, o ideal é separar${pid&&canEdit()?`<button type="button" class="lsplit" data-act="legsplitk" data-pid="${pid}" data-v="${i}">✂️ Separar trechos</button>`:''}</li>`:x.lay>=480?`<li class="lay lng">⏱ <b>Conexão longa · ${fmtMin(x.lay)}</b> em <b>${esc(code(x.from))}</b>${pid&&canEdit()?`<button type="button" class="lsplit" data-act="legsplitk" data-pid="${pid}" data-v="${i}">✂️ Separar para planejar algo aqui</button>`:''}</li>`:`<li class="lay">⏱ Escala de <b>${fmtMin(x.lay)}</b> em <b>${esc(code(x.from))}</b></li>`):''}<li class="leg"><div class="lgn"><b>${x.dep}${x.dd?`<sup class="pd">+${x.dd}</sup>`:''}</b><span>${esc(x.from)}</span></div><div class="lgm">✈ ${fmtMin(x.fly)}${x.info?`<small>${esc(x.info)}</small>`:''}</div><div class="lgn r"><b>${x.arr}${x.ad?`<sup class="pd">+${x.ad}</sup>`:''}</b><span>${esc(x.to)}</span></div></li>`).join('')}</ol></div>`; }
 function ticketChipsHTML(a){
   const used=new Set(getCodes(a).map(c=>{ const f=fileOfCode(a,c); return f&&f.id; }).filter(Boolean)); if(ROUTE.includes(a.cat)){ const ids=new Set(travelers().map(t=>t.id)); filesOf(a.files).forEach(x=>{ if(ids.has(x.viajante)&&['bilhete','embarque'].includes(x.tipo)) used.add(x.id); }); }
   const L=filesOf(a.files).filter(x=>!used.has(x.id)); if(!L.length) return '';
@@ -3193,10 +3199,11 @@ const CONXC=['trem','onibus','maritimo','metro','voo'];
 const stNorm=v=>lqNorm(v).replace(/\b(estacao|stazione|gare|bahnhof|hbf|centrale|central|centro|station|terminal|porto|port|rodoviaria)\b/g,'').replace(/[^a-z0-9]+/g,'');
 function conxOf(x){ const m=x.from, n=x.to; if(!m||!n||!m.a||!n.a) return null; if(!CONXC.includes(m.a.cat)||m.a.cat!==n.a.cat) return null; /* v128: conexão só no mesmo tipo de transporte */
   const fa=m.a.f||{}, fb=n.a.f||{}; const A=stNorm(fa.to), B=stNorm(fb.from); if(!A||!B||!(A===B||A.includes(B)||B.includes(A))) return null;
+  { const O=stNorm(fa.from), Z=stNorm(fb.to); if(O&&Z&&(O===Z||O.includes(Z)||Z.includes(O))) return null; } /* v129: o 2º trecho volta à origem: é ida e volta, nunca conexão */
   const ao=arrOf(fa), arr=ao?hhmmMin(ao.t):null, dep=hhmmMin((n.p&&n.p.time)||fb.dep); const gap=arr!=null&&dep!=null?(dep-arr+1440)%1440:null; const fq=fb.svc==='regular'&&fb.freq?+String(fb.freq).replace(/\D+/g,''):0;
-  return {st:fb.from||fa.to,gap,dep:(n.p&&n.p.time)||fb.dep||'',fq,free:fb.svc==='regular'}; }
+  return {st:fb.from||fa.to,gap,dep:(n.p&&n.p.time)||fb.dep||'',fq,free:fb.svc==='regular',long:gap!=null&&gap>=480}; }
 function legLiHTML(iso,L,pid){ const x=L&&L[pid]; if(!x) return ''; const md=x.md;
-  { const cx=conxOf(x); if(cx) return `<li class="tleg"><div class="tlt"></div><button class="legb conx" style="--c:var(--c-${x.to.a.cat})" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Conexão"><span class="ico" aria-hidden="true">⏱</span><span><b>Conexão em ${esc(cx.st)}</b>${cx.gap!=null?` · ${fmtD(cx.gap)} até ${cx.free?'o primeiro que passa, ':''}às ${esc(cx.dep)}`:''}${cx.fq?` · passa a cada ${cx.fq} min`:''}</span></button></li>`; } const lb=(MODES.find(m=>m[0]===md)||[0,'Carro'])[1]; const ex=legExp(iso,pid);
+  { const cx=conxOf(x); if(cx) return `<li class="tleg"><div class="tlt"></div><button class="legb conx" style="--c:var(--c-${x.to.a.cat})" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Conexão"><span class="ico" aria-hidden="true">⏱</span><span>${cx.long?`<b>Conexão longa · ${fmtD(cx.gap)} em ${esc(cx.st)}</b> · segue às ${esc(cx.dep)}`:`<b>Conexão em ${esc(cx.st)}</b>${cx.gap!=null?` · ${fmtD(cx.gap)} até ${cx.free?'o primeiro que passa, ':''}às ${esc(cx.dep)}`:''}`}${cx.fq?` · passa a cada ${cx.fq} min`:''}</span></button></li>`; } const lb=(MODES.find(m=>m[0]===md)||[0,'Carro'])[1]; const ex=legExp(iso,pid);
   if(x.ms&&!x.lg&&x.bad&&!x.bad.a){ const b=x.bad; return `<li class="tleg"><div class="tlt"></div><button class="legb miss" ${b.kind==='casa'?'data-act="homeedit"':b.act?`data-act="goto" data-pid="${(b.p&&pidOf(b.p))||''}"`:''}><span class="ico" style="--c:var(--bad)">${icn('pin')}</span><span>${esc(legName(b))} ${esc(x.ms)}: trajeto não calculado</span>${b.kind==='casa'?'<span class="fix">Corrigir local</span>':''}</button></li>`; }
   if(x.ms&&!x.lg){ const b=x.bad; return `<li class="tleg"><div class="tlt"></div><button class="legb miss" data-act="geofix" data-id="${b.a.id}" data-pid="${b.pid}"${b.part?` data-side="${b.badSide||x.badSide}"`:''}><span class="ico" style="--c:var(--bad)">${icn('pin')}</span><span>${esc(legName(b))} ${esc(x.ms)}: trajeto não calculado</span><span class="fix">Corrigir local</span></button></li>`; }
   const t=x.lg?`<b>${lb}</b> · ${x.lg.est?'≈ ':''}${fkm(x.lg.km)} · ${x.lg.est?'≈ ':''}${fmn(x.lg.min)}`:`<b>${lb}</b> · calculando…`;
@@ -3316,7 +3323,7 @@ function aiLabel(k,cat){ const f=(FIELDS[cat]||[]).find(x=>x[0]===k); if(f) retu
 /* Níveis de fonte. 1 = oficial; 2 = plataforma com dados do próprio estabelecimento; 3 = imprensa e guias; 4 = blogs, fóruns e o resto. */
 const SRC_T2=['google.com','maps.google','g.page','goo.gl','tripadvisor','booking.com','airbnb','expedia','hoteis.com','hotels.com','decolar','thefork','sympla','ingresso.com','eventim','bileto','eleventickets','getyourguide','civitatis','viator','kayak','skyscanner','latam.com','voegol','voeazul','movida','localiza','unidas'];
 const SRC_T3=['gzh.','gauchazh','g1.globo','globo.com','folha.uol','estadao','cnnbrasil','uol.com.br','terra.com.br','melhoresdestinos','viagemeturismo','quatrorodas','viajenaviagem','lonelyplanet','fodors','timeout','nytimes'];
-const SRC_T1_HINT=['.gov.br','.gov','prefeitura','turismo.','visit'];
+const SRC_T1_HINT=['.gov.br','.gov','prefeitura','turismo.','visit','comune.'];
 const SRC_NAME={1:'Oficial',2:'Plataforma',3:'Imprensa/guia',4:'Blog/fórum'};
 function host(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return String(u||'').replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]; } }
 const AI_GENW=['museu','museus','museo','musei','museum','museums','parque','parco','park','hotel','igreja','chiesa','church','palacio','palazzo','castelo','castello','castle','torre','tower','teatro','theatre','theater','restaurante','ristorante','restaurant','basilica','catedral','cathedral','jardim','garden','galeria','galleria','gallery','tickets','ticket','tours','city','centro','praca','piazza'];
@@ -3473,10 +3480,10 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "codes":[{"t":"o que é: Nº do ingresso, Nº do bilhete, Voucher, Senha; com a categoria quando há um por ingresso (ex.: Voucher · Adulto, Senha · Infantil); ou o nome do produto quando a pessoa tem mais de um (ex.: Museu, Planetário)","v":"SÓ o número ou código, sem palavras","traveler":"nome do viajante dono do número; vazio se vale para o grupo"}],
 "lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"SÓ um destes títulos: Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão, Sessão, Check-in","v":"só o valor, curto, sem repetir o título (ex.: 178, não Mesa 178)"}],
 "notas":[{"traveler":"nome do viajante ou vazio","t":"rótulo curto: Categoria (Adulto, Infantil, Meia), Reserva em nome de, Titular","v":"texto"}],
-"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","board":"HH:MM do início do embarque desta perna, só se o documento trouxer (não é a saída)","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar. Em passagem ou cartão de embarque: até 4 itens curtos com bagagem incluída, quando o embarque fecha, portão ou plataforma se houver e regra da tarifa (remarcação, reembolso)"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
+"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","board":"HH:MM do início do embarque desta perna, só se o documento trouxer (não é a saída)","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona NESTA perna"}],"details":[{"k":"rótulo","v":"regra que vale só para esta perna"}]}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar. Em passagem ou cartão de embarque: até 4 itens curtos com bagagem incluída, quando o embarque fecha, portão ou plataforma se houver e regra da tarifa (remarcação, reembolso)"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); trem: f.class = classe ou ambiente como no bilhete (2ª classe, Standard, Smart, Prima Business), f.acc = "poltrona", "leito4", "leito6", "cabine" ou "mini" só em trem noturno, vagão e assento de cada pessoa em "lugar" (t "Vagão" e t "Assento", com o viajante); regional sem lugar marcado: f.svc = "regular", f.valid = validade como no bilhete (ex.: "4 horas a partir do trem escolhido"); ônibus: f.class = tipo de poltrona (Convencional, Executivo, Semileito, Leito, Leito-cama); barco: f.acc = "livre", "poltrona" ou "cabine", f.cabin = nº da cabine, f.cabinType = tipo da cabine, f.vehicle = modelo e placa do carro embarcado, f.vcheck = horário limite do check-in do carro; carro alugado: f.group = código do grupo do carro como no voucher; carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; quando cada ingresso tem o seu voucher (ex.: um por página), todos vão em "codes", nunca em "ref", e "ref" é o pedido ou a reserva da compra; o número que muda de ingresso para ingresso (ex.: Código de acesso) vai em "codes" com o traveler dono; não invente títulos fora das listas; quando o mesmo setor ou sessão vale para todos, um item só sem traveler; nada com valor vazio ou "-"; textos curtos, em português; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
-"pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
+"pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Conexão é a espera de até 24h entre um voo e o seguinte no mesmo bilhete, nacional ou internacional: fica dentro da perna, em "legs". Espera de mais de 24h começa outra perna. Voo que volta à cidade de origem é sempre outra perna, mesmo com menos de 24h. Em "legs" (da perna e em f.legs), quando a partida ou a chegada de um trecho cai noutro dia em relação ao dia da saída da perna, escreva +1 ou +2 logo depois do horário, como as companhias (ex.: GRU 02:00 → DOH 23:00; DOH 17:00 +1 → NRT 07:30 +2). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa. Assentos e detalhes de cada sentido vão em "seats" e "details" da perna dele (a ida e a volta costumam ter assentos diferentes); nos campos principais "seats" fica só a primeira perna.
 "pend": até 3 pontos que a família ainda precisa CONFIRMAR com o fornecedor (regra pouco clara, horário ou política de criança a confirmar, documento exigido) ou DECIDIR (escolher horário, setor, opção). Só o que o próprio documento deixa em aberto; vazio se não houver.
 ${cat?'Categoria atual do card: '+cat+'.':''} ${known?'Card atual: '+known:''}
 ${(!cat||CLSAI.includes(cat))?'Se o documento for de uma atividade (não transporte nem hospedagem), '+clsAsk(R0||{cat:cat||'atracao',catAuto:!cat,f:{},details:[]}):''}`;
@@ -3499,13 +3506,14 @@ function aiWebExtra(a,X){ if(!X.isNew) return ''; const P=AIPILL.filter(p=>(X.pi
 "det": frases curtas para os detalhes do card, em português, cada uma começando pelo rótulo e dois-pontos.${P.length?' Uma frase para cada item: '+P.map(p=>`${p[1]} (${p[2]})`).join('; ')+'.':''} Inclua no máximo uma frase a mais, com o rótulo "Atenção", só se algo afetar a viagem (obra, fechamento, regra de roupa, reserva obrigatória). Sem links, sem preços repetidos, sem frases genéricas.`; }
 /* v124: compara o que cada fonte diz no formato do campo (horas, idades, valores). Mesma informação em outro idioma não diverge. */
 function aiTimes(v){ const s=String(v||'').toLowerCase().replace(/a\.m\./g,'am').replace(/p\.m\./g,'pm'); const out=[];
-  s.replace(/(\d{1,2})(?:[:h.](\d{2}))?\s*(am|pm)?/g,(m,h,mi,ap)=>{ if(!mi&&!ap) return m; let H=+h; if(ap==='pm'&&H<12) H+=12; if(ap==='am'&&H===12) H=0; if(H<24&&(!mi||+mi<60)) out.push(String(H).padStart(2,'0')+':'+(mi||'00')); return m; });
+  s.replace(/(\d{1,2})(?:([:h.])(\d{2})?)?\s*(am|pm)?/g,(m,h,sp,mi,ap)=>{ if(!mi&&!ap&&sp!=='h') return m; let H=+h; if(ap==='pm'&&H<12) H+=12; if(ap==='am'&&H===12) H=0; if(H<24&&(!mi||+mi<60)) out.push(String(H).padStart(2,'0')+':'+(mi||'00')); return m; });
   return [...new Set(out)].sort().join(','); }
 function aiCanon(k,v){ if(v==null||v==='') return '';
-  if(k==='openH'){ if(typeof v==='object'){ const H=aiOH(v); const K=Object.keys(H).sort(); if(K.length) return K.map(d=>d+'='+H[d]).join(';'); } return 'T'+aiTimes(typeof v==='object'?JSON.stringify(v):v); }
-  if(k==='hours'||k==='openX') return 'T'+aiTimes(typeof v==='object'?JSON.stringify(v):v);
-  if(k==='ageFree'||k==='ageHalf'){ const t=String(v).toLowerCase(); const n=t.match(/\d{1,2}/g); if(!n) return ''; const m=Math.max(...n.map(Number)); return String(/below|under|abaixo|menores? de|menos de|younger than|sotto i|inferior/.test(t)&&n.length===1?m-1:m); }
-  if(k==='price'||k==='priceRange'){ const n=String(v).replace(/(\d)\.(\d{3})\b/g,'$1$2').replace(/(\d),(\d{1,2})\b/g,'$1.$2').match(/\d+(?:\.\d+)?/g); return n?[...new Set(n.map(Number))].sort((x,y)=>x-y).join('|'):''; }
+  const TT=x=>{ const t=aiTimes(typeof x==='object'?JSON.stringify(x):x); return t?'T'+t:''; }; /* v129: texto sem horário não conta como valor */
+  if(k==='openH'){ if(typeof v==='object'){ const H=aiOH(v); const K=Object.keys(H).sort(); if(K.length) return K.map(d=>d+'='+H[d]).join(';'); } return TT(v); }
+  if(k==='hours'||k==='openX') return TT(v);
+  if(k==='ageFree'||k==='ageHalf'){ const t=String(v).toLowerCase().replace(/\d{1,2}\s*(meses|m[eê]s|months?|mesi|mois)\b/g,''); const n=t.match(/\d{1,2}/g); if(!n) return ''; const m=Math.max(...n.map(Number)); return String(/below|under|abaixo|menores? de|menos de|younger than|sotto i|inferior/.test(t)&&n.length===1?m-1:m); }
+  if(k==='price'||k==='priceRange'){ const n=String(v).replace(/(\d)\.(\d{3})\b/g,'$1$2').replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d{1,2})\b/g,'$1.$2').match(/\d+(?:\.\d+)?/g); return n?[...new Set(n.map(Number))].sort((x,y)=>x-y).join('|'):''; }
   return normV(v); }
 const AI_FREE=/\b(gr[aá]tis|gratuit[oa]|free|gratuito|libre)\b/i;
 function aiDecide(a,raw,chunks){
@@ -3638,7 +3646,7 @@ async function aiFind(){ const N=aiNewRead(); const file=((($('#aifile')||{}).fi
     UI.aiCand=L; if(L.length===1){ UI.aiNew.pick=L[0]; return aiRun(); } aiNew2(); }
   catch(e){ console.error(e); if(MY!==AIRUN) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="ainew1">Voltar</button></div>`); } }
 function aiNew2(){ const L=UI.aiCand||[], N=UI.aiNew||{};
-  const st=c=>{ const t=c.site?srcTier({site:host(c.site)},c.name):0; return c.site?`<small class="src t${t}">${esc(SRC_NAME[t]||'')} · ${esc(host(c.site))}</small>`:''; };
+  const st=c=>{ const t=c.site?srcTier({site:host(c.site)},c.name):0; return c.site?`<small class="src t${t}">${t<4?esc(SRC_NAME[t]||'')+' · ':'site: '}${esc(host(c.site))}</small>`:''; };
   openSheet(`<h3>✨ É este lugar?</h3><div class="help aistp">Passo 2 de 3 · ${L.length?`Achei ${L.length} com esse nome${N.city?' em '+esc(N.city):''}`:'Não achei um lugar com esse nome'}</div><div id="aicand">
    ${L.map((c,i)=>`<label class="airow"><input type="radio" name="aicd" value="${i}" ${i===0?'checked':''}><div class="grow"><b>${esc(c.name)}</b><span>${esc([c.tipo,c.city].filter(Boolean).join(' · '))}</span>${c.address?`<small class="cur">📍 ${esc(c.address)}</small>`:''}${st(c)}</div></label>`).join('')}</div>
    <button type="button" class="mi tqgo" data-act="ainew1"><span>${icn('search')}</span><span>Nenhum destes<small>Buscar de novo com outro nome ou cidade</small></span><span class="tqchev">›</span></button>
@@ -3694,7 +3702,7 @@ async function aiRun(){
           aiDecide(base,J,chunks).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
         catch(we){ console.error(we); if(!alive()) return; webErr=aiErr(we); } }
     }
-    if(PK&&PK.address&&!props.some(p=>p.k==='address')) props.push({k:'address',value:PK.address,src:{site:host(PK.site||''),url:'',tier:PK.site?srcTier({site:host(PK.site)},PK.name):4},from:'web'});
+    if(PK&&PK.address&&!props.some(p=>p.k==='address')) props.push({k:'address',value:PK.address,src:{site:host(PK.site||''),url:'',tier:PK.site?srcTier({site:host(PK.site)},PK.name):4},from:'web',pick:true});
     if(!aiTipo&&!doc&&(CLSAI.includes(base.cat)||base.catAuto)&&!web&&base.name){ step('Sugerindo o tipo…'); try{ aiTipo=clsAiTipo(jsonFrom(await AIX.read([{text:`Atividade de viagem: "${base.name}"${base.city?' em '+base.city:''}. `+clsAsk(base)+' Responda SÓ com JSON: {"tipo":{...}}'}])),base); }catch(e){ console.warn('tipo',e); } }
     if(!alive()) return;
     const pernas=!ctx.actId&&doc&&PERNC.includes(base.cat)?pernasOf(doc):null;
@@ -3707,8 +3715,16 @@ async function aiRun(){
    em partes iguais para conferir. */
 const PERNC=['voo','onibus','trem','maritimo'];
 const PERNK=['date','time','from','to','dep','board','arr','arrDate','legs','flightNo','paid','dur'];
-function pernasOf(doc){ const L=(Array.isArray(doc.pernas)?doc.pernas:[]).filter(p=>p&&(p.from||p.to)&&p.date).map(p=>({from:String(p.from||''),to:String(p.to||''),fromCity:String(p.fromCity||''),toCity:String(p.toCity||''),date:String(p.date).slice(0,10),dep:String(p.dep||'').slice(0,5),board:String(p.board||'').slice(0,5),arr:String(p.arr||'').slice(0,5),arrDate:String(p.arrDate||'').slice(0,10),legs:legsStr(p.legs||''),flightNo:String(p.flightNo||''),v:parseBRL(p.paid)}));
-  if(!L.length) return null; L.sort((a,b)=>a.date.localeCompare(b.date)||a.dep.localeCompare(b.dep));
+function pernasOf(doc){ const L=(Array.isArray(doc.pernas)?doc.pernas:[]).filter(p=>p&&(p.from||p.to)&&p.date).map(p=>({from:String(p.from||''),to:String(p.to||''),fromCity:String(p.fromCity||''),toCity:String(p.toCity||''),date:String(p.date).slice(0,10),dep:String(p.dep||'').slice(0,5),board:String(p.board||'').slice(0,5),arr:String(p.arr||'').slice(0,5),arrDate:String(p.arrDate||'').slice(0,10),legs:legsStr(p.legs||''),flightNo:String(p.flightNo||''),v:parseBRL(p.paid),seats:(Array.isArray(p.seats)?p.seats:[]).filter(x=>x&&x.seat),det:(Array.isArray(p.details)?p.details:[]).filter(x=>x&&x.v).map(x=>({k:String(x.k||'').slice(0,40),v:String(x.v).slice(0,300)}))}));
+  if(!L.length) return null;
+  /* v129: mesmo que a leitura junte, espera de mais de 24h ou volta à origem dentro de uma perna vira outra perna. */
+  { const out=[]; L.forEach(p=>{ const X=legsInfo({f:{legs:p.legs}}); if(X.length<2){ out.push(p); return; } const o=stNorm(X[0].from); let st=0;
+      const cut=(i,j)=>{ const A=X.slice(i,j), first=A[0], last=A[A.length-1]; const d=isoAdd(p.date,Math.floor(first.d/1440)), ad=isoAdd(p.date,Math.floor(last.ar/1440));
+        const fn=String(p.flightNo||'').split(/\s*\/\s*/).filter(Boolean);
+        return Object.assign({},p,{from:first.from,to:last.to,fromCity:'',toCity:'',date:d,dep:first.dep,arr:last.arr,arrDate:ad!==d?ad:'',board:i?'':p.board,legs:A.length>1?A.map(x=>legTxt(x,first.dd)).join('; '):'',flightNo:fn.length===X.length?fn.slice(i,j).join(' / '):(i?'':p.flightNo),v:i?0:p.v,seats:i?[]:p.seats,det:i?[]:p.det}); };
+      for(let i=1;i<X.length;i++){ const back=stNorm(X[i].to)===o; if(X[i].lay>1440||back){ out.push(cut(st,i)); st=i; } }
+      out.push(st?cut(st,X.length):p); }); L.length=0; out.forEach(x=>L.push(x)); }
+  L.sort((a,b)=>a.date.localeCompare(b.date)||a.dep.localeCompare(b.dep));
   const tot=parseBRL(doc.paid), all=L.every(p=>p.v>0);
   if(L.length>1&&!all&&tot){ const c=Math.round(tot*100), q=Math.floor(c/L.length); L.forEach((p,i)=>{ p.v=(i===L.length-1?c-q*(L.length-1):q)/100; }); }
   return {L,tot,split:L.length>1&&!all&&!!tot,round:L.length===2&&nrm(L[1].to)===nrm(L[0].from)}; }
@@ -3747,9 +3763,9 @@ function aiTqHTML(L){ if(!L||!L.length) return ''; const nn=L.filter(l=>l.st==='
   return `<div class="xsec aitq"><h4>Ingressos e reservas</h4><div class="help" style="margin:-2px 0 4px">${sub}</div>${L.map((l,i)=>`<label class="airow${l.st==='igual'?' eq':''}">${l.st==='igual'?'<span class="aiph">✓</span>':`<input type="checkbox" name="aitq" value="${i}" ${l.st==='novo'?'checked':''}>`}<div class="grow"><b>${esc(l.wn)} · ${esc(l.t)}</b><span>${esc(l.v)}</span>${l.st==='troca'?`<small class="cur">no card: ${esc(l.cur)} · marque para trocar</small>`:l.st==='igual'?'<small class="cur">já está no card</small>':'<small class="src t0">📄 documento</small>'}</div></label>`).join('')}</div>`; }
 function aiReview(){
   const R=UI.aiRes; const a=R.base; if(R.doc&&tqOn(a)) aiOldLugar(R.doc); if(R.doc) tqNormDoc(R.doc); R.tqL=aiTqLines(R); const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
-  const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.same>1?' · '+p.same+' fontes dizem o mesmo':''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
-  const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
-    return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
+  const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; if(p.pick&&s.tier>=4) return `<small class="src t3">lugar escolhido${s.site?' · '+esc(s.site):''}</small>`; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.same>1?' · '+p.same+' fontes dizem o mesmo':''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
+  const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const same=!R.ctx.actId&&cur!==''&&cur!=null&&normV(cur)===normV(p.value); const chk=!p.weak&&(cur===''||cur==null||same||p.from==='doc'&&!R.ctx.actId);
+    return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null&&!same?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
   const codes=(R.doc&&R.doc.codes||[]).filter(c=>c&&c.v); const seatsD=(R.doc&&R.doc.seats||[]).filter(x=>x&&x.seat);
   const conflictHTML=bad.map(p=>`<div class="aibad"><b>⚠ ${esc(aiLabel(p.k,a.cat))}: fontes divergem</b>${p.all.slice(0,3).map(s=>`<small>${esc(aiShow(p.k,s.value))} · ${esc(s.site||host(s.url))}${s.date?' ('+esc(String(s.date).slice(0,7))+')':''}</small>`).join('')}</div>`).join('');
   const covH=R.cover&&COVER[R.cover.v]&&(!R.ctx.actId||!a.cover)?`<label class="airow"><input type="checkbox" name="aicover" checked><div class="grow"><b>Cobertura</b><span>${COVER[R.cover.v][0]} ${COVER[R.cover.v][1]}</span><small class="src t3">${esc(R.cover.why||'pesquisa na web')}</small>${a.cover&&a.cover!==R.cover.v?`<small class="cur">atual: ${esc(COVER[a.cover][1])}</small>`:''}</div></label>`:'';
@@ -3798,7 +3814,9 @@ function aiApply(){
     else a.f[p.k]=String(v);
     a.src[p.k]=p.from==='doc'?{site:'documento',em:new Date().toISOString().slice(0,10)}:{site:p.src.site||host(p.src.url),url:p.src.url||'',date:p.src.date||'',tier:p.src.tier}; });
   const PL=isNew&&R.pernas&&R.pernas.L.length>1?R.pernas.L:null, PV=PL?pernVals():[];
-  if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','board','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||''; };
+  if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','board','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||'';
+      /* v129: assentos e detalhes de cada sentido no card dele */ if((p.seats||[]).length){ x.seat={}; p.seats.forEach(q=>{ const t=matchTrav(q.traveler); if(t) x.seat[t.id]=String(q.seat).toUpperCase().replace(/\s+/g,''); }); }
+      x.details=(x.details||[]).filter(d=>!d.pern).concat((p.det||[]).map(d=>Object.assign({},d,{pern:1}))); };
     setP(a,PL[0],PV[0]); date=PL[0].date; time=PL[0].dep||''; R.pernSet=setP; }
   if(date&&a.cat!=='app'&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
@@ -3824,7 +3842,7 @@ function aiApply(){
     const L=cur.concat(add); const map={}; L.forEach((x,i)=>{ map[x.id&&!/^c\d+$/.test(x.id)?x.id:'k'+uid()+i]={t:x.t||'',v:x.v,who:x.who||'',o:i}; }); a.codes=map; a.code=codesText(Object.entries(map).map(([id,x])=>Object.assign({id},x))); delete a.codeTrav; }
   const sbox=root.querySelector('[name="aiseats"]');
   if(sbox&&sbox.checked&&!tqOn(a)){ (R.doc.lugar||[]).filter(x=>x&&x.v&&/vag[aã]o|carro|coach|wagen|voiture|carrozza|coche/i.test(x.t||'')).forEach(x=>{ const t=matchTrav(x.traveler); if(t){ a.car=Object.assign({},a.car||{}); if(!a.car[t.id]) a.car[t.id]=String(x.v); } else if(!(a.f||{}).coach) a.f.coach=String(x.v); });
-    a.seat=Object.assign({},a.seat||{}); (R.doc.seats||[]).concat((R.doc.lugar||[]).filter(x=>x&&/assento|poltrona/i.test(x.t||'')).map(x=>({traveler:x.traveler,seat:x.v}))).forEach(x=>{ const t=matchTrav(x&&x.traveler); if(t&&x.seat&&!a.seat[t.id]) a.seat[t.id]=String(x.seat).toUpperCase().replace(/\s+/g,''); }); }
+    a.seat=Object.assign({},a.seat||{}); (R.doc.seats||[]).concat((R.doc.lugar||[]).filter(x=>x&&/assento|poltrona/i.test(x.t||'')).map(x=>({traveler:x.traveler,seat:x.v}))).forEach(x=>{ const t=matchTrav(x&&x.traveler); if(t&&x.seat&&!a.seat[t.id]&&!(PL&&(PL[0].seats||[]).length)) a.seat[t.id]=String(x.seat).toUpperCase().replace(/\s+/g,''); }); }
   if((root.querySelector('[name="aicover"]')||{}).checked&&R.cover) a.cover=R.cover.v;
   if((root.querySelector('[name="aiwdet"]')||{}).checked&&(R.det||[]).length){ const have=new Set((a.details||[]).map(d=>lqNorm((d.k?d.k+': ':'')+d.v))); a.details=(a.details||[]).concat(R.det.filter(x=>!have.has(lqNorm(x))).map(v=>({k:'',v}))); }
   if(a.cat==='atracao'&&!a.cost&&/\d/.test(String((a.f||{}).price||''))&&R.props.some((p,i)=>p.k==='price'&&sel.has(i)&&!p.conflict)) a.cost='paid';
@@ -3844,7 +3862,7 @@ function aiApply(){
     if(RT){ np.rs=RT.s; np.re=RT.e; np.done=true; }
     upd['plan.p_'+a.id+'_'+day.slice(8)]=np; UI.open.add('p_'+a.id+'_'+day.slice(8)); R.focus={pid:'p_'+a.id+'_'+day.slice(8),day}; }
   const PG=PL?'g'+uid():''; if(PL) a.pern={g:PG,i:0,n:PL.length};
-  const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j,pern:{g:PG,i:j+1,n:PL.length}}); delete b.seat; R.pernSet(b,p,PV[j+1]); upd['acts.'+b.id]=b; extra.push(b.id);
+  const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j,pern:{g:PG,i:j+1,n:PL.length}}); delete b.seat; R.pernSet(b,p,PV[j+1]); if(b.seat&&!Object.keys(b.seat).length) delete b.seat; upd['acts.'+b.id]=b; extra.push(b.id);
     if(DAYS.some(d=>d.iso===p.date)){ const bp={act:b.id,day:p.date,role:'fixo',slot:'',time:p.dep||timeOf(b,'start'),tag:'',done:false,order:0}; bp.order=computeOrder(p.date,bp); upd['plan.p_'+b.id+'_'+p.date.slice(8)]=bp; } });
   const ed=R.doc&&String(R.doc.endDate||'').slice(0,10);
   if(EVL[a.cat]&&ed&&DAYS.some(d=>d.iso===ed)&&!actPlacements(a.id).some(([,x])=>x.day===ed)&&!Object.keys(upd).some(k=>k==='plan.p_'+a.id+'_'+ed.slice(8))){
@@ -3891,7 +3909,7 @@ function aiSrcHTML(a){ const L=Object.entries(a.src||{}); if(!L.length) return '
 function ticketItems(iso,list){
   const seen=new Set(), out=[];
   const add=(a,pid,p,lab)=>{ if(seen.has(a.id)) return; const codes=getCodes(a); const booked=a.buy==='done'||((a.sched==='date'||a.sched==='time')&&a.schedDone);
-    if(!codes.length&&!booked&&!filesOf(a.files).length) return; seen.add(a.id); out.push({a,pid,p,codes,lab,booked}); };
+    if(!codes.length&&!booked&&!filesOf(a.files).length&&!tkReg(a)) return; seen.add(a.id); out.push({a,pid,p,codes,lab,booked}); };
   stayActs(iso,['hotel','carro']).forEach(x=>add(x.a,x.pid,x.p,x.lab));
   (list||placements(iso)).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(p.role==='opc'&&!p.done) return; add(a,pid,p,p.time||''); });
   return out;
@@ -3901,13 +3919,22 @@ function ticketItems(iso,list){
    hotel e carro nos dias do meio numa linha recolhida no fim. Baixar, renomear e excluir ficam no card. */
 const TD_G={tra:['Transporte','bp'],tix:['Ingressos','tix'],res:['Reservas','doc'],hos:['Hospedagem','home']};
 function tdGroup(a){ if(a.cat==='hotel') return 'hos'; if(ROUTE.includes(a.cat)||a.cat==='carro') return 'tra'; if(TICKETC.includes(a.cat)) return 'tix'; return 'res'; }
+/* v129: lugares de cada pessoa no transporte, com os mesmos rótulos do card (Vagão, Leito, Poltrona, Cabine, Cama, trechos da baldeação). */
+function paxRows(a){ const tv=travelers(), f=a.f||{}, c=a.cat, reg=f.svc==='regular'&&c!=='voo', seat=a.seat||{}, car=a.car||{}, ls=a.ls||{}, R=[];
+  tv.forEach(t=>{ const add=(l,v)=>{ if(v!=null&&String(v).trim()) R.push({who:t.id,t:l,v:String(v)}); };
+    if(c==='trem'){ if(reg) return; const LG=legsInfo(a); if(LG.length>1&&LG.length<=3) LG.forEach((x,i)=>add('Trecho '+(i+1),(ls[t.id]||{})['l'+i]));
+      else { const bed=['leito4','leito6','cabine','mini'].includes(f.acc); add('Vagão',car[t.id]||f.coach); add(bed?'Leito':'Assento',seat[t.id]); } }
+    else if(c==='onibus'){ if(!reg) add('Poltrona',seat[t.id]); }
+    else if(c==='maritimo'){ if(f.acc==='cabine'){ add('Cabine',car[t.id]||f.cabin); add('Cama',seat[t.id]); } else if(f.acc==='poltrona') add('Poltrona',seat[t.id]); }
+    else add('Assento',seat[t.id]); });
+  return R; }
 function tdData(iso){ const tv=travelers();
   return ticketItems(iso,placements(iso)).map(x=>{ const a=x.a; const fl=filesOf(a.files); const stay=a.cat==='hotel'||a.cat==='carro'; const f=a.f||{};
     const ev=stay?(x.lab||''):''; const mid=stay&&(ev===EVL[a.cat].mid);
     let time=(x.p&&x.p.time)||''; let lim=''; if(stay){ const rt=ev==='Check-in'?f.checkin:ev==='Check-out'?f.checkout:ev==='Retirada'?f.pickupTime:ev==='Devolução'?f.dropoffTime:''; if(mid) time=''; else if(!time) time=rt||''; else if(rt&&rt!==time) lim=(ev==='Check-out'?'até ':ev==='Check-in'?'a partir de ':'reserva ')+rt; }
     let ref=null, det=[], rows=[];
     if(tqOn(a)){ const V0=tqView(a), V=tqVis(V0); ref=V0.ref&&V0.ref.v?V0.ref:null; det=V.det; rows=V.rows; }
-    else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
+    else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); if(ROUTEF.includes(a.cat)){ if(ref&&(a.f||{}).svc==='regular'&&a.cat!=='voo') ref.t='Bilhete'; paxRows(a).forEach(r=>rows.push(r)); } else { const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); } }
     return {a,pid:x.pid,time,lim,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
   }).sort((x,y)=>(x.mid?1:0)-(y.mid?1:0)||(x.time||'99').localeCompare(y.time||'99'));
 }
@@ -4842,7 +4869,7 @@ function cardHTML(pid,p,i,list){
   return h+'</article>';
 }
 function expandHTML(pid,p,a){
-  const f=a.f||{}; let h='<div class="xbody">'; if(ROUTE.includes(a.cat)) h+=legsHTML(a);
+  const f=a.f||{}; let h='<div class="xbody">'; if(ROUTE.includes(a.cat)) h+=legsHTML(a,pid);
   const mu=mapsURL(a);
   // 1. o que fazer
   if(a.hint) h+=`<div class="note xhint">${esc(a.hint)}</div>`;
@@ -5504,7 +5531,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v128';
+const APP_VER='v129';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5861,11 +5888,11 @@ function menuSheet(pid){
 }
 function moveSheet(pid,mode){
   const p=S.plan[pid], a=S.acts[p.act]; const ae=mode==='dup'&&UI.addEnd===pid&&EVL[a.cat];
-  const rows=DAYS.filter(d=>!ae||d.iso>p.day).map(d=>{
+  const rows=DAYS.filter(d=>!ae||d.iso>p.day||(a.cat==='carro'&&d.iso===p.day)).map(d=>{ /* v129: carro pode voltar no mesmo dia */
     const v=avail(a,d.iso); const n=placements(d.iso).length;
     const tag=v==='ok'?'<span class="chip ok">✓ Abre</span>':v==='closed'?'<span class="chip bad">⛔ Fechado</span>':v==='maybe'?'<span class="chip maybe">❓ Confirmar</span>':'<span class="chip mute">sem restrição conhecida</span>';
     const mis=a.schedDone&&a.schedDate&&a.schedDate!==d.iso?`<span class="chip bad">⚠ reserva em ${fmtDM(a.schedDate)}</span>`:'';
-    return `<button class="mi" data-act="${mode==='dup'?'dupto':'moveto'}" data-pid="${pid}" data-day="${d.iso}" ${d.iso===p.day&&mode!=='dup'?'disabled style="opacity:.4"':''}><span><b style="font-family:var(--serif);font-weight:var(--serifw)">${WD[d.wd]} ${d.n}</b></span><span style="flex:1"><small>${esc(dayTitle(d))} · ${n} atividades</small><div class="chips" style="margin-top:4px">${tag}${mis}</div></span></button>`;
+    return `<button class="mi" data-act="${mode==='dup'?'dupto':'moveto'}" data-pid="${pid}" data-day="${d.iso}" ${d.iso===p.day&&mode!=='dup'?'disabled style="opacity:.4"':''}><span><b style="font-family:var(--serif);font-weight:var(--serifw)">${WD[d.wd]} ${d.n}</b></span><span style="flex:1"><small>${ae&&d.iso===p.day?'No mesmo dia da retirada':esc(dayTitle(d))+' · '+n+' atividades'}</small><div class="chips" style="margin-top:4px">${tag}${mis}</div></span></button>`;
   }).join('');
   openSheet(ae?`<h3>${esc(EVL[a.cat].end)}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">Em que dia é ${a.cat==='carro'?'a devolução':'o check-out'}? Se ainda não sabe, feche: fica o botão ＋ ${esc(EVL[a.cat].end)} no card e a pendência.</div>${rows}`:`<h3>${mode==='dup'?'Repetir':'Mover'}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">${esc(a.f.openDays||'')}</div>${rows}`);
 }
@@ -5911,7 +5938,16 @@ const EARLY_DEF={voo:120,onibus:30,trem:30,maritimo:30};
 const EARLY_OPT={voo:[60,90,120,150,180],onibus:[0,15,30,45,60],trem:[0,15,30,45,60],maritimo:[0,15,30,45,60,90,120]};
 const EARLY_ACT=[0,15,30,45,60,90,120];
 const earlyOn=a=>!!a&&!EVL[a.cat]&&!LOCALT.includes(a.cat);
-function earlyMin(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); if((a.f||{}).svc==='regular') return 0; /* v128: linha regular sem reserva pega o primeiro que passa */
+/* v129: trecho que segue uma conexão (mesmo modo, seguindo em frente, nada fixo entre os dois): chegar antes vai no máximo até a chegada do anterior. */
+function conxCap(a,p){ if(!a||!p||!CONXC.includes(a.cat)) return null; const f=a.f||{}; const D=hm(p.time||f.dep||''); const B=stNorm(f.from); if(D==null||!B) return null; let best=null;
+  Object.entries(S.plan).forEach(([k,q])=>{ if(q===p||q.day!==p.day||q.role!=='fixo') return; const b=S.acts[q.act]; if(!b||b.id===a.id||b.cat!==a.cat||b.active===false) return; const g=b.f||{};
+    const A0=stNorm(g.to), O=stNorm(g.from), Z=stNorm(f.to); if(!A0||!(A0===B||A0.includes(B)||B.includes(A0))) return; if(O&&Z&&(O===Z||O.includes(Z)||Z.includes(O))) return;
+    if(g.arrDate&&g.arrDate!==p.day) return; const o=arrOf(g); const A=o?hm(o.t):null; if(A==null||A>=D) return;
+    const mid=Object.values(S.plan).some(r=>r!==p&&r!==q&&r.day===p.day&&r.role==='fixo'&&S.acts[r.act]&&S.acts[r.act].cat!=='parada'&&(()=>{ const t=hm(r.time||''); return t!=null&&t>A&&t<D; })()); if(mid) return;
+    if(best==null||D-A<best) best=D-A; });
+  return best; }
+function earlyMin(a,p){ const e=earlyMin0(a,p); const c=conxCap(a,p); return c!=null&&c<e?c:e; }
+function earlyMin0(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); if((a.f||{}).svc==='regular') return 0; /* v128: linha regular sem reserva pega o primeiro que passa */
   if(a.cat==='maritimo'&&p){ const f=a.f||{}, t=hm(p.time||f.dep||''); const L=[f.checkinBy,f.vcheck].map(v=>hm(String(v||''))).filter(v=>v!=null&&t!=null&&v<t); if(L.length) return Math.max(EARLY_DEF.maritimo,t-Math.min(...L)); }
   return EARLY_DEF[a.cat]||0; }
 /* Check-in, retirada e devolução também ocupam tempo (decisão de 17/12): padrão editável no card. Check-out não pede. */
@@ -6082,9 +6118,9 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   if(cat==='app'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${AKIND.map(([v,t])=>`<option value="${v}" ${appKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='metro'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${MKIND.map(([v,t])=>`<option value="${v}" ${metroKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='hotel'&&k==='kind') return `<div class="field"><label>${l}</label><div class="opts">${HKIND.map(([v,t])=>`<label style="--c:var(--c-hotel)"><input type="radio" name="f_kind" value="${v}" ${hkind(f)===v?'checked':''}>${v==='cruzeiro'?SHIPI:v==='hotel'?ico('hotel'):''}${t}</label>`).join('')}</div>${hkind(f)==='cruzeiro'&&ACTID_EDIT?`<button type="button" class="btn" style="margin-top:8px" data-act="routeopen" data-id="${ACTID_EDIT}">${SHIPI} Roteiro do cruzeiro</button>`:''}</div>`;
-  return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['coach','cabin','cabinType'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
+  return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['coach','cabin','cabinType'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}${cat==='maritimo'&&['cabin','cabinType'].includes(k)?' data-acc="cabine"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
 let ACTID_EDIT='';
-function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ const reg=!!(sv&&sv.value==='regular'); x.style.display=(x.dataset.sv==='regular')===reg?'':'none'; }); const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; { const ce=r.querySelector('[name="cat"]:checked'); const isApp=!!ce&&ce.value==='app'; r.querySelectorAll('[data-appx]').forEach(x=>{ x.style.display=isApp&&v!=='transfer'?'none':''; }); } r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
+function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ const reg=!!(sv&&sv.value==='regular'); x.style.display=(x.dataset.sv==='regular')===reg?'':'none'; }); { const ac=r.querySelector('[name="f_acc"]'); r.querySelectorAll('[data-acc]').forEach(x=>{ if(x.style.display!=='none'&&!(ac&&ac.value===x.dataset.acc)) x.style.display='none'; }); } const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; { const ce=r.querySelector('[name="cat"]:checked'); const isApp=!!ce&&ce.value==='app'; r.querySelectorAll('[data-appx]').forEach(x=>{ x.style.display=isApp&&v!=='transfer'?'none':''; }); } r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
   const cz=v==='cruzeiro'; [['f_checkin_a','Check-in a partir de','Embarque até'],['f_checkout_a','Check-out até','Desembarque a partir de']].forEach(([n,a,b])=>{ const i=r.querySelector(`[name="${n}"]`); const l=i&&i.closest('.field')&&i.closest('.field').querySelector('label'); if(l) l.textContent=cz?b:a; });
   const al=r.querySelector('[name="aloc"]'); const afl=al&&al.closest('.field')&&al.closest('.field').querySelector('label'); if(afl){ if(!afl.dataset.l0) afl.dataset.l0=afl.textContent; afl.textContent=cz?'Porto de embarque':afl.dataset.l0; } }
 function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return `<div class="field"><label>${pk[1]}</label><input type="text" name="f_${pk[0]}" value="${esc(f[pk[0]]||'')}" placeholder="${esc(pk[2])}"></div>`; }
@@ -6159,10 +6195,11 @@ function openHoursHTML(a){ const H=a.openH||{}; const wd=a.openWd||[]; const gen
 function timeFieldHTML(k,l,v,range){ const t=tmParse(v);
   return `<div class="field tfx"><label>${l}</label><div class="trow">${range?`<span>Abre</span>${tinH('f_'+k+'_a',t.a)}<span>Fecha</span>${tinH('f_'+k+'_b',t.b)}`:tinH('f_'+k+'_a',t.a)}</div>
   <input type="text" name="f_${k}_o" value="${esc(t.obs)}" placeholder="Observação (opcional)" autocomplete="off">${t.conv?`<div class="help">Convertido de: ${esc(v)}</div>`:!t.canon?'<div class="help">Texto antigo mantido como observação. Se quiser, marque os horários acima.</div>':''}</div>`; }
-const legRow=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
-function legsFormHTML(v){ const L=parseLegs(v); const raw=legsStr(v).trim(); const row=legRow; const _old=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
-  return `<div class="field"><label>Trechos e conexões</label><div id="legsbox">${(L.length?L:[{},{}]).map(row).join('')}</div><button type="button" class="btn" data-act="legadd" style="margin-top:6px">＋ Trecho</button>${raw&&!L.length?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:'<div class="help">Hora local de cada aeroporto ou estação. Deixe em branco se for direto.</div>'}</div>`; }
-function legsRead(root){ const out=[]; root.querySelectorAll('#legsbox .lgrow').forEach(r=>{ const t=r.querySelectorAll('input.tin'); const f=r.querySelector('.lg-f').value.trim(), to=r.querySelector('.lg-t').value.trim(), d=t[0].value, a=t[1].value; if(f&&to&&d&&a) out.push(`${f} ${d} → ${to} ${a}`); }); return out.join('; '); }
+const lgDay=(c,n)=>`<select class="${c}" aria-label="Dia">${[0,1,2].map(v=>`<option value="${v}" ${(n||0)===v?'selected':''}>${v?'+'+v:'·'}</option>`).join('')}</select>`;
+const legRow=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)}${lgDay('lg-dd',x.dd)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}${lgDay('lg-ad',x.ad)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
+function legsFormHTML(v){ const L=legsInfo({f:{legs:v}}); const raw=legsStr(v).trim(); const row=legRow; const _old=x=>`<div class="lgrow"><input type="text" class="lg-f" value="${esc(x.from||'')}" placeholder="De"> ${tinH('',x.dep)} <span>→</span> <input type="text" class="lg-t" value="${esc(x.to||'')}" placeholder="Para"> ${tinH('',x.arr)}<button type="button" class="lgx" data-act="legdel" aria-label="Remover trecho">✕</button></div>`;
+  return `<div class="field"><label>Trechos e conexões</label><div id="legsbox">${(L.length?L:[{},{}]).map(row).join('')}</div><button type="button" class="btn" data-act="legadd" style="margin-top:6px">＋ Trecho</button>${raw&&!L.length?`<div class="help">Antes estava escrito: ${esc(raw)}</div>`:'<div class="help">Hora local de cada aeroporto ou estação. +1 ou +2 quando cai no dia seguinte ao da saída, como no bilhete. Deixe em branco se for direto.</div>'}</div>`; }
+function legsRead(root){ const out=[]; root.querySelectorAll('#legsbox .lgrow').forEach(r=>{ const t=r.querySelectorAll('input.tin'); const f=r.querySelector('.lg-f').value.trim(), to=r.querySelector('.lg-t').value.trim(), d=t[0].value, a=t[1].value; const dn=+((r.querySelector('.lg-dd')||{}).value||0), an=+((r.querySelector('.lg-ad')||{}).value||0); if(f&&to&&d&&a) out.push(`${f} ${d}${plusN(dn)} → ${to} ${a}${plusN(an)}`); }); return out.join('; '); }
 function bagHTML(f){ const R=[['Hold','Porão','total (kg)'],['Cab','Cabine','por pessoa (kg)'],['Hand','Item pessoal','por pessoa (kg)']];
   return `<div class="field"><label>Bagagem (família)</label><table class="bagt"><thead><tr><th></th><th>Qtd.</th><th>Peso</th></tr></thead><tbody>${R.map(([k,l,w])=>`<tr><th>${l}</th><td><input type="text" inputmode="numeric" name="f_bag${k}Qty" value="${esc(f['bag'+k+'Qty']||'')}"></td><td><input type="text" inputmode="decimal" name="f_bag${k}Kg" value="${esc(f['bag'+k+'Kg']||'')}" placeholder="${w}"></td></tr>`).join('')}</tbody></table></div>`; }
 function durField(l,v,cat){ return `<div class="field"><label>${l}</label><div class="trow"><input type="text" name="f_dur" value="${esc(v||'')}" placeholder="${cat==='app'?'ex.: 30min':'ex.: 2h10'}" style="flex:1"><button type="button" class="btn" data-act="durcalc">Calcular</button></div><div class="help">${cat==='app'?'Calcula pelo início e pelo fim.':'Calcula pelo relógio de saída e chegada. Com fuso diferente, ajuste à mão.'}</div></div>`; }
@@ -6209,6 +6246,37 @@ function earlyFieldHTML(a,p){ return EARLY_GRP.map(([k,cats,opts,step])=>{ const
 const ROUTEF=['voo','trem','onibus','maritimo'];
 const RL_T={voo:['Voo','No aeroporto','v'],trem:['Trem','Na estação','t'],onibus:['Ônibus','Na rodoviária','t'],maritimo:['Embarcação','No porto','t']};
 const routeName=(fr,to)=>fr&&to?String(fr).trim()+' → '+String(to).trim():'';
+function rvSync(){ const r=$('#editform'); if(!r) return; const on=(r.querySelector('[name="rvback"]:checked')||{}).value==='1'; const b=$('#rvolta'); if(b) b.hidden=!on;
+  const n=$('#rvname'); if(n){ const f=((r.querySelector('[name="f_from"]')||{}).value||'').trim(), t=((r.querySelector('[name="f_to"]')||{}).value||'').trim(); n.textContent=routeName(t,f)||'origem e destino trocados'; } }
+document.addEventListener('change',e=>{ if(e.target&&e.target.name==='rvback') rvSync(); });
+document.addEventListener('input',e=>{ if(e.target&&(e.target.name==='f_from'||e.target.name==='f_to')&&$('#rvbox')) rvSync(); });
+/* v129: Separar trechos. O 1º card termina na conexão escolhida (aeroporto e chegada dela); o 2º sai do aeroporto do voo seguinte,
+   com o horário dele. Valor só no 1º; localizador e arquivos nos dois. Nunca acontece sozinho. */
+function splitPlan(a,p,k){ const L=legsInfo(a), f=a.f||{}; if(L.length<2||!(k>=1&&k<L.length)) return null; const A=L.slice(0,k), B=L.slice(k);
+  const legStr=X=>X.map(x=>legTxt(x,X[0].dd)).join('; ');
+  const fn=String(f.flightNo||'').split(/\s*\/\s*/).filter(Boolean); const fnA=fn.length===L.length?fn.slice(0,k).join(' / '):f.flightNo||'', fnB=fn.length===L.length?fn.slice(k).join(' / '):'';
+  const dB=isoAdd(p.day,Math.floor(B[0].d/1440)), arrA=isoAdd(p.day,Math.floor(A[A.length-1].ar/1440)), arrB=isoAdd(p.day,Math.floor(B[B.length-1].ar/1440));
+  return {A:{to:A[A.length-1].to,arr:A[A.length-1].arr,arrDate:arrA!==p.day?arrA:'',legs:A.length>1?legStr(A):'',flightNo:fnA,n:A},B:{from:B[0].from,dep:B[0].dep,day:dB,arr:B[B.length-1].arr,arrDate:arrB!==dB?arrB:'',legs:B.length>1?legStr(B):'',flightNo:fnB,n:B},lay:B[0].d-A[A.length-1].ar,at:B[0].from,k}; }
+function splitSheet(pid,k){ const p=S.plan[pid], a=p&&S.acts[p.act]; if(!a) return; const L=legsInfo(a); if(L.length<2){ toast('Este card tem um trecho só'); return; }
+  if(k==null){ k=1; let mx=-1; L.forEach((x,i)=>{ if(i&&x.lay>mx){ mx=x.lay; k=i; } }); }
+  const P=splitPlan(a,p,k); const f=a.f||{}; const nm=(RL_T[a.cat]||['transporte'])[0].toLowerCase();
+  const card=(n,o,from,dep,day)=>`<div class="vxleg"><b>Card ${n} · ${esc(routeName(from,o.to||f.to))}</b><small>${esc(dayShort(day))} · sai ${esc(dep)} · chega ${esc(o.arr)}${o.arrDate?' ('+esc(dayShort(o.arrDate))+')':''}</small><small>${o.legs?'Trechos: '+esc(o.n.map(x=>x.from+' '+x.dep+' → '+x.to+' '+x.arr).join(' · ')):'Direto'}${o.flightNo?' · '+esc(o.flightNo):''}</small></div>`;
+  openSheet(`<h3>✂️ Separar trechos · ${esc(routeName(f.from,f.to)||a.name)}</h3>
+   ${L.length>2?`<div class="help aistp">Em qual conexão o ${esc(nm)} se divide?</div><div class="opts splk">${L.slice(1).map((x,i)=>`<label><input type="radio" name="splk" value="${i+1}" data-act="legsplitk" data-pid="${pid}" data-v="${i+1}" ${i+1===k?'checked':''}>Em ${esc(x.from)} · ${esc(fmtMin(x.lay))}</label>`).join('')}</div>`:`<div class="help aistp">O ${esc(nm)} vira 2 cards, divididos em ${esc(P.at)}.</div>`}
+   <div class="vxlegs">${card(1,P.A,f.from,f.dep||p.time,p.day)}<div class="vxlay">Conexão em ${esc(P.at)} · ${esc(fmtMin(P.lay))}</div>${card(2,Object.assign({},P.B,{to:f.to}),P.B.from,P.B.dep,P.B.day)}</div>
+   <div class="help">O valor fica no 1º card. Localizador e arquivos ficam nos dois. Confira os assentos em cada card.</div>
+   <div class="help">Depois de separar, não dá para juntar de novo.</div>
+   <div class="btns"><button class="btn pri" data-act="legsplitgo" data-pid="${pid}" data-v="${k}">Separar em 2 cards</button><button class="btn" data-act="sheetclose">Cancelar</button></div>`); }
+function splitGo(pid,k){ const p=S.plan[pid], a=p&&S.acts[p.act]; if(!a) return; const P=splitPlan(a,p,k); if(!P) return; const u={};
+  const fa=Object.assign({},a.f||{},{to:P.A.to,arr:P.A.arr}); P.A.arrDate?fa.arrDate=P.A.arrDate:delete fa.arrDate; P.A.legs?fa.legs=P.A.legs:delete fa.legs; if(P.A.flightNo) fa.flightNo=P.A.flightNo; delete fa.dur;
+  const b=JSON.parse(JSON.stringify(a)); b.id='x'+uid()+'s'; delete b.pern; b.paid=''; delete b.seat; delete b.car;
+  const fb=Object.assign({},a.f||{},{from:P.B.from,dep:P.B.dep,arr:P.B.arr}); P.B.arrDate?fb.arrDate=P.B.arrDate:delete fb.arrDate; P.B.legs?fb.legs=P.B.legs:delete fb.legs; P.B.flightNo?fb.flightNo=P.B.flightNo:delete fb.flightNo; ['dur','board','checkinBy'].forEach(x=>delete fb[x]); b.f=fb;
+  if(a.ls){ const LA={}, LB={}; Object.entries(a.ls).forEach(([t,m])=>{ m=m||{}; const ra={}, rb={}; Object.keys(m).forEach(key=>{ const i=+key.slice(1); if(i<k) ra['l'+i]=m[key]; else rb['l'+(i-k)]=m[key]; }); LA[t]=ra; LB[t]=rb; });
+    const fix=(x,LS,n)=>{ if(n>1){ x.ls=LS; return; } delete x.ls; x.seat=Object.assign({},n?{}:{}); Object.entries(LS).forEach(([t,m])=>{ if(m.l0) x.seat[t]=m.l0; }); }; fix(b,LB,P.B.n.length); u['acts.'+a.id+'.ls']=P.A.n.length>1?LA:DEL; if(P.A.n.length===1){ Object.entries(LA).forEach(([t,m])=>{ if(m.l0) u['acts.'+a.id+'.seat.'+t]=m.l0; }); } }
+  b.name=routeName(fb.from,fb.to)||b.name; if(b.schedDate) b.schedDate=P.B.day; if(b.schedTime) b.schedTime=P.B.dep;
+  u['acts.'+a.id+'.f']=fa; u['acts.'+a.id+'.name']=routeName(fa.from,fa.to)||a.name; u['acts.'+b.id]=b;
+  const np={act:b.id,day:P.B.day,role:p.role||'fixo',time:P.B.dep,slot:'',tag:'',done:false,order:0}; np.order=computeOrder(P.B.day,np); u['plan.p_'+b.id+'_'+P.B.day.slice(8)]=np;
+  closeSheet(); commit(u); UI.open.add('p_'+b.id+'_'+P.B.day.slice(8)); toast('Separado em 2 cards'); setTimeout(()=>{ try{ geocode(S.acts[b.id],{}); }catch(e){} },300); }
 function routeLayout(r,a,mode,pid){ if(!r||!a||!ROUTEF.includes(a.cat)||!['edit','new'].includes(mode)) return; r.classList.add('efroute');
   const F=n=>{ const e=r.querySelector(`[name="${n}"]`); return e?(e.closest('.field')||e.closest('.chkrow')):null; };
   const sec=(t,id)=>{ const x=document.createElement('section'); x.className='fblk rblk'; x.id=id; x.innerHTML=`<div class="fblkh"><b>${t}</b></div>`; return x; };
@@ -6223,8 +6291,17 @@ function routeLayout(r,a,mode,pid){ if(!r||!a||!ROUTEF.includes(a.cat)||!['edit'
   (FIELDS[a.cat]||[]).forEach(([k])=>{ if(skip.has(k)||/^bag/.test(k)) return; put(V,F('f_'+k)); });
   put(E,r.querySelector(`[data-early="${RT[2]}"]`),F('role'),F('tag'),r.querySelector('#catfield'));
   [F('name'),F('acity')].forEach(x=>{ if(x) x.hidden=true; });
+  /* v129: Separar trechos, só por botão, uma vez. */
+  if(mode==='edit'&&pid&&legsInfo(a).length>1){ const lb=T.querySelector('#legsbox'); const fld=lb&&lb.closest('.field'); if(fld){ const bt=document.createElement('button'); bt.type='button'; bt.className='mi tqgo'; bt.dataset.act='legsplit'; bt.dataset.pid=pid;
+    bt.innerHTML=`<span>✂️</span><span>Separar trechos<small>Para ficar na cidade de uma conexão. Você escolhe onde dividir.</small></span><span class="tqchev">›</span>`; fld.after(bt); } }
   if(a.pern&&a.pern.g){ const sib=Object.values(S.acts).filter(b=>b.id!==a.id&&b.pern&&b.pern.g===a.pern.g).sort((x,y)=>(x.pern.i||0)-(y.pern.i||0));
     if(sib.length){ const w=document.createElement('div'); w.className='rpern'; w.innerHTML=sib.map(b=>{ const q=actPlacements(b.id)[0]; const n=a.pern.n||sib.length+1; const lb=n===2?((b.pern.i||0)?'Ver a volta':'Ver a ida'):'Ver o trecho '+((b.pern.i||0)+1); return q?`<button type="button" class="mi tqgo" data-act="pernedit" data-pid="${q[0]}"><span>${ico(b.cat)}</span><span>${lb}<small>${esc(b.name)} · ${esc(dayShort(q[1].day))}</small></span><span class="tqchev">›</span></button>`:''; }).join(''); T.appendChild(w); } }
+  /* v129: barco novo com "Voltar à origem": a volta vira um card próprio, com origem e destino trocados. */
+  if(mode==='new'&&a.cat==='maritimo'){ const d0=(r.querySelector('[name="day"]')||{}).value||UI.day; const w=document.createElement('div');
+    w.innerHTML=`<div class="field" id="rvbox"><label>Volta</label><div class="opts"><label><input type="radio" name="rvback" value="0" checked>Só ida</label><label><input type="radio" name="rvback" value="1">↩ Voltar à origem</label></div><div class="help">A volta vira outro card, com origem e destino trocados.</div></div>
+     <div class="rvolta" id="rvolta" hidden><div class="rvh"><b>Volta</b><span id="rvname"></span></div><div class="field"><label>Dia</label><select name="rvday">${DAYS.filter(d=>d.iso>=d0).map(d=>`<option value="${d.iso}">${WD[d.wd]} ${d.n}${d.iso===d0?' (mesmo dia)':''}</option>`).join('')}</select></div>
+     <div class="two"><div class="field"><label>Saída (hora local)</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="rvdep" value=""></div><div class="field"><label>Chegada (hora local do destino)</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="rvarr" value=""></div></div></div>`;
+    [...w.children].forEach(x=>T.appendChild(x)); rvSync(); }
   const ban=r.querySelector('.cbanner'); const first=r.querySelector('section.fblk:not(.rblk)')||r.firstChild; [T,V,E].forEach(x=>{ if(x.children.length>1) r.insertBefore(x,first); });
   if(ban){ ban.hidden=true; }
   r.querySelectorAll('section.fblk:not(.rblk)').forEach(x=>{ const vis=[...x.querySelectorAll('.field,.chkrow,.dday')].some(e=>!e.hidden&&!e.closest('[hidden]')&&e.querySelector('input,select,textarea')); if(!vis) x.hidden=true; else { const h=x.querySelector('.fblkh'); if(h) h.hidden=true; } });
@@ -6366,7 +6443,8 @@ function savePlace(root){ const a=S.acts[root.dataset.act]; if(!a) return; const
   np.order=computeOrder(day,np); let k='p_'+a.id+'_'+day.slice(8); while(S.plan[k]) k+='_'+Math.random().toString(36).slice(2,4); upd['plan.'+k]=np;
   if(a.cat==='evento'){ upd['acts.'+a.id+'.schedDate']=day; upd['acts.'+a.id+'.schedTime']=tm; }
   UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add(k); saveUI(); closeSheet(); commit(upd); toast(`${a.name}: ${dayShort(day)}${tm?' às '+tm:''}`); }
-function saveEdit(){
+let RVNEW='';
+function saveEdit(){ RVNEW='';
   const root=$('#editform'); if(root.dataset.mode==='place'){ savePlace(root); return; } if(root.dataset.mode==='stop'){ saveStop(root); return; } const pid=root.dataset.pid; const g=n=>{const e=root.querySelector(`[name="${n}"]:checked`)||root.querySelector(`[name="${n}"]:not([type=radio])`);return e?e.value:'';};
   const isNew=!pid; const cat=g('cat'); let name=g('name').trim(); if(root.classList.contains('efroute')&&ROUTEF.includes(cat)){ const rn=routeName(g('f_from'),g('f_to')); if(rn) name=rn; else if(!name) name=CAT[cat].label; } if(!name){toast('Dê um nome à atividade');return;}
   const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act]; const isRoot=root.dataset.mode==='root'&&ACTV.includes(cat);
@@ -6408,7 +6486,12 @@ function saveEdit(){
   if(isNew){
     act.id='x'+uid(); upd['acts.'+act.id]=act;
     if(!isRoot){ const np=Object.assign({act:act.id,done:false,order:0},pl); np.order=computeOrder(day,np);
-      upd['plan.p_'+act.id+'_'+day.slice(8)]=np; }
+      upd['plan.p_'+act.id+'_'+day.slice(8)]=np;
+      if(cat==='maritimo'&&(root.querySelector('[name="rvback"]:checked')||{}).value==='1'){ const vd=(root.querySelector('[name="rvday"]')||{}).value||day, vdep=((root.querySelector('[name="rvdep"]')||{}).value||'').trim(), varr=((root.querySelector('[name="rvarr"]')||{}).value||'').trim();
+        const G='g'+uid(); act.pern={g:G,i:0,n:2}; const b=JSON.parse(JSON.stringify(act)); b.id='x'+uid()+'v'; b.pern={g:G,i:1,n:2};
+        b.f=Object.assign({},act.f,{from:(act.f||{}).to||'',to:(act.f||{}).from||''}); ['dep','arr','arrDate','dur','board','checkinBy','vcheck'].forEach(k=>delete b.f[k]); if(vdep) b.f.dep=vdep; if(varr) b.f.arr=varr;
+        b.name=routeName(b.f.from,b.f.to)||b.name; b.paid=''; delete b.seat; delete b.car; if(b.schedDate) b.schedDate=vd; if(b.schedTime) b.schedTime=vdep;
+        upd['acts.'+b.id]=b; const bp=Object.assign({},np,{act:b.id,day:vd,time:vdep}); delete bp.early; bp.order=computeOrder(vd,bp); upd['plan.p_'+b.id+'_'+vd.slice(8)]=bp; RVNEW=b.id; } }
   } else {
     diffInto(upd,'acts.'+act.id,old,act);
     const cur=S.plan[pid]; const np=Object.assign({},cur,pl);
@@ -6419,9 +6502,9 @@ function saveEdit(){
   }
   if(isRoot){ commit(upd); toast('Atividade criada'); setTimeout(()=>{ try{ geocode(S.acts[act.id],{}); }catch(e){} },300); editSheet(null,'',cat,{place:act.id,fresh:true}); return; }
   if(isNew){ UI.fit=null; UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); setTimeout(()=>focusCard('p_'+act.id+'_'+day.slice(8)),0); }
-  closeSheet(); commit(upd); toast('Salvo');
-  setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
-  if(isNew&&EVL[cat]&&!isRoot){ const np='p_'+act.id+'_'+day.slice(8); if(S.plan[np]&&DAYS.some(d=>d.iso>day)) setTimeout(()=>{ UI.addEnd=np; moveSheet(np,'dup'); },350); }
+  closeSheet(); commit(upd); toast(RVNEW?'Ida e volta salvas: 2 cards':'Salvo');
+  setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); if(RVNEW&&S.acts[RVNEW]) geocode(S.acts[RVNEW],{}); }catch(e){} },300);
+  if(isNew&&EVL[cat]&&!isRoot){ const np='p_'+act.id+'_'+day.slice(8); if(S.plan[np]&&(cat==='carro'||DAYS.some(d=>d.iso>day))) setTimeout(()=>{ UI.addEnd=np; moveSheet(np,'dup'); },350); }
 }
 
 /* ---------- Eventos ---------- */
@@ -6640,6 +6723,9 @@ document.addEventListener('click',e=>{
     case 'edit': { const q=S.plan[pid]; if(q&&(q.ev==='port'||q.ev==='aboard')) routeSheet(q.act,q.day); else editSheet(pid); break; }
     case 'saveedit': saveEdit(); break;
     case 'pernedit': editSheet(t.dataset.pid); break;
+    case 'legsplit': splitSheet(t.dataset.pid,null); break;
+    case 'legsplitk': splitSheet(t.dataset.pid,+v); break;
+    case 'legsplitgo': splitGo(t.dataset.pid,+v); break;
     case 'pernsave': pernSave(); break;
     case 'oxadd': { const b=$('#oxbox'); if(!b) break; const used=[...b.querySelectorAll('.oxd')].map(x=>x.value); const d=(DAYS.find(x=>!used.includes(x.iso))||{}).iso||''; b.insertAdjacentHTML('beforeend',oxRow(d,'')); break; }
     case 'oxdel': { const r=t.closest('.oxr'); if(r) r.remove(); break; }
@@ -6838,7 +6924,7 @@ document.addEventListener('change',e=>{
   if(el.id==='fotofile'){ const fl=el.files[0]; if(fl) fotoPick(el.dataset.id,fl); el.value=''; return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); syncNew(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); const ef=$('#editform'); ef.querySelectorAll('input[name^="f_"],select[name^="f_"],textarea[name^="f_"]').forEach(i=>{ const k=i.name.slice(2); if(i.type==='radio'){ if(i.checked) EDF[k]=chipVal(ef,k); return; } if(/_x$/.test(k)) return; const v=i.type==='checkbox'?(i.checked?'sim':''):i.value; if(v) EDF[k]=v; else delete EDF[k]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
-  if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
+  if((el.name==='f_kind'||el.name==='f_svc'||el.name==='f_acc')&&el.closest('#editform')){ syncHK(); return; }
   if(el.name==='aboard'&&el.closest('#editform')){ syncCat(); return; }
   if(el.name==='lgm'&&el.closest('#legform')){ const f=$('#legform'); const L=dayLegs(f.dataset.day); const x=L[f.dataset.pid]; if(x){ $('#legres').innerHTML=legResHTML(x,el.value); $('#leghelp').innerHTML=legHelp(f.dataset.day,el.value); } return; }
   if(el.name&&el.name.startsWith('rk_')&&el.closest('#routeform')){ const b=el.closest('.rtx').querySelector('.rport'); if(b) b.style.display=el.value==='porto'?'':'none'; return; }
