@@ -915,6 +915,14 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .airow span{font-size:14.5px;overflow-wrap:anywhere}
 .airow small{font-size:11.5px;margin-top:2px}
 .airow .cur{color:var(--muted)}
+.aistp{margin:-6px 0 6px;font-weight:600}
+.aisrc{margin:8px 0 0}
+.aifr .aigo{margin-left:auto;align-self:center;font-size:12.5px;font-weight:700;color:var(--gold);white-space:nowrap;padding-left:8px}
+.aifr input{accent-color:var(--gold)}
+.aidup .btn{margin-top:8px;align-self:flex-start}
+.aitq .airow.eq{opacity:.6}
+.aiph{width:20px;flex:none;text-align:center;color:var(--ok);font-weight:800;margin-top:1px}
+.aisrcl{margin:-4px 0 8px}
 .src{display:inline-block;align-self:flex-start;border-radius:6px;padding:1px 6px;font-weight:700}
 .src.t0,.src.t1{background:var(--okbg,rgba(34,139,84,.14));color:var(--ok)}
 .src.t2{background:rgba(42,108,176,.14);color:var(--info)}
@@ -3372,12 +3380,54 @@ function aiCurrent(a,k){ if(k==='openH') return openHText(a); if(k==='openX') re
 function aiShow(k,v){ if(k==='openH') return openHText({openH:aiOH(v)})||'fechado'; if(k==='openX') return oxText(aiOX(v)); if(k==='openWd'&&Array.isArray(v)) return v.map(i=>WD[+i]).filter(Boolean).join(', '); return String(v==null?'':v); }
 
 /* Folha da IA: escolher arquivo e/ou pesquisar na web */
+/* v121: Completar com IA em duas etapas. Etapa 1: de onde a IA lê (arquivo novo, arquivo guardado ou só a web).
+   Etapa 2: só as perguntas daquele caminho. Tipo e dono do arquivo novo ficam na conferência, já com o palpite da IA.
+   Criar card com IA continua numa folha só. */
+const LEIT_PAD='2026-12-29'; /* leituras de antes desta data não seguem o padrão de ingressos e reservas (v117) */
+const leitOld=x=>!!(x&&x.leit)&&String(x.leit.em||'')<LEIT_PAD;
+const dmy=d=>String(d||'').slice(0,10).split('-').reverse().slice(0,2).join('/');
+const fileWho=x=>x.viajante&&x.viajante!=='grupo'?trvName(x.viajante):'Grupo';
+function aiNeed(base){ const WEBF={atracao:['hours','openDays','price','address'],refeicao:['cuisine','rating','priceRange','hours','address','phone'],hotel:['address','phone','checkin','checkout','parking'].concat(hkind(base.f)==='casa'?[]:['breakfast','breakfastHours','reception']),outro:['hours','address']};
+  if(ROUTE.includes(base.cat)&&!isBooked(base)&&!(base.f||{}).dur) WEBF[base.cat]=['dur'];
+  const need=(WEBF[base.cat]||[]).slice(); if(VENUE.includes(base.cat)){ need.push('openH','openX'); if(base.cat==='atracao') need.push('dur','ageFree','ageHalf'); }
+  return [...new Set(need)]; }
+function aiStep1(){ const a=S.acts[(UI.aiCtx||{}).actId]; if(!a) return; const fl=filesOf(a.files), nl=fl.filter(x=>x.leit).length, app=a.cat==='app';
+  const row=(k,ic,t,sub)=>`<button type="button" class="mi tqgo aisrc" data-act="aisrc" data-v="${k}"><span>${icn(ic)}</span><span>${t}<small>${sub}</small></span><span class="tqchev">›</span></button>`;
+  openSheet(`<h3>✨ Completar com IA · ${esc(a.name)}</h3><div class="help aistp">Etapa 1 de 2 · De onde a IA lê</div><div id="aiform">
+   ${row('novo','clip','Arquivo novo',app?'Print ou recibo da corrida, em foto ou PDF':'Voucher, passagem, reserva ou ingresso, em PDF ou foto')}
+   ${fl.length?row('stored','doc','Arquivo já guardado neste card',fl.length+(fl.length>1?' arquivos':' arquivo')+(nl?' · '+nl+(nl>1?' já lidos':' já lido'):'')):''}
+   ${aiNeed(a).length?row('web','globe','Sem arquivo','A IA só pesquisa na web o que falta no card'):''}
+   <div class="btns"><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`); }
+function aiFileRow(a,x,sid){ return `<label class="airow aifr"><input type="radio" name="aisid" value="${x.id}" data-act="aisid" data-v="${x.id}" ${x.id===sid?'checked':''}><div class="grow"><b>${esc(fileWho(x))}</b><span>${esc(fileTitle(x))}</span><small class="cur">${x.leit?'lido em '+dmy(x.leit.em):'ainda sem leitura'}</small></div><a class="aigo" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir ↗</a></label>`; }
+function aiRereadHTML(a,sid,re){ const x=sid&&(a.files||{})[sid]; if(!x) return `<div class="help">Escolha o arquivo que a IA vai ler.</div>`;
+  if(!x.leit) return `<div class="help">Este arquivo ainda não tem leitura guardada: a IA lê agora.</div>`;
+  const old=leitOld(x), on=re||old;
+  return `<label class="chkrow"><input type="checkbox" name="aireread" ${on?'checked':''}><span>Ler o arquivo de novo${on?'':' (sem marcar, usa a leitura de '+dmy(x.leit.em)+')'}</span></label>${old?`<div class="help">A leitura guardada é de ${dmy(x.leit.em)}, antes do padrão novo de ingressos e reservas, por isso já vem marcado.</div>`:''}`; }
+function aiStep2(){ const ctx=UI.aiCtx||{}; const a=S.acts[ctx.actId]; const src=UI.aiSrc||{}; if(!a) return; const app=a.cat==='app'; const fl=filesOf(a.files);
+  const web=`<label class="chkrow"><input type="checkbox" name="aiweb" ${app?'':'checked'}><span>Pesquisar na web o que faltar (fontes oficiais primeiro)</span></label>`;
+  let body='';
+  if(src.k==='novo') body=`<div class="field"><label>${app?'Print ou recibo da corrida (foto ou PDF)':'Voucher, passagem, reserva ou ingresso (PDF ou foto)'}</label><input type="file" id="aifile" accept="application/pdf,image/*"></div><div id="aidup"></div>${web}${canUpload()?`<label class="chkrow"><input type="checkbox" name="aikeep" checked><span>Guardar o arquivo no card (📎)</span></label>`:''}`;
+  else if(src.k==='stored'){ if(!(src.sid&&(a.files||{})[src.sid])) src.sid=fl.length===1?fl[0].id:'';
+    body=`<div class="aiflist">${fl.map(x=>aiFileRow(a,x,src.sid)).join('')}</div><div id="aire">${aiRereadHTML(a,src.sid,src.re)}</div>${web}`; }
+  else { const N=aiNeed(a); const emp=N.filter(k=>{ const c=aiCurrent(a,k); return c===''||c==null; });
+    body=`<div class="airow aineed"><div class="grow"><b>A IA vai procurar</b><span>${N.map(k=>esc(aiLabel(k,a.cat))+(emp.includes(k)?'':' <small class="cur">(confere o atual)</small>')).join(' · ')}</span></div></div>`; }
+  openSheet(`<h3>✨ Completar com IA · ${esc(a.name)}</h3><div class="help aistp">Etapa 2 de 2 · ${{novo:'Arquivo novo',stored:'Arquivo guardado',web:'Sem arquivo'}[src.k]||''}</div><div id="aiform">${body}
+   <div class="help">Nada é gravado antes da sua conferência. Campos já preenchidos não são trocados sem você marcar. Informação divergente entre fontes não é preenchida: vira pendência.</div>
+   <div class="btns"><button class="btn pri" data-act="airun">✨ Analisar</button><button class="btn" data-act="aiback">Voltar</button></div></div>`); }
+function aiDupCheck(){ const ctx=UI.aiCtx||{}; const a=S.acts[ctx.actId]; const box=$('#aidup'); const f=(($('#aifile')||{}).files||[])[0]; if(!a||!box) return;
+  const x=f&&filesOf(a.files).find(y=>y.nome===f.name&&(!y.size||y.size===f.size)); const k=$('#aiform [name="aikeep"]');
+  if(!x){ box.innerHTML=''; if(k&&k.dataset.dup){ k.checked=true; delete k.dataset.dup; } return; }
+  if(k&&k.checked){ k.checked=false; k.dataset.dup='1'; }
+  box.innerHTML=`<div class="aibad aidup"><b>Este arquivo já está guardado neste card</b><small>${esc(fileWho(x))} · ${esc(fileTitle(x))}. Desmarquei Guardar para não ficar repetido.</small><button class="btn" data-act="aisrc" data-v="stored:${x.id}">Reler o guardado</button></div>`; }
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='aifile') aiDupCheck(); });
 function aiSheet(actId,day){
-  const a=actId?S.acts[actId]:null; UI.aiCtx={actId:actId||'',day:day||UI.day}; setTimeout(()=>{ UI.aiPre=''; UI.aiReread=false; },0);
+  const a=actId?S.acts[actId]:null; UI.aiCtx={actId:actId||'',day:day||UI.day};
+  if(a){ const pre=UI.aiPre, re=UI.aiReread; UI.aiPre=''; UI.aiReread=false;
+    if(pre&&(a.files||{})[pre]){ UI.aiSrc={k:'stored',sid:pre,re:!!re}; return aiStep2(); }
+    UI.aiSrc=null; return aiStep1(); }
+  UI.aiSrc=null;
   openSheet(`<h3>✨ ${a?'Completar com IA · '+esc(a.name):'Criar card com IA'}</h3><div id="aiform">
    <div class="field"><label>${a&&a.cat==='app'?'Print ou recibo da corrida (foto ou PDF)':'Voucher, passagem, reserva, ingresso ou print da corrida (PDF ou foto, opcional)'}</label><input type="file" id="aifile" accept="application/pdf,image/*"></div>
-   ${a&&filesOf(a.files).length?`<div class="field"><label>Ou um arquivo já guardado neste card</label><select name="aistored"><option value="">Nenhum</option>${filesOf(a.files).map(x=>`<option value="${x.id}" ${UI.aiPre===x.id?'selected':''}>${esc(tipoInfo(FTIPOS,x.tipo)[2])} · ${esc(x.nome||'')}${x.leit?' · lido':''}</option>`).join('')}</select></div>
-   ${filesOf(a.files).some(x=>x.leit)?`<label class="chkrow"><input type="checkbox" name="aireread" ${UI.aiReread?'checked':''}><span>Ler de novo (sem marcar, usa a leitura já guardada do arquivo)</span></label>`:''}`:''}
    ${a?'':`<div class="field"><label>Ou só o nome do lugar (a IA pesquisa o resto)</label><input type="text" name="ainame" placeholder="Ex.: nome do restaurante e cidade"></div>
    <div class="field"><label>O que vocês vão fazer lá (opcional)</label><textarea name="aidet" rows="2" placeholder="Ex.: banho de cachoeira à tarde, ou só conhecer o mirante"></textarea><div class="help">Vai para os detalhes do card. A IA lê isto para sugerir o tipo.</div></div>
    <div class="field"><label>Categoria (se for só pelo nome)</label><select name="aicat"><option value="" selected>✨ A IA sugere, você confirma</option>${Object.entries(CAT).filter(([k])=>k!=='parada').map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>`}
@@ -3390,11 +3440,13 @@ function aiSheet(actId,day){
 }
 let AIRUN=0;
 async function aiRun(){
-  const r=$('#aiform'); const ctx=UI.aiCtx||{}; const file=($('#aifile').files||[])[0]||null;
-  const web=r.querySelector('[name="aiweb"]').checked; const keep=!!(r.querySelector('[name="aikeep"]')||{}).checked;
+  const r=$('#aiform'); const ctx=UI.aiCtx||{}; const SRC=ctx.actId?(UI.aiSrc||{}).k||'':''; const file=((($('#aifile')||{}).files)||[])[0]||null;
+  const web=SRC==='web'||!!(r.querySelector('[name="aiweb"]')||{}).checked; const keep=!!(r.querySelector('[name="aikeep"]')||{}).checked;
   const fTipo=(r.querySelector('[name="aiftipo"]')||{}).value||'', fWho=(r.querySelector('[name="aifwho"]')||{}).value||'';
   const nm=((r.querySelector('[name="ainame"]')||{}).value||'').trim(); const pcat=((r.querySelector('[name="aicat"]')||{}).value)||'';
-  const sid=((r.querySelector('[name="aistored"]')||{}).value)||''; const stored=!file&&sid&&ctx.actId?((S.acts[ctx.actId].files||{})[sid]||null):null;
+  const sid=SRC==='stored'?((r.querySelector('[name="aisid"]:checked')||{}).value||''):''; const stored=SRC==='stored'&&sid?((S.acts[ctx.actId].files||{})[sid]||null):null;
+  if(SRC==='novo'&&!file){ toast('Escolha o arquivo'); return; }
+  if(SRC==='stored'&&!stored){ toast('Escolha um arquivo guardado'); return; }
   if(!file&&!ctx.actId&&!nm){ toast('Escolha um arquivo ou digite um nome'); return; }
   if(file&&!(file.type==='application/pdf'||/^image\//.test(file.type))){ toast('Só PDF ou imagem'); return; }
   if(file&&file.size>15*1024*1024){ toast('Arquivo grande demais para a IA (máx. 15 MB)'); return; }
@@ -3410,7 +3462,7 @@ async function aiRun(){
       const known=ctx.actId?JSON.stringify({name:base.name,cat:base.cat,f:base.f,date:base.schedDate}):'';
       const reread=!!(r.querySelector('[name="aireread"]')||{}).checked; let saved=null;
       if(!file&&stored&&stored.leit&&!reread){ step('Usando a leitura guardada…'); try{ saved=await leitGet(sid); }catch(e){ console.warn('leitura',e); } }
-      if(saved&&saved.dados) doc=Object.assign({},saved.dados,{resumo:saved.resumo||'',texto:saved.texto||''});
+      if(saved&&saved.dados){ doc=Object.assign({},saved.dados,{resumo:saved.resumo||'',texto:saved.texto||''}); doc._from='leit:'+dmy(saved.em); }
       else { doc=jsonFrom(await AIX.read([{text:aiReadPrompt(ctx.actId?base.cat:'',known,ctx.actId?base:null)},(file?{inlineData:{mimeType:file.type,data:await fileB64(file)}}:await storedPart(stored))]));
         if(!file&&stored&&ctx.actId) leitSave(ctx.actId,sid,doc).catch(e=>console.warn('leitura',e)); }
       pnrFromCodes(doc,base.cat);
@@ -3426,11 +3478,7 @@ async function aiRun(){
     let entry='', chunks=[], webErr='';
     if(web&&base.name){
       const have=new Set(props.map(p=>p.k));
-      const WEBF={atracao:['hours','openDays','price','address'],refeicao:['cuisine','rating','priceRange','hours','address','phone'],hotel:['address','phone','checkin','checkout','parking'].concat(hkind(base.f)==='casa'?[]:['breakfast','breakfastHours','reception']),outro:['hours','address']};
-      if(ROUTE.includes(base.cat)&&!isBooked(base)&&!(base.f||{}).dur) WEBF[base.cat]=['dur'];
-      const need=(WEBF[base.cat]||[]).slice();
-      if(VENUE.includes(base.cat)){ need.push('openH','openX'); if(base.cat==='atracao') need.push('dur','ageFree','ageHalf'); }
-      const need2=[...new Set(need)].filter(k=>!have.has(k));
+      const need2=aiNeed(base).filter(k=>!have.has(k));
       if(need2.length){ step('Pesquisando na web…'); const tmp=Object.assign({},base,{id:ctx.actId||'__new'});
         try{ const w=await AIX.web(aiWebPrompt(tmp,need2)); entry=w.entry||''; chunks=w.chunks||[];
           (J=>{ aiTipo=(CLSAI.includes(base.cat)||base.catAuto)?(clsAiTipo(J,base)||aiTipo):aiTipo; return aiDecide(base,J,chunks); })(jsonFrom(w.text)).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
@@ -3439,7 +3487,7 @@ async function aiRun(){
     if(!aiTipo&&!doc&&(CLSAI.includes(base.cat)||base.catAuto)&&!web&&base.name){ step('Sugerindo o tipo…'); try{ aiTipo=clsAiTipo(jsonFrom(await AIX.read([{text:`Atividade de viagem: "${base.name}"${base.city?' em '+base.city:''}. `+clsAsk(base)+' Responda SÓ com JSON: {"tipo":{...}}'}])),base); }catch(e){ console.warn('tipo',e); } }
     if(!alive()) return;
     const pernas=!ctx.actId&&doc&&PERNC.includes(base.cat)?pernasOf(doc):null;
-    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,catAuto:!!base.catAuto,file:keep?file:null,ftipo:fTipo,fwho:fWho,pernas};
+    UI.aiRes={ctx,base,doc,props,entry,chunks,webErr,tipo:aiTipo,catAuto:!!base.catAuto,file:keep?file:null,ftipo:fTipo,fwho:fWho,pernas,stored:stored?Object.assign({id:sid},stored):null};
     aiReview();
   }catch(e){ console.error(e); if(!alive()) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="sheetclose">Fechar</button></div>`); }
 }
@@ -3470,8 +3518,24 @@ function aiGuessWho(R){
   const ids=new Set((d.codes||[]).map(c=>{ const t=matchTrav(c&&c.traveler); return t?t.id:''; }));
   const one=[...ids]; return ids.size===1&&one[0]?one[0]:'grupo';
 }
+/* v121: leituras antigas (antes da v117) trazem assento em seats e setor em f.sector: entram no padrão como Assento e Setor. */
+function aiOldLugar(D){ if(!D||D._tqn) return; const L=D.lugar=(D.lugar||[]).filter(x=>x);
+  if((D.seats||[]).length&&!L.some(x=>/assento|poltrona/i.test(x.t||''))) D.seats.filter(x=>x&&x.seat).forEach(x=>L.push({traveler:x.traveler||'',t:'Assento',v:String(x.seat)}));
+  if(D.f&&D.f.sector&&!L.some(x=>/setor/i.test(x.t||''))) L.push({traveler:'',t:'Setor',v:String(D.f.sector)}); }
+/* v121: cada linha de Ingressos e reservas comparada com o card: nova (marcada), já está (sem caixa) ou troca (desmarcada, mostra o atual). */
+function aiTqLines(R){ const a=R.base, D=R.doc||{}; if(!tqOn(a)) return null; const V=tqView(a); const who=n=>{ const t=matchTrav(n); return t?t.id:'grupo'; }; const wn=w=>w==='grupo'?'Grupo':trvName(w); const out=[];
+  const codesHave=new Set(V.det.map(d=>normV(d.v)).concat(V.ref&&V.ref.v?[normV(V.ref.v)]:[]));
+  if(D.ref&&D.ref.v){ const cur=V.ref&&V.ref.v; out.push({g:'ref',who:'grupo',t:String(D.ref.t||tqRefT(a)),v:String(D.ref.v),st:!cur?'novo':normV(cur)===normV(D.ref.v)?'igual':'troca',cur:cur||''}); }
+  (D.lugar||[]).filter(x=>x&&x.v&&x.t).forEach(x=>{ const w=who(x.traveler); const r=V.rows.find(y=>y.who===w&&lqNorm(y.t)===lqNorm(x.t)); out.push({g:'lugar',who:w,t:tqCap(x.t),v:String(x.v),st:!r?'novo':lqNorm(r.v)===lqNorm(x.v)?'igual':'troca',cur:r?r.v:'',rid:r&&r.id}); });
+  (D.codes||[]).filter(c=>c&&c.v).forEach(c=>{ const w=c.traveler?who(c.traveler):(matchTrav(D.holder)?matchTrav(D.holder).id:'grupo'); out.push({g:'code',who:w,t:tqCap(c.t)||(TICKETC.includes(a.cat)?'Nº do ingresso':'Código'),v:String(c.v),st:codesHave.has(normV(c.v))?'igual':'novo'}); });
+  (D.notas||[]).filter(x=>x&&x.v).forEach(x=>{ const w=who(x.traveler), t=String(x.t||'Observação'); const same=V.det.filter(d=>d.who===w&&lqNorm(d.t)===lqNorm(t));
+    const eq=same.find(d=>lqNorm(d.v)===lqNorm(x.v)); out.push({g:'nota',who:w,t,v:String(x.v),st:eq?'igual':same.length===1?'troca':'novo',cur:same.length===1?same[0].v:'',rid:same.length===1&&same[0].id}); });
+  out.forEach(l=>{ l.wn=l.g==='ref'?'Em destaque':wn(l.who); }); return out; }
+function aiTqHTML(L){ if(!L||!L.length) return ''; const nn=L.filter(l=>l.st==='novo').length, nt=L.filter(l=>l.st==='troca').length, ne=L.filter(l=>l.st==='igual').length;
+  const sub=[nn?nn+(nn>1?' novos':' novo'):'',nt?nt+(nt>1?' diferentes do card':' diferente do card'):'',ne?ne+' já no card':''].filter(Boolean).join(' · ');
+  return `<div class="xsec aitq"><h4>Ingressos e reservas</h4><div class="help" style="margin:-2px 0 4px">${sub}</div>${L.map((l,i)=>`<label class="airow${l.st==='igual'?' eq':''}">${l.st==='igual'?'<span class="aiph">✓</span>':`<input type="checkbox" name="aitq" value="${i}" ${l.st==='novo'?'checked':''}>`}<div class="grow"><b>${esc(l.wn)} · ${esc(l.t)}</b><span>${esc(l.v)}</span>${l.st==='troca'?`<small class="cur">no card: ${esc(l.cur)} · marque para trocar</small>`:l.st==='igual'?'<small class="cur">já está no card</small>':'<small class="src t0">📄 documento</small>'}</div></label>`).join('')}</div>`; }
 function aiReview(){
-  const R=UI.aiRes; const a=R.base; if(R.doc) tqNormDoc(R.doc); const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
+  const R=UI.aiRes; const a=R.base; if(R.doc&&tqOn(a)) aiOldLugar(R.doc); if(R.doc) tqNormDoc(R.doc); R.tqL=aiTqLines(R); const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
   const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
   const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
     return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
@@ -3479,11 +3543,12 @@ function aiReview(){
   const conflictHTML=bad.map(p=>`<div class="aibad"><b>⚠ ${esc(aiLabel(p.k,a.cat))}: fontes divergem</b>${p.all.slice(0,3).map(s=>`<small>${esc(aiShow(p.k,s.value))} · ${esc(s.site||host(s.url))}${s.date?' ('+esc(String(s.date).slice(0,7))+')':''}</small>`).join('')}</div>`).join('');
   openSheet(`<h3>✨ Conferir · ${esc(a.name||'novo card')}</h3><div id="aireview">
    ${R.webErr?`<div class="aibad"><b>⚠ A pesquisa na web falhou</b><small>${esc(R.webErr)}</small><small>O que veio do documento continua disponível abaixo.</small></div>`:''}
+   ${R.stored?`<div class="help aisrcl">📄 ${esc(fileWho(R.stored))} · ${esc(fileTitle(R.stored))} · ${R.doc&&R.doc._from?'leitura guardada de '+esc(R.doc._from.slice(5)):'lido agora'}</div>`:''}
    ${R.tipo||R.catAuto||R.pickOpen||R.pick?aiClsHTML(R):(R.ctx.actId?'':`<div class="help" style="margin:0 0 8px">Categoria: ${(CAT[a.cat]||CAT.outro).label}</div>`)}
    ${pernHTML(R)}
    ${aiRealHTML(R)}
    ${ok.length?ok.map((p,i)=>row(p,R.props.indexOf(p))).join(''):'<div class="help">Nenhuma informação confiável encontrada.</div>'}
-   ${(()=>{ const D=R.doc||{}; const tqL=[].concat(D.ref&&D.ref.v?[(D.ref.t||'Código')+': '+D.ref.v+' (à vista)']:[],(D.lugar||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v),codes.map(c=>(c.traveler||'Grupo')+' · '+(c.t?c.t+': ':'')+c.v),(D.notas||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v));
+   ${R.tqL?aiTqHTML(R.tqL):(()=>{ const D=R.doc||{}; const tqL=[].concat(D.ref&&D.ref.v?[(D.ref.t||'Código')+': '+D.ref.v+' (à vista)']:[],(D.lugar||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v),codes.map(c=>(c.traveler||'Grupo')+' · '+(c.t?c.t+': ':'')+c.v),(D.notas||[]).filter(x=>x&&x.v).map(x=>(x.traveler||'Grupo')+' · '+(x.t||'')+': '+x.v));
      return tqL.length?`<label class="airow"><input type="checkbox" name="aicodes" checked><div class="grow"><b>Ingressos e reservas (${tqL.length})</b><span>${tqL.map(esc).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''; })()}
    ${seatsD.length&&!tqOn(a)?`<label class="airow"><input type="checkbox" name="aiseats" checked><div class="grow"><b>Assentos (${seatsD.length})</b><span>${seatsD.map(x=>esc((x.traveler||'?')+': '+x.seat)).join('<br>')}</span><small class="src t0">📄 documento</small></div></label>`:''}
    ${aiPendL(R.doc).length?`<label class="airow"><input type="checkbox" name="aipend" checked><div class="grow"><b>Pendências</b><span>${aiPendL(R.doc).map(x=>`<em class="pty" style="--c:${PTY[x.k][1]}">${PTY[x.k][0]}</em> ${esc(x.t)}`).join('<br>')}</span><small class="src t0">📄 documento · entram em Pendências com origem IA</small></div></label>`:''}
@@ -3524,7 +3589,16 @@ function aiApply(){
   if(date&&a.cat!=='app'&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
   const cbox=root.querySelector('[name="aicodes"]');
-  if(cbox&&cbox.checked&&tqOn(a)){ const D=R.doc||{}; const V=tqView(a); const who=n=>{ const t=matchTrav(n)||(!n&&null); return t?t.id:'grupo'; }; const have=new Set(V.det.map(d=>normV(d.v)).concat(V.ref?[normV(V.ref.v)]:[]));
+  const tqSel=R.tqL?new Set([...root.querySelectorAll('[name="aitq"]:checked')].map(e=>+e.value)):null;
+  if(R.tqL&&tqSel.size){ const V=tqView(a);
+    R.tqL.forEach((l,i)=>{ if(!tqSel.has(i)) return; const id='q'+uid()+i;
+      if(l.g==='ref') V.ref={t:l.t,v:l.v};
+      else if(l.g==='lugar'){ const r=l.st==='troca'&&V.rows.find(y=>y.id===l.rid); if(r) r.v=l.v; else V.rows.push({id,who:l.who,t:l.t,v:l.v}); }
+      else { const d=l.st==='troca'&&V.det.find(y=>y.id===l.rid); if(d) d.v=l.v; else V.det.push({id,who:l.who,t:l.t,v:l.v}); } });
+    if(!(a.tq&&a.tq.ok)){ const bak={}; ['codes','code','codeTrav','sect'].forEach(k=>{ if(a[k]!=null){ bak[k]=a[k]; delete a[k]; } }); if(a.seat){ bak.seat=a.seat; delete a.seat; } if(a.f.sector){ bak.sector=a.f.sector; delete a.f.sector; } if(Object.keys(bak).length) a.tqBak=JSON.parse(JSON.stringify(bak)); }
+    a.tq=tqPack(V); }
+  else if(R.tqL){}
+  else if(cbox&&cbox.checked&&tqOn(a)){ const D=R.doc||{}; const V=tqView(a); const who=n=>{ const t=matchTrav(n)||(!n&&null); return t?t.id:'grupo'; }; const have=new Set(V.det.map(d=>normV(d.v)).concat(V.ref?[normV(V.ref.v)]:[]));
     if(D.ref&&D.ref.v&&!(V.ref&&V.ref.v)){ V.ref={t:String(D.ref.t||tqRefT(a)),v:String(D.ref.v)}; have.add(normV(D.ref.v)); }
     (D.lugar||[]).filter(x=>x&&x.v&&x.t).forEach((x,i)=>{ const w=who(x.traveler); const r=V.rows.find(y=>y.who===w&&lqNorm(y.t)===lqNorm(x.t)); if(r) r.v=String(x.v); else V.rows.push({id:'q'+uid()+'l'+i,who:w,t:tqCap(x.t),v:String(x.v)}); });
     (D.codes||[]).filter(c=>c&&c.v&&!have.has(normV(c.v))).forEach((c,i)=>{ have.add(normV(c.v)); const w=c.traveler?who(c.traveler):(matchTrav(D.holder)?matchTrav(D.holder).id:'grupo'); V.det.push({id:'q'+uid()+'c'+i,who:w,t:tqCap(c.t)||(TICKETC.includes(a.cat)?'Nº do ingresso':'Código'),v:String(c.v)}); });
@@ -5133,7 +5207,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v120';
+const APP_VER='v121';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -6177,6 +6251,9 @@ document.addEventListener('click',e=>{
     case 'aiopen': aiSheet(id); break;
     case 'ainew': aiSheet(null,day); break;
     case 'airun': aiRun(); break;
+    case 'aisrc': { const [k,sid]=String(v).split(':'); UI.aiSrc={k,sid:sid||'',re:false}; aiStep2(); break; }
+    case 'aisid': if(UI.aiSrc){ UI.aiSrc.sid=v; const a=S.acts[(UI.aiCtx||{}).actId]; const b=$('#aire'); if(a&&b) b.innerHTML=aiRereadHTML(a,v,false); } break;
+    case 'aiback': aiStep1(); break;
     case 'aitsel': if(UI.aiRes) UI.aiRes.tsel=v; break;
     case 'aitpick': if(UI.aiRes){ UI.aiRes.pickOpen=!UI.aiRes.pickOpen; aiClsRedraw(); } break;
     case 'aitpc': if(UI.aiRes){ UI.aiRes.pick={cat:v,sub:''}; UI.aiRes.tsel='pick'; aiClsRedraw(); } break;
