@@ -3020,11 +3020,15 @@ function dayText(iso){
    Distância: a pé e carro pela malha viária real (OSRM/FOSSGIS); avião, trem e barco em linha reta. */
 const GEOV=2;
 /* Chave da coordenada: carro p (retirada) / d (devolução); transporte a (chegada, quando se sai dele); o resto m. */
-function geoKey(a,p,side){ if(p&&(p.ev==='port'||p.ev==='aboard')) return 'r'+p.day; if(a.cat==='carro') return (p&&evOf(a,pidOf(p),p)==='end')?'d':'p'; if(side==='out'&&ROUTE.includes(a.cat)&&(a.f||{}).to) return 'a'; return 'm'; }
+function geoKey(a,p,side){ if(p&&(p.ev==='port'||p.ev==='aboard')) return 'r'+p.day; if(a.cat==='carro') return (p&&evOf(a,pidOf(p),p)==='end')?'d':'p'; const f=a.f||{};
+  /* v128: desembarque do cruzeiro no porto de desembarque; passeio com ponto de chegada; Uber só com o endereço do destino. */
+  if(isCruise(a)&&f.desPort&&p&&evOf(a,pidOf(p),p)==='end') return 'd';
+  if(side==='out'&&(ROUTE.includes(a.cat)&&(f.to||(a.cat==='app'&&f.toAddr))||a.cat==='passeio'&&f.to)) return 'a'; return 'm'; }
 function geoCity(a,p){ return a.city||dayPlace((p&&p.day)||firstDay(a.id)||trip().start).city||trip().city||''; }
 function geoQ(a,p,k){ k=k||geoKey(a,p); const f=a.f||{}; const fix=(a.geofix||{})[k]; if(fix) return fix; if(k[0]==='r'&&a.route){ const r=a.route[k.slice(1)]||{}; return [r.addr,r.city].filter(Boolean).join(', '); } if(a.cat==='parada') return f.address||''; const city=geoCity(a,p);
   if(a.cat==='carro') return (k==='d'?(f.dropoff||f.pickup):f.pickup)||(a.mapq&&a.mapq!=='-'?a.mapq:'')||'';
-  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:a.cat==='app'&&f.toAddr?f.toAddr:String(f.to);
+  if(k==='d'&&a.cat==='hotel') return f.desPort||f.address||'';
+  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:a.cat==='app'&&f.toAddr?f.toAddr:a.cat==='passeio'?(String(f.to)+(city&&!nrm(f.to).includes(nrm(city))?' '+city:'')):String(f.to);
   if(a.cat==='voo') return f.from?('Aeroporto '+f.from):'';
   if(a.cat==='app'&&f.fromAddr) return f.fromAddr;
   if(ROUTE.includes(a.cat)) return f.from?(f.from+(city&&!String(f.from).includes(city)?' '+city:'')):'';
@@ -3096,6 +3100,7 @@ function metroKind(a){ const v=nrm((a.f||{}).kind||''); if(!v) return 'metro'; i
 const LEGC={};
 function hav(A,B){ const R=6371, r=x=>x*Math.PI/180; const dl=r(B.lat-A.lat), dn=r(B.lng-A.lng); const h=Math.sin(dl/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 /* Cada trecho é o deslocamento por terra entre dois pontos (o voo, o trem etc. já são o ponto). */
+const carOut=m=>!!m&&m.kind==='pl'&&m.a.cat==='carro'&&evOf(m.a,m.pid,m.p)==='start';
 function legMode(stored,A,B){ if(stored) return stored; if(A&&B&&hav(A,B)<1.2) return 'pe'; return 'carro'; }
 /* Rotas calculadas ficam salvas na viagem (meta.routes), valendo para todos os aparelhos.
    A chave é feita das coordenadas (4 casas, ~11 m) e do modal: mudou o endereço, a ordem dos pontos ou o modal,
@@ -3141,7 +3146,7 @@ function dayEnds(iso){ const i=DAYS.findIndex(d=>d.iso===iso); const prev=i>0?DA
     e=h?stayN(h,'Chegada'):tr?{kind:'transito',lab:'Chegada',name:'Noite em trânsito',sub:'O dia termina a bordo'}:{kind:'vazio',lab:'Chegada',name:'Hospedagem desta noite não definida',sub:'Cadastre a hospedagem para fechar o dia'}; }
   return {s,e}; }
 function dayNodes(iso,look){
-  const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost); const {s,e}=dayEnds(iso); const ls=legStore(iso);
+  const nf=nfOn(); const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost&&!(nf&&isNaoFeita(p))); const {s,e}=dayEnds(iso); const ls=legStore(iso);
   const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p); if(a.cat==='parada'&&!(a.f||{}).address) return; if(isCruise(a)&&ev==='mid') return;
     /* Voo, trem, ônibus, barco: um ponto na saída e outro na chegada, ligados pelo próprio trecho. */
     if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)&&(ev==='start'||ev==='')&&(a.f||{}).to){ N.push({kind:'pl',pid,p,a,act:a.id,part:'dep'}); N.push({kind:'pl',pid,p,a,act:a.id,part:'arr'}); }
@@ -3159,7 +3164,7 @@ function legMiss(n,side){ if(shipSide(n)) return ''; if(n.kind==='vazio'||(n.kin
   const a=n.kind==='pl'?n.a:S.acts[n.act]; if(!a) return ''; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; }
 function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; } const {N,gIn,gOut}=r; const out={};
   N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; if(n.kind!=='pl'||m.kind!=='pl'||n.part==='arr'||m.pid===n.pid||shipSide(m)||shipSide(n)) return;
-    const A=gOut(m), B=gIn(n); const stored=n.p.mode; const van=!stored&&m.part==='arr'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
+    const A=gOut(m), B=gIn(n); const stored=n.p.mode; const van=!stored&&m.part==='arr'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
     const lg=A&&B?legGet(A,B,md):null; const mi=legMiss(n,'in'), mo=legMiss(m,'out');
     out[n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out'}; }); return out; }
 const LEGK={pe:'outros',carro:'comb',van:'uber',taxi:'uber',onibus:'publico',metro:'publico',bonde:'publico',telef:'publico',aviao:'aereo',trem:'pass',barco:'pass'};
@@ -3168,9 +3173,9 @@ function legExp(iso,pid){ return (((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{})[l
 const legName=n=>n.part==='arr'?'Chegada · '+((n.a.f||{}).to||n.a.name):n.a.name;
 const CONXC=['trem','onibus','maritimo','metro','voo'];
 const stNorm=v=>lqNorm(v).replace(/\b(estacao|stazione|gare|bahnhof|hbf|centrale|central|centro|station|terminal|porto|port|rodoviaria)\b/g,'').replace(/[^a-z0-9]+/g,'');
-function conxOf(x){ const m=x.from, n=x.to; if(!m||!n||!m.a||!n.a) return null; if(!CONXC.includes(m.a.cat)||!CONXC.includes(n.a.cat)) return null;
+function conxOf(x){ const m=x.from, n=x.to; if(!m||!n||!m.a||!n.a) return null; if(!CONXC.includes(m.a.cat)||m.a.cat!==n.a.cat) return null; /* v128: conexão só no mesmo tipo de transporte */
   const fa=m.a.f||{}, fb=n.a.f||{}; const A=stNorm(fa.to), B=stNorm(fb.from); if(!A||!B||!(A===B||A.includes(B)||B.includes(A))) return null;
-  const arr=hhmmMin(fa.arr), dep=hhmmMin((n.p&&n.p.time)||fb.dep); const gap=arr!=null&&dep!=null?(dep-arr+1440)%1440:null; const fq=fb.svc==='regular'&&fb.freq?+String(fb.freq).replace(/\D+/g,''):0;
+  const ao=arrOf(fa), arr=ao?hhmmMin(ao.t):null, dep=hhmmMin((n.p&&n.p.time)||fb.dep); const gap=arr!=null&&dep!=null?(dep-arr+1440)%1440:null; const fq=fb.svc==='regular'&&fb.freq?+String(fb.freq).replace(/\D+/g,''):0;
   return {st:fb.from||fa.to,gap,dep:(n.p&&n.p.time)||fb.dep||'',fq,free:fb.svc==='regular'}; }
 function legLiHTML(iso,L,pid){ const x=L&&L[pid]; if(!x) return ''; const md=x.md;
   { const cx=conxOf(x); if(cx) return `<li class="tleg"><div class="tlt"></div><button class="legb conx" style="--c:var(--c-${x.to.a.cat})" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Conexão"><span class="ico" aria-hidden="true">⏱</span><span><b>Conexão em ${esc(cx.st)}</b>${cx.gap!=null?` · ${fmtD(cx.gap)} até ${cx.free?'o primeiro que passa, ':''}às ${esc(cx.dep)}`:''}${cx.fq?` · passa a cada ${cx.fq} min`:''}</span></button></li>`; } const lb=(MODES.find(m=>m[0]===md)||[0,'Carro'])[1]; const ex=legExp(iso,pid);
@@ -3219,7 +3224,7 @@ function metroSheet(iso,refresh){
       h+=`<div class="msg rtl" style="height:${gap}px"><span class="tm"></span><span class="ln"><i style="background:${CAT[n.a.cat].color}"></i></span><span class="d"><span class="rmd" style="--k:${CAT[n.a.cat].color}">${ico(n.a.cat)} ${lb}</span><em>${km!=null?fkm(km):''}${km!=null&&mn?' · ':''}${mn?fmn(mn):''}${km==null&&!mn?'localizando aeroportos…':''}</em></span></div>`; }
     else if(i&&(shipSide(N[i-1])||shipSide(n))) h+=`<div class="msg mship" style="height:30px"><span class="tm"></span><span class="ln"><i style="background:var(--c-hotel)"></i></span><span class="d"><em>a bordo, sem trajeto</em></span></div>`;
     else if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
-      const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
+      const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
       const lg=(A&&B)?legGet(A,B,md):null; if(lg) tot+=lg.km;
       const gap=lg?Math.round(14+20*Math.log(1+lg.km)):30; const ms=missOf(m,'out')||missOf(n,'in');
       const why=ms|| (!A||!B?'localizando…':'calculando…');
@@ -3875,16 +3880,16 @@ function tdGroup(a){ if(a.cat==='hotel') return 'hos'; if(ROUTE.includes(a.cat)|
 function tdData(iso){ const tv=travelers();
   return ticketItems(iso,placements(iso)).map(x=>{ const a=x.a; const fl=filesOf(a.files); const stay=a.cat==='hotel'||a.cat==='carro'; const f=a.f||{};
     const ev=stay?(x.lab||''):''; const mid=stay&&(ev===EVL[a.cat].mid);
-    let time=(x.p&&x.p.time)||''; if(stay) time=ev==='Check-in'?f.checkin||time:ev==='Check-out'?f.checkout||time:ev==='Retirada'?f.pickupTime||time:ev==='Devolução'?f.dropoffTime||time:'';
+    let time=(x.p&&x.p.time)||''; let lim=''; if(stay){ const rt=ev==='Check-in'?f.checkin:ev==='Check-out'?f.checkout:ev==='Retirada'?f.pickupTime:ev==='Devolução'?f.dropoffTime:''; if(mid) time=''; else if(!time) time=rt||''; else if(rt&&rt!==time) lim=(ev==='Check-out'?'até ':ev==='Check-in'?'a partir de ':'reserva ')+rt; }
     let ref=null, det=[], rows=[];
     if(tqOn(a)){ const V0=tqView(a), V=tqVis(V0); ref=V0.ref&&V0.ref.v?V0.ref:null; det=V.det; rows=V.rows; }
     else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
-    return {a,pid:x.pid,time,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
+    return {a,pid:x.pid,time,lim,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
   }).sort((x,y)=>(x.mid?1:0)-(y.mid?1:0)||(x.time||'99').localeCompare(y.time||'99'));
 }
 function tdPick(x,w){ if(!w) return x; const per=x.per.filter(q=>q.t.id===w); if(x.fl.length&&!x.gF.length&&!per.length) return null; return Object.assign({},x,{per,det:x.det.filter(d=>d.who===w||d.who==='grupo')}); }
 const tdC=x=>(CAT[x.a.cat]||CAT.outro).color;
-function tdHead(x){ return `<button type="button" class="tdh" data-act="goto" data-pid="${x.pid}"><span class="tdi" style="--c:${tdC(x)}">${ico(x.a.cat)}</span><b>${esc(x.a.name)}</b><span class="tdt">${esc([x.ev,x.time].filter(Boolean).join(' · '))}</span><span class="tdgo">${icn('chev')}</span></button>`; }
+function tdHead(x){ return `<button type="button" class="tdh" data-act="goto" data-pid="${x.pid}"><span class="tdi" style="--c:${tdC(x)}">${ico(x.a.cat)}</span><b>${esc(x.a.name)}</b><span class="tdt">${esc([x.ev,x.time,x.lim].filter(Boolean).join(' · '))}</span><span class="tdgo">${icn('chev')}</span></button>`; }
 function tdLugar(x){ return x.gR.length?`<div class="tdl">${x.gR.map(r=>`<span><small>${esc(r.t)}</small> ${esc(r.v)}</span>`).join('')}</div>`:''; }
 function tdFiles(x){ const o=[]; const tr=w=>Object.assign({id:w},(S.meta.travelers||{})[w]);
   x.gF.forEach(f=>o.push(`<a class="tdf" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(f,'act',x.a.id))}"><span class="tqg">${icn('fam')}</span><span class="tdft"><b>${esc(fileTitle(f))}</b><small>Grupo</small></span><i>↗</i></a>`));
@@ -3927,7 +3932,7 @@ function places(){ const m=(trip().places)||{}; return Object.entries(m).filter(
 /* v87: o período mais curto que contém o dia (Canela 25–26 vence Gramado da viagem inteira). */
 function plSpan(x){ const a=x.start||'0000-01-01', b=x.end||'9999-12-31'; return (Date.parse(b)-Date.parse(a))||0; }
 function placeAt(iso){ return places().filter(x=>(!x.start||x.start<=iso)&&(!x.end||iso<=x.end)).sort((a,b)=>plSpan(a)-plSpan(b))[0]||null; }
-function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(nc){ const k=cityName(nc).toLowerCase(); const m=places().find(x=>cityName(x.city).toLowerCase()===k&&x.lat!=null); return m?Object.assign({},m,{id:'night',city:nc}):{id:'night',city:nc}; } const p=placeAt(iso); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
+function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(!nc&&typeof cruiseOf==='function'){ const cz=cruiseOf(iso); const r=cz&&routeDay(cz.a,iso); if(r&&r.k==='mar') return {id:'mar',city:''}; } if(nc){ const k=cityName(nc).toLowerCase(); const m=places().find(x=>cityName(x.city).toLowerCase()===k&&x.lat!=null); return m?Object.assign({},m,{id:'night',city:nc}):{id:'night',city:nc}; } const p=placeAt(iso); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
 /* v88: roteiro do cruzeiro por dia (a.route[iso] = {k:'porto'|'mar', city, addr, arr, aboard, dep, tender}). Embarque e desembarque vêm do check-in e do check-out. */
 const LOCKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
 function cruiseStay(a){ return stays().find(x=>x.a.id===a.id)||null; }
@@ -4591,8 +4596,8 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
   const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
   const y=m=>Math.round((m-T0)*PX); const H=Math.max(y(T1),...T.map(x=>y(x.st)+Math.max(PCMIN,Math.round((x.dur||0)*PX))))+12; UI.psc={T0,T1,PX};
   const LGS=dayLegs(d.iso); const G=planGaps(it,LGS); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
-  const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
-  let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
+  const busy=F.reduce((s,x)=>s+Math.max(0,Math.min(x.st+(x.dur||0),1440)-Math.max(x.st,0)),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
+  let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last%1440)}${last>1440?' (+1)':''} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
   h+=`<div class="pscale" style="height:${H}px">`;
   for(let t=T0;t<=T1;t+=60){ if((t/60)%2&&PX<.8) continue; h+=`<div class="phr" style="top:${y(t)}px"><span>${String(Math.floor(t/60)%24).padStart(2,'0')}h</span></div>`; }
   h+=`<div class="prail"></div>`;
@@ -4917,7 +4922,7 @@ function continuity(){
   /* chega numa cidade e dorme em outra (sem carro alugado no dia; bate-volta não conta) */
   DAYS.forEach(d=>{ const st=stayAt(d.iso)[0]; if(!st) return; if(carOn(d.iso)) return;
     const L=LG.filter(l=>l.arrDay===d.iso&&l.arr!=null); if(!L.length) return; const last=L.reduce((m,l)=>l.arr>m.arr?l:m);
-    const A=geoOf(last.a,Object.assign({},last.p,{ev:'end'})), H=geoOf(st.a,st.stP[1]); if(!A||!H||A.miss||H.miss) return;
+    const A=geoOf(last.a,last.p,'out'), H=geoOf(st.a,st.stP[1]); if(!A||!H||A.miss||H.miss) return;
     const km=hav(A,H); if(km>60) add(d.iso,`Chega com ${last.a.name} a ${Math.round(km)} km de ${st.a.name}, onde dorme. Falta um deslocamento?`); });
   return W.sort((x,y)=>x.day.localeCompare(y.day));
 }
@@ -5217,12 +5222,12 @@ const nfOn=()=>{ const t=trip(); return tripStatus(t)==='done'&&!!t.end&&todayIS
 function resStats(){ const r={fam:{},tk:{},hotel:new Set(),nights:0}; RESF.forEach(f=>r.fam[f[0]]=[0,0]);
   /* v104: fixas contam por card do dia; sugestões e opções contam uma vez por atividade, e só se ela não for fixa ou feita em outro dia. */
   const fixA=new Set(), sugA={};
-  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
+  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||a.cat==='parada'||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
     if(r.fam[fk]){ if(resDone(p)){ r.fam[fk][0]++; fixA.add(a.id); } else (sugA[fk]=sugA[fk]||new Set()).add(a.id); } else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&resFix(p)){ /* v106: cada passagem fixa num dia conta 1 (ida e volta = 2); carro alugado conta 1 por aluguel */ if(a.cat==='carro') (r.car=r.car||new Set()).add(a.id); else { const k=tkKind(a); r.tk[k]=(r.tk[k]||0)+1; } } });
   if(r.car) r.tk.carro=r.car.size;
   Object.entries(sugA).forEach(([fk,S2])=>{ S2.forEach(id=>{ if(!fixA.has(id)) r.fam[fk][1]++; }); });
   /* Atividade da lista que não está em nenhum dia conta como sugestão da viagem. */
-  Object.values(S.acts).forEach(a=>{ const fk=famOf(a.cat); if(a.active===false||!r.fam[fk]) return; if(actPlacements(a.id).some(([,p])=>DAYS.some(d=>d.iso===p.day))) return; r.fam[fk][1]++; });
+  Object.values(S.acts).forEach(a=>{ const fk=famOf(a.cat); if(a.active===false||a.cat==='parada'||!r.fam[fk]) return; if(actPlacements(a.id).some(([,p])=>DAYS.some(d=>d.iso===p.day))) return; r.fam[fk][1]++; });
   r.nights=DAYS.filter(d=>stayAt(d.iso).length).length; return r; }
 function resumoHTML(){ const v=UI.resv||'b'; return `<div class="seg rsg"><button class="${v==='b'?'on g':''}" data-act="resv" data-v="b">Mapa detalhado</button><button class="${v==='a'?'on g':''}" data-act="resv" data-v="a">Bilhete resumido</button></div>`+(v==='a'?resumoA():resumoB()); }
 function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=!hideMoney(); const fim=nfOn();
@@ -5261,7 +5266,7 @@ function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideM
   return `<div class="rbp"><div class="h"><span>VOYAGER · CARTÃO DE EMBARQUE</span><span>${esc(tripCode())}</span></div>
   <div class="rt"><div><b>${esc(cod(home))}</b><small>${esc(home)}</small></div><span class="ar"></span>${icn('st_trip')}<span class="ar"></span><div style="text-align:right"><b>${esc(cod(dest))}</b><small>${esc(dest)}</small></div></div>
   <div class="gr"><div><small>EMBARQUE</small><b>${fmtDM(T.start)}</b></div><div><small>RETORNO</small><b>${fmtDM(T.end)}</b></div><div><small>DURAÇÃO</small><b>${DAYS.length} DIAS</b></div><div><small>VIAJANTES</small><b>${tv||'—'}</b></div><div><small>TRANSPORTES</small><b>${nv}</b>${TKC.length?`<span class="rtk">${TKC.map(c=>`<span title="${esc(MODEV[c][2])}">${modeIco(c)}${R.tk[c]}</span>`).join('')}</span>`:''}</div><div><small>NOITES</small><b>${R.nights}</b></div></div>
-  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> sugest${R.fam[fk][1]===1?'ão':'ões'}</small>`:''}</div>`).join('')}</div>
+  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> ${nfOn()?'não feita'+(R.fam[fk][1]===1?'':'s'):'sugest'+(R.fam[fk][1]===1?'ão':'ões')}</small>`:''}</div>`).join('')}</div>
   ${money?`<button class="tt" data-act="extrato"><span><small>TOTAL DA VIAGEM${B?' · SALDO '+fmtBRL(B.saldo):''}</small><br><b>${fmtBRL(TT.total)}</b></span>${svgI('m9 6 6 6-6 6')}</button>`:''}</div>`; }
 /* v109: menu Informações gerais com ícone de linha, resumo de uma linha e seta (aprovado: I6). */
 const INFO_IC={despesas:'receipt',resumo:'st_trip',custos:'coin',viajantes:'users',issues:'search'};
@@ -5467,7 +5472,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v127';
+const APP_VER='v128';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5874,7 +5879,9 @@ const EARLY_DEF={voo:120,onibus:30,trem:30,maritimo:30};
 const EARLY_OPT={voo:[60,90,120,150,180],onibus:[0,15,30,45,60],trem:[0,15,30,45,60],maritimo:[0,15,30,45,60,90,120]};
 const EARLY_ACT=[0,15,30,45,60,90,120];
 const earlyOn=a=>!!a&&!EVL[a.cat]&&!LOCALT.includes(a.cat);
-function earlyMin(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); return EARLY_DEF[a.cat]||0; }
+function earlyMin(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); if((a.f||{}).svc==='regular') return 0; /* v128: linha regular sem reserva pega o primeiro que passa */
+  if(a.cat==='maritimo'&&p){ const f=a.f||{}, t=hm(p.time||f.dep||''); const L=[f.checkinBy,f.vcheck].map(v=>hm(String(v||''))).filter(v=>v!=null&&t!=null&&v<t); if(L.length) return Math.max(EARLY_DEF.maritimo,t-Math.min(...L)); }
+  return EARLY_DEF[a.cat]||0; }
 /* Check-in, retirada e devolução também ocupam tempo (decisão de 17/12): padrão editável no card. Check-out não pede. */
 function evDurMin(a,p,ev){ ev=ev||evOf(a,pidOf(p),p); if(ev==='mid') return 0; return p&&p.dur>0?+p.dur:0; }
 /* Rótulo do horário marcado no card ("Chegar 08:00 · Voo 10:00") */
@@ -6136,6 +6143,8 @@ function timeLabel(cat,ev){ if(cat==='app') return 'Início'; if(ROUTE.includes(
 function timeOf(a,ev,p){ const f=a.f||{}; const ok=v=>/^\d{1,2}:\d{2}$/.test(String(v||''))?String(v).padStart(5,'0'):''; if(ROUTE.includes(a.cat)) return ok(f.dep); if(a.cat==='carro') return ok(ev==='end'?f.dropoffTime:f.pickupTime); if(a.sched==='time'&&a.schedDone&&(!p||!a.schedDate||p.day===a.schedDate)) return ok(a.schedTime); return ''; }
 const isoAdd=(iso,n)=>{ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+/* v128: ao mudar o transporte de dia, a data de chegada anda junto (mesma diferença de dias). */
+function arrShift(a,from,to,upd){ const f=(a&&a.f)||{}; if(!a||!ROUTE.includes(a.cat)||from===to||!/^\d{4}-\d{2}-\d{2}$/.test(f.arrDate||'')) return; upd['acts.'+a.id+'.f.arrDate']=isoAdd(f.arrDate,dayDiff(from,to)); }
 function arrOff(f,day){ const v=String((f||{}).arrDate||''); if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&day) return Math.max(0,Math.min(2,dayDiff(day,v))); if(/\+ ?2|2 dias/i.test(v)) return 2; if(v) return 1; return 0; }
 /* v76: passos de 5 min (fstep), um campo só de Duração (com "Aplicar sugestão") e Chegar antes. */
 const fstepHTML=(name,val,big)=>`<div class="fstep" data-for="${name}">${big?'<button type="button" data-act="fstep" data-d="-30">−30</button>':''}<button type="button" data-act="fstep" data-d="-5">−5</button><b>${esc(val||'--:--')}</b><button type="button" data-act="fstep" data-d="5">+5</button>${big?'<button type="button" data-act="fstep" data-d="30">+30</button>':''}</div>`;
@@ -6626,7 +6635,7 @@ document.addEventListener('click',e=>{
     case 'move': incOpen(S.plan[pid].act,{mode:'move',pid}); break;
     case 'dup': incOpen(S.plan[pid].act,{mode:'dup',pid}); break;
     case 'unhide': { const upd={}; hiddenPlacements(day).forEach(([k])=>upd['plan.'+k+'.keep']=true); if(Object.keys(upd).length) commit(upd); break; }
-    case 'moveto': { const p=S.plan[pid]; const np=Object.assign({},p,{day}); np.order=computeOrder(day,np,pid); closeSheet(); UI.day=day; saveUI(); commit({['plan.'+pid]:np}); toast('Movido para '+dayShort(day)); break; }
+    case 'moveto': { const p=S.plan[pid]; const np=Object.assign({},p,{day}); np.order=computeOrder(day,np,pid); closeSheet(); UI.day=day; saveUI(); const mu={['plan.'+pid]:np}; arrShift(S.acts[p.act],p.day,day,mu); commit(mu); toast('Movido para '+dayShort(day)); break; }
     case 'dupto': { const p=S.plan[pid]; const a=S.acts[p.act]; closeSheet(); UI.day=day; saveUI();
       if(EVL[a.cat]&&(UI.addEnd===pid||day>p.day)){ UI.addEnd=null; if(!p.ev) commit({['plan.'+pid+'.ev']:'start'}); addPlace(p.act,day,{role:'fixo',slot:'',time:evTime(a,'end'),tag:'',ev:'end'}); toast(EVL[a.cat].end+' em '+dayShort(day)); break; }
       addPlace(p.act,day,{role:p.role,slot:p.slot,time:p.time,tag:p.tag}); toast('Repetido em '+dayShort(day)); break; }
