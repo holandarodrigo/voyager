@@ -939,6 +939,36 @@ ul.cons{margin:6px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}ul.con
 .cpill .cpv code{font-size:14px;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}
 .cpill .cpv small{font-size:10.5px;font-weight:700;color:var(--muted)}
 .cpill .cpo{display:flex;align-items:center;padding:0 10px;font-size:17px;text-decoration:none;border-left:1.5px solid var(--line);background:color-mix(in srgb,var(--c,#4ade80) 22%,transparent);min-width:44px;justify-content:center}
+.tdsum{font-size:12.5px;color:var(--muted);margin:-2px 0 4px}
+.tdpp{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;scrollbar-width:none}.tdpp::-webkit-scrollbar{display:none}
+.tdpp button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:17px;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+.tdpp button:first-child{padding:0 12px}
+.tdpp button.on{background:var(--ink);color:var(--snow);border-color:var(--ink)}
+.tdsec{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.tdsh{display:flex;align-items:center;gap:7px;margin:0;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tdsh .ico{width:15px;height:15px}
+.tdsh em,.tdfold em{font-style:normal;font-size:10.5px;min-width:18px;height:18px;border-radius:9px;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:0}
+.tdc{border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--c) 4%,transparent)}
+.tdh{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14.5px;min-width:0}
+.tdh b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tdi{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);flex:none}
+.tdi .ico{width:14px;height:14px}
+.tdt{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tdgo{display:inline-flex;color:var(--muted);opacity:.7}.tdgo .ico{width:14px;height:14px}
+.tdl{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;padding-left:32px;margin-top:-4px}
+.tdl small{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tdfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tdf{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 8px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink);text-decoration:none;min-width:0}
+.tdf.off{background:transparent;border:1px dashed var(--line)}
+.tdft{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15}
+.tdft b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdft small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdf i{font-style:normal;font-size:12px;opacity:.75;color:var(--c)}
+.tdnone{font-size:12.5px;color:var(--muted);padding-left:32px}
+.tdct{padding:2px}
+.tdref code{font-weight:800!important}
+.tdfold{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px dashed var(--line)}
+.tdfold>.ico{width:15px;height:15px;color:var(--muted)}
 .tkrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tkchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--c,var(--line));background:color-mix(in srgb,var(--c,#888) 16%,transparent);color:inherit;text-decoration:none;font-size:13px}
 .tkchip.grp{border-style:dashed}
@@ -3653,13 +3683,47 @@ function ticketItems(iso,list){
   (list||placements(iso)).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(p.role==='opc'&&!p.done) return; add(a,pid,p,p.time||''); });
   return out;
 }
-function ticketsSheet(iso){
-  const L=ticketItems(iso,placements(iso));
-  const h=L.map(x=>{ const cat=CAT[x.a.cat]||CAT.outro; const lbl=CODELBL[x.a.cat]||'Código'; const f=x.a.f||{};
-    const meta=[x.lab, tqOn(x.a)?tqSum(x.a):(f.sector?'Setor: '+f.sector:''), x.booked?(ROUTE.includes(x.a.cat)||TICKETC.includes(x.a.cat)?'✔ Comprado':'✔ Reservado'):''].filter(Boolean).join(' · ');
-    return `<div class="tk"><h4><span style="--c:${cat.color};display:inline-flex">${ico(x.a.cat)}</span>${esc(x.a.name)}</h4><div class="meta">${esc(meta)}</div>${x.codes.map((c,i)=>`${c.t&&(i===0||x.codes[i-1].t!==c.t)?`<div class="cgt" style="margin-top:6px">${esc(c.t)}</div>`:''}<div class="cl"><code>${esc(c.v)}</code>${codeWho(c)?`<span class="who">${esc(codeWho(c))}</span>`:''}<button class="btn" data-act="copytxt" data-v="${esc(c.v)}" aria-label="Copiar ${esc(lbl)}">📋</button></div>`).join('')||'<div class="help">Sem código registrado.</div>'}${filesOf(x.a.files).map(fx=>fileRow(fx,FTIPOS,'fdel',x.a.id)).join('')}${x.a.hint?`<div class="help" style="margin-top:6px">${esc(x.a.hint)}</div>`:''}<div class="btns" style="margin-top:6px"><button class="btn" data-act="goto" data-pid="${x.pid}">Abrir card</button></div></div>`; }).join('');
-  openSheet(`<h3 data-back="tix">🎟 Ingressos e reservas · ${dayShort(iso)}</h3>${h||'<div class="empty">Nada com código ou reserva neste dia.</div>'}`);
+/* v122: Ingressos do dia. Arquivos em primeiro lugar, por tipo (Ingressos, Reservas, Transporte, Hospedagem) e por atividade;
+   um botão por arquivo com foto e nome; filtro por viajante no topo; códigos e detalhes recolhidos em cada atividade;
+   hotel e carro nos dias do meio numa linha recolhida no fim. Baixar, renomear e excluir ficam no card. */
+const TD_G={tra:['Transporte','bp'],tix:['Ingressos','tix'],res:['Reservas','doc'],hos:['Hospedagem','home']};
+function tdGroup(a){ if(a.cat==='hotel') return 'hos'; if(ROUTE.includes(a.cat)||a.cat==='carro') return 'tra'; if(TICKETC.includes(a.cat)) return 'tix'; return 'res'; }
+function tdData(iso){ const tv=travelers();
+  return ticketItems(iso,placements(iso)).map(x=>{ const a=x.a; const fl=filesOf(a.files); const stay=a.cat==='hotel'||a.cat==='carro'; const f=a.f||{};
+    const ev=stay?(x.lab||''):''; const mid=stay&&(ev===EVL[a.cat].mid);
+    let time=(x.p&&x.p.time)||''; if(stay) time=ev==='Check-in'?f.checkin||time:ev==='Check-out'?f.checkout||time:ev==='Retirada'?f.pickupTime||time:ev==='Devolução'?f.dropoffTime||time:'';
+    let ref=null, det=[], rows=[];
+    if(tqOn(a)){ const V0=tqView(a), V=tqVis(V0); ref=V0.ref&&V0.ref.v?V0.ref:null; det=V.det; rows=V.rows; }
+    else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
+    return {a,pid:x.pid,time,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
+  }).sort((x,y)=>(x.mid?1:0)-(y.mid?1:0)||(x.time||'99').localeCompare(y.time||'99'));
 }
+function tdPick(x,w){ if(!w) return x; const per=x.per.filter(q=>q.t.id===w); if(x.fl.length&&!x.gF.length&&!per.length) return null; return Object.assign({},x,{per,det:x.det.filter(d=>d.who===w||d.who==='grupo')}); }
+const tdC=x=>(CAT[x.a.cat]||CAT.outro).color;
+function tdHead(x){ return `<button type="button" class="tdh" data-act="goto" data-pid="${x.pid}"><span class="tdi" style="--c:${tdC(x)}">${ico(x.a.cat)}</span><b>${esc(x.a.name)}</b><span class="tdt">${esc([x.ev,x.time].filter(Boolean).join(' · '))}</span><span class="tdgo">${icn('chev')}</span></button>`; }
+function tdLugar(x){ return x.gR.length?`<div class="tdl">${x.gR.map(r=>`<span><small>${esc(r.t)}</small> ${esc(r.v)}</span>`).join('')}</div>`:''; }
+function tdFiles(x){ const o=[]; const tr=w=>Object.assign({id:w},(S.meta.travelers||{})[w]);
+  x.gF.forEach(f=>o.push(`<a class="tdf" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(f,'act',x.a.id))}"><span class="tqg">${icn('fam')}</span><span class="tdft"><b>${esc(fileTitle(f))}</b><small>Grupo</small></span><i>↗</i></a>`));
+  x.per.forEach(q=>{ const sub=q.R.map(r=>r.t+' '+r.v).join(' · '); const nm=esc(q.t.nome.split(' ')[0]);
+    if(q.F.length) q.F.forEach(f=>o.push(`<a class="tdf" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(f,'act',x.a.id))}">${avaHTML(tr(q.t.id),26)}<span class="tdft"><b>${nm}</b><small>${esc(fileTitle(f))}${sub?' · '+esc(sub):''}</small></span><i>↗</i></a>`));
+    else o.push(`<span class="tdf off">${avaHTML(tr(q.t.id),26)}<span class="tdft"><b>${nm}</b><small>${esc(sub)}</small></span></span>`); });
+  return o.length?`<div class="tdfs">${o.join('')}</div>`:'<div class="tdnone">Sem arquivo</div>'; }
+function tdCodes(x){ const n=(x.ref?1:0)+x.det.length; if(!n) return ''; UI.tdOpen=UI.tdOpen||new Set(); const on=UI.tdOpen.has(x.a.id);
+  let h=`<button type="button" class="tqt tdct ${on?'on':''}" data-act="tdtog" data-id="${x.a.id}"><span>Códigos e detalhes</span><em>${n}</em>${icn(on?'chevu':'chevd')}</button>`;
+  if(on){ const ws=[...new Set(x.det.map(d=>d.who))]; const cp=v=>`<code>${esc(v)}</code><button type="button" class="tqdc" data-act="copytxt" data-v="${esc(v)}" aria-label="Copiar">${icn('copy')}</button>`;
+    h+=`<div class="tqd">${x.ref?`<div class="tqdr tdref"><small>${esc(x.ref.t)}</small>${cp(x.ref.v)}</div>`:''}${ws.map(w=>`<div class="tqdg"><div class="tqdh">${w==='grupo'?icn('fam')+'Grupo':avaHTML(Object.assign({id:w},(S.meta.travelers||{})[w]),20)+esc(trvName(w))}</div>${x.det.filter(d=>d.who===w).map(d=>`<div class="tqdr"><small>${esc(d.t)}</small>${tqIsCode(d.v,d.t)?cp(d.v):`<span>${esc(d.v)}</span>`}</div>`).join('')}</div>`).join('')}</div>`; }
+  return h; }
+const tdCard=x=>`<div class="tdc" style="--c:${tdC(x)}">${tdHead(x)}${tdLugar(x)}${tdFiles(x)}${tdCodes(x)}</div>`;
+function ticketsSheet(iso){ UI.tdDay=iso; const w=UI.tdWho&&((S.meta.travelers||{})[UI.tdWho])?UI.tdWho:''; const tv=travelers();
+  const D0=tdData(iso), D=D0.map(x=>tdPick(x,w)).filter(Boolean); const L=D.filter(x=>!x.mid), M=D.filter(x=>x.mid);
+  const gs=[]; L.forEach(x=>{ if(!gs.includes(x.g)) gs.push(x.g); });
+  const pills=tv.length>1?`<div class="tdpp"><button type="button" class="${w?'':'on'}" data-act="tdwho" data-v="">Todos</button>${tv.map(t=>`<button type="button" class="${w===t.id?'on':''}" data-act="tdwho" data-v="${t.id}">${avaHTML(t,20)}${esc(t.nome.split(' ')[0])}</button>`).join('')}</div>`:'';
+  const nf=D.reduce((s,x)=>s+x.gF.length+x.per.reduce((k,q)=>k+q.F.length,0),0);
+  const sum=D.length?`<div class="tdsum">${nf} arquivo${nf===1?'':'s'} em ${D.length} atividade${D.length===1?'':'s'}${nf?' · toque para abrir':''}</div>`:'';
+  const h=gs.map(g=>{ const X=L.filter(x=>x.g===g); return `<section class="tdsec"><h4 class="tdsh">${icn(TD_G[g][1])}${TD_G[g][0]}<em>${X.length}</em></h4>${X.map(tdCard).join('')}</section>`; }).join('');
+  const fo=!!UI.tdFold; const fold=M.length?`<section class="tdsec"><button type="button" class="tdfold ${fo?'on':''}" data-act="tdfold"><span class="tdi" style="--c:var(--c-hotel)">${icn('home')}</span><span class="tdft"><b>Hospedagem e carro</b><small>${M.map(x=>esc(x.a.name)).join(' · ')}</small></span><em>${M.reduce((s,x)=>s+x.gF.length+x.per.reduce((k,q)=>k+q.F.length,0),0)}</em>${icn(fo?'chevu':'chevd')}</button>${fo?M.map(tdCard).join(''):''}</section>`:'';
+  openSheet(`<h3 data-back="tix">${icn('tix')} Ingressos do dia · ${dayShort(iso)}</h3>${pills}${sum}${h+fold||`<div class="empty">${w?'Nada de '+esc(trvName(w))+' neste dia.':'Nada com arquivo, código ou reserva neste dia.'}</div>`}`); }
+function tdRe(){ const sh=$('#sheet'); const y=sh?sh.scrollTop:0; ticketsSheet(UI.tdDay); if(sh) sh.scrollTop=y; }
 /* ----- Rota do dia no Google Maps ----- */
 function stopQuery(a,p){
   if(a.mapq==='-') return '';
@@ -5207,7 +5271,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v121';
+const APP_VER='v122';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -6166,6 +6230,9 @@ document.addEventListener('click',e=>{
     case 'placesave': { const r=$('#placeform'); const pid2=r.dataset.id||('c'+uid()); const q=n=>r.querySelector(`[name="${n}"]`).value.trim(); if(!q('city')){ toast('Informe a cidade'); break; } const la=parseFloat(q('lat').replace(',','.')), lo=parseFloat(q('lon').replace(',','.')); const o={city:q('city'),start:q('start'),end:q('end')}; if(isFinite(la)&&isFinite(lo)){ o.lat=la; o.lon=lo; if(q('admin1')) o.admin1=q('admin1'); if(q('country')) o.country=q('country'); if(q('tz')) o.tz=q('tz'); } closeSheet(); commit({['meta.trip.places.'+pid2]:o}); toast('Cidade salva'); break; }
     case 'placedel': if(confirm('Excluir esta cidade?')){ closeSheet(); commit({['meta.trip.places.'+id]:DEL}); } break;
     case 'tickets': ticketsSheet(day); break;
+    case 'tdwho': UI.tdWho=v||''; tdRe(); break;
+    case 'tdtog': { UI.tdOpen=UI.tdOpen||new Set(); UI.tdOpen.has(id)?UI.tdOpen.delete(id):UI.tdOpen.add(id); tdRe(); break; }
+    case 'tdfold': UI.tdFold=!UI.tdFold; tdRe(); break;
     case 'tqtog': { UI.tqOpen=UI.tqOpen||new Set(); UI.tqOpen.has(id)?UI.tqOpen.delete(id):UI.tqOpen.add(id); render(); break; }
     case 'tqsheet': UI.tqN=null; tqSheet(id,v||''); break;
     case 'tqrow': tqRowSheet(id,v); break;
