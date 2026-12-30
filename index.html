@@ -3316,7 +3316,7 @@ function aiLabel(k,cat){ const f=(FIELDS[cat]||[]).find(x=>x[0]===k); if(f) retu
 /* Níveis de fonte. 1 = oficial; 2 = plataforma com dados do próprio estabelecimento; 3 = imprensa e guias; 4 = blogs, fóruns e o resto. */
 const SRC_T2=['google.com','maps.google','g.page','goo.gl','tripadvisor','booking.com','airbnb','expedia','hoteis.com','hotels.com','decolar','thefork','sympla','ingresso.com','eventim','bileto','eleventickets','getyourguide','civitatis','viator','kayak','skyscanner','latam.com','voegol','voeazul','movida','localiza','unidas'];
 const SRC_T3=['gzh.','gauchazh','g1.globo','globo.com','folha.uol','estadao','cnnbrasil','uol.com.br','terra.com.br','melhoresdestinos','viagemeturismo','quatrorodas','viajenaviagem','lonelyplanet','fodors','timeout','nytimes'];
-const SRC_T1_HINT=['.gov.br','.gov','prefeitura','turismo.','visit'];
+const SRC_T1_HINT=['.gov.br','.gov','prefeitura','turismo.','visit','comune.'];
 const SRC_NAME={1:'Oficial',2:'Plataforma',3:'Imprensa/guia',4:'Blog/fórum'};
 function host(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return String(u||'').replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]; } }
 const AI_GENW=['museu','museus','museo','musei','museum','museums','parque','parco','park','hotel','igreja','chiesa','church','palacio','palazzo','castelo','castello','castle','torre','tower','teatro','theatre','theater','restaurante','ristorante','restaurant','basilica','catedral','cathedral','jardim','garden','galeria','galleria','gallery','tickets','ticket','tours','city','centro','praca','piazza'];
@@ -3499,13 +3499,14 @@ function aiWebExtra(a,X){ if(!X.isNew) return ''; const P=AIPILL.filter(p=>(X.pi
 "det": frases curtas para os detalhes do card, em português, cada uma começando pelo rótulo e dois-pontos.${P.length?' Uma frase para cada item: '+P.map(p=>`${p[1]} (${p[2]})`).join('; ')+'.':''} Inclua no máximo uma frase a mais, com o rótulo "Atenção", só se algo afetar a viagem (obra, fechamento, regra de roupa, reserva obrigatória). Sem links, sem preços repetidos, sem frases genéricas.`; }
 /* v124: compara o que cada fonte diz no formato do campo (horas, idades, valores). Mesma informação em outro idioma não diverge. */
 function aiTimes(v){ const s=String(v||'').toLowerCase().replace(/a\.m\./g,'am').replace(/p\.m\./g,'pm'); const out=[];
-  s.replace(/(\d{1,2})(?:[:h.](\d{2}))?\s*(am|pm)?/g,(m,h,mi,ap)=>{ if(!mi&&!ap) return m; let H=+h; if(ap==='pm'&&H<12) H+=12; if(ap==='am'&&H===12) H=0; if(H<24&&(!mi||+mi<60)) out.push(String(H).padStart(2,'0')+':'+(mi||'00')); return m; });
+  s.replace(/(\d{1,2})(?:([:h.])(\d{2})?)?\s*(am|pm)?/g,(m,h,sp,mi,ap)=>{ if(!mi&&!ap&&sp!=='h') return m; let H=+h; if(ap==='pm'&&H<12) H+=12; if(ap==='am'&&H===12) H=0; if(H<24&&(!mi||+mi<60)) out.push(String(H).padStart(2,'0')+':'+(mi||'00')); return m; });
   return [...new Set(out)].sort().join(','); }
 function aiCanon(k,v){ if(v==null||v==='') return '';
-  if(k==='openH'){ if(typeof v==='object'){ const H=aiOH(v); const K=Object.keys(H).sort(); if(K.length) return K.map(d=>d+'='+H[d]).join(';'); } return 'T'+aiTimes(typeof v==='object'?JSON.stringify(v):v); }
-  if(k==='hours'||k==='openX') return 'T'+aiTimes(typeof v==='object'?JSON.stringify(v):v);
-  if(k==='ageFree'||k==='ageHalf'){ const t=String(v).toLowerCase(); const n=t.match(/\d{1,2}/g); if(!n) return ''; const m=Math.max(...n.map(Number)); return String(/below|under|abaixo|menores? de|menos de|younger than|sotto i|inferior/.test(t)&&n.length===1?m-1:m); }
-  if(k==='price'||k==='priceRange'){ const n=String(v).replace(/(\d)\.(\d{3})\b/g,'$1$2').replace(/(\d),(\d{1,2})\b/g,'$1.$2').match(/\d+(?:\.\d+)?/g); return n?[...new Set(n.map(Number))].sort((x,y)=>x-y).join('|'):''; }
+  const TT=x=>{ const t=aiTimes(typeof x==='object'?JSON.stringify(x):x); return t?'T'+t:''; }; /* v129: texto sem horário não conta como valor */
+  if(k==='openH'){ if(typeof v==='object'){ const H=aiOH(v); const K=Object.keys(H).sort(); if(K.length) return K.map(d=>d+'='+H[d]).join(';'); } return TT(v); }
+  if(k==='hours'||k==='openX') return TT(v);
+  if(k==='ageFree'||k==='ageHalf'){ const t=String(v).toLowerCase().replace(/\d{1,2}\s*(meses|m[eê]s|months?|mesi|mois)\b/g,''); const n=t.match(/\d{1,2}/g); if(!n) return ''; const m=Math.max(...n.map(Number)); return String(/below|under|abaixo|menores? de|menos de|younger than|sotto i|inferior/.test(t)&&n.length===1?m-1:m); }
+  if(k==='price'||k==='priceRange'){ const n=String(v).replace(/(\d)\.(\d{3})\b/g,'$1$2').replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d{1,2})\b/g,'$1.$2').match(/\d+(?:\.\d+)?/g); return n?[...new Set(n.map(Number))].sort((x,y)=>x-y).join('|'):''; }
   return normV(v); }
 const AI_FREE=/\b(gr[aá]tis|gratuit[oa]|free|gratuito|libre)\b/i;
 function aiDecide(a,raw,chunks){
@@ -3638,7 +3639,7 @@ async function aiFind(){ const N=aiNewRead(); const file=((($('#aifile')||{}).fi
     UI.aiCand=L; if(L.length===1){ UI.aiNew.pick=L[0]; return aiRun(); } aiNew2(); }
   catch(e){ console.error(e); if(MY!==AIRUN) return; openSheet(`<h3>✨ Não deu certo</h3><div class="help">${esc(aiErr(e))}</div><div class="btns"><button class="btn" data-act="ainew1">Voltar</button></div>`); } }
 function aiNew2(){ const L=UI.aiCand||[], N=UI.aiNew||{};
-  const st=c=>{ const t=c.site?srcTier({site:host(c.site)},c.name):0; return c.site?`<small class="src t${t}">${esc(SRC_NAME[t]||'')} · ${esc(host(c.site))}</small>`:''; };
+  const st=c=>{ const t=c.site?srcTier({site:host(c.site)},c.name):0; return c.site?`<small class="src t${t}">${t<4?esc(SRC_NAME[t]||'')+' · ':'site: '}${esc(host(c.site))}</small>`:''; };
   openSheet(`<h3>✨ É este lugar?</h3><div class="help aistp">Passo 2 de 3 · ${L.length?`Achei ${L.length} com esse nome${N.city?' em '+esc(N.city):''}`:'Não achei um lugar com esse nome'}</div><div id="aicand">
    ${L.map((c,i)=>`<label class="airow"><input type="radio" name="aicd" value="${i}" ${i===0?'checked':''}><div class="grow"><b>${esc(c.name)}</b><span>${esc([c.tipo,c.city].filter(Boolean).join(' · '))}</span>${c.address?`<small class="cur">📍 ${esc(c.address)}</small>`:''}${st(c)}</div></label>`).join('')}</div>
    <button type="button" class="mi tqgo" data-act="ainew1"><span>${icn('search')}</span><span>Nenhum destes<small>Buscar de novo com outro nome ou cidade</small></span><span class="tqchev">›</span></button>
@@ -3694,7 +3695,7 @@ async function aiRun(){
           aiDecide(base,J,chunks).filter(d=>need2.includes(d.k)).forEach(d=>props.push(Object.assign(d,{from:'web'}))); }
         catch(we){ console.error(we); if(!alive()) return; webErr=aiErr(we); } }
     }
-    if(PK&&PK.address&&!props.some(p=>p.k==='address')) props.push({k:'address',value:PK.address,src:{site:host(PK.site||''),url:'',tier:PK.site?srcTier({site:host(PK.site)},PK.name):4},from:'web'});
+    if(PK&&PK.address&&!props.some(p=>p.k==='address')) props.push({k:'address',value:PK.address,src:{site:host(PK.site||''),url:'',tier:PK.site?srcTier({site:host(PK.site)},PK.name):4},from:'web',pick:true});
     if(!aiTipo&&!doc&&(CLSAI.includes(base.cat)||base.catAuto)&&!web&&base.name){ step('Sugerindo o tipo…'); try{ aiTipo=clsAiTipo(jsonFrom(await AIX.read([{text:`Atividade de viagem: "${base.name}"${base.city?' em '+base.city:''}. `+clsAsk(base)+' Responda SÓ com JSON: {"tipo":{...}}'}])),base); }catch(e){ console.warn('tipo',e); } }
     if(!alive()) return;
     const pernas=!ctx.actId&&doc&&PERNC.includes(base.cat)?pernasOf(doc):null;
@@ -3747,9 +3748,9 @@ function aiTqHTML(L){ if(!L||!L.length) return ''; const nn=L.filter(l=>l.st==='
   return `<div class="xsec aitq"><h4>Ingressos e reservas</h4><div class="help" style="margin:-2px 0 4px">${sub}</div>${L.map((l,i)=>`<label class="airow${l.st==='igual'?' eq':''}">${l.st==='igual'?'<span class="aiph">✓</span>':`<input type="checkbox" name="aitq" value="${i}" ${l.st==='novo'?'checked':''}>`}<div class="grow"><b>${esc(l.wn)} · ${esc(l.t)}</b><span>${esc(l.v)}</span>${l.st==='troca'?`<small class="cur">no card: ${esc(l.cur)} · marque para trocar</small>`:l.st==='igual'?'<small class="cur">já está no card</small>':'<small class="src t0">📄 documento</small>'}</div></label>`).join('')}</div>`; }
 function aiReview(){
   const R=UI.aiRes; const a=R.base; if(R.doc&&tqOn(a)) aiOldLugar(R.doc); if(R.doc) tqNormDoc(R.doc); R.tqL=aiTqLines(R); const multi=R.pernas&&R.pernas.L.length>1; const ok=R.props.filter(p=>!p.conflict&&!(multi&&(PERNK.includes(p.k)||p.k==='name'||p.k==='city'))&&!(a.cat==='app'&&(p.k==='time'||(p.k==='date'&&R.ctx.actId)||(aiReal(R)&&aiCurrent(a,'dep')&&['dep','arr','dur'].includes(p.k))||String(aiCurrent(a,p.k))===String(p.value)))), bad=R.props.filter(p=>p.conflict);
-  const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.same>1?' · '+p.same+' fontes dizem o mesmo':''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
-  const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const chk=!p.weak&&(cur===''||cur==null||p.from==='doc'&&!R.ctx.actId);
-    return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
+  const srcTag=p=>{ const s=p.src||{}; if(p.from==='doc') return '<small class="src t0">📄 documento</small>'; if(p.pick&&s.tier>=4) return `<small class="src t3">lugar escolhido${s.site?' · '+esc(s.site):''}</small>`; return `<small class="src t${s.tier}">${SRC_NAME[s.tier]||''} · ${esc(s.site||host(s.url))}${s.date?' · '+esc(String(s.date).slice(0,7)):''}${p.same>1?' · '+p.same+' fontes dizem o mesmo':''}${p.old?' · antiga':''}${s.unverified?' · não confirmada':''}</small>`; };
+  const row=(p,i)=>{ const cur=aiCurrent(a,p.k); const same=!R.ctx.actId&&cur!==''&&cur!=null&&normV(cur)===normV(p.value); const chk=!p.weak&&(cur===''||cur==null||same||p.from==='doc'&&!R.ctx.actId);
+    return `<label class="airow"><input type="checkbox" name="aip" value="${i}" ${chk?'checked':''}><div class="grow"><b>${esc(aiLabel(p.k,a.cat))}</b><span>${esc(aiShow(p.k,p.value))}</span>${srcTag(p)}${cur!==''&&cur!=null&&!same?`<small class="cur">atual: ${esc(aiShow(p.k,cur))}</small>`:''}</div></label>`; };
   const codes=(R.doc&&R.doc.codes||[]).filter(c=>c&&c.v); const seatsD=(R.doc&&R.doc.seats||[]).filter(x=>x&&x.seat);
   const conflictHTML=bad.map(p=>`<div class="aibad"><b>⚠ ${esc(aiLabel(p.k,a.cat))}: fontes divergem</b>${p.all.slice(0,3).map(s=>`<small>${esc(aiShow(p.k,s.value))} · ${esc(s.site||host(s.url))}${s.date?' ('+esc(String(s.date).slice(0,7))+')':''}</small>`).join('')}</div>`).join('');
   const covH=R.cover&&COVER[R.cover.v]&&(!R.ctx.actId||!a.cover)?`<label class="airow"><input type="checkbox" name="aicover" checked><div class="grow"><b>Cobertura</b><span>${COVER[R.cover.v][0]} ${COVER[R.cover.v][1]}</span><small class="src t3">${esc(R.cover.why||'pesquisa na web')}</small>${a.cover&&a.cover!==R.cover.v?`<small class="cur">atual: ${esc(COVER[a.cover][1])}</small>`:''}</div></label>`:'';
@@ -3891,7 +3892,7 @@ function aiSrcHTML(a){ const L=Object.entries(a.src||{}); if(!L.length) return '
 function ticketItems(iso,list){
   const seen=new Set(), out=[];
   const add=(a,pid,p,lab)=>{ if(seen.has(a.id)) return; const codes=getCodes(a); const booked=a.buy==='done'||((a.sched==='date'||a.sched==='time')&&a.schedDone);
-    if(!codes.length&&!booked&&!filesOf(a.files).length) return; seen.add(a.id); out.push({a,pid,p,codes,lab,booked}); };
+    if(!codes.length&&!booked&&!filesOf(a.files).length&&!tkReg(a)) return; seen.add(a.id); out.push({a,pid,p,codes,lab,booked}); };
   stayActs(iso,['hotel','carro']).forEach(x=>add(x.a,x.pid,x.p,x.lab));
   (list||placements(iso)).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(p.role==='opc'&&!p.done) return; add(a,pid,p,p.time||''); });
   return out;
@@ -3901,13 +3902,22 @@ function ticketItems(iso,list){
    hotel e carro nos dias do meio numa linha recolhida no fim. Baixar, renomear e excluir ficam no card. */
 const TD_G={tra:['Transporte','bp'],tix:['Ingressos','tix'],res:['Reservas','doc'],hos:['Hospedagem','home']};
 function tdGroup(a){ if(a.cat==='hotel') return 'hos'; if(ROUTE.includes(a.cat)||a.cat==='carro') return 'tra'; if(TICKETC.includes(a.cat)) return 'tix'; return 'res'; }
+/* v129: lugares de cada pessoa no transporte, com os mesmos rótulos do card (Vagão, Leito, Poltrona, Cabine, Cama, trechos da baldeação). */
+function paxRows(a){ const tv=travelers(), f=a.f||{}, c=a.cat, reg=f.svc==='regular'&&c!=='voo', seat=a.seat||{}, car=a.car||{}, ls=a.ls||{}, R=[];
+  tv.forEach(t=>{ const add=(l,v)=>{ if(v!=null&&String(v).trim()) R.push({who:t.id,t:l,v:String(v)}); };
+    if(c==='trem'){ if(reg) return; const LG=legsInfo(a); if(LG.length>1&&LG.length<=3) LG.forEach((x,i)=>add('Trecho '+(i+1),(ls[t.id]||{})['l'+i]));
+      else { const bed=['leito4','leito6','cabine','mini'].includes(f.acc); add('Vagão',car[t.id]||f.coach); add(bed?'Leito':'Assento',seat[t.id]); } }
+    else if(c==='onibus'){ if(!reg) add('Poltrona',seat[t.id]); }
+    else if(c==='maritimo'){ if(f.acc==='cabine'){ add('Cabine',car[t.id]||f.cabin); add('Cama',seat[t.id]); } else if(f.acc==='poltrona') add('Poltrona',seat[t.id]); }
+    else add('Assento',seat[t.id]); });
+  return R; }
 function tdData(iso){ const tv=travelers();
   return ticketItems(iso,placements(iso)).map(x=>{ const a=x.a; const fl=filesOf(a.files); const stay=a.cat==='hotel'||a.cat==='carro'; const f=a.f||{};
     const ev=stay?(x.lab||''):''; const mid=stay&&(ev===EVL[a.cat].mid);
     let time=(x.p&&x.p.time)||''; let lim=''; if(stay){ const rt=ev==='Check-in'?f.checkin:ev==='Check-out'?f.checkout:ev==='Retirada'?f.pickupTime:ev==='Devolução'?f.dropoffTime:''; if(mid) time=''; else if(!time) time=rt||''; else if(rt&&rt!==time) lim=(ev==='Check-out'?'até ':ev==='Check-in'?'a partir de ':'reserva ')+rt; }
     let ref=null, det=[], rows=[];
     if(tqOn(a)){ const V0=tqView(a), V=tqVis(V0); ref=V0.ref&&V0.ref.v?V0.ref:null; det=V.det; rows=V.rows; }
-    else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
+    else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); if(ROUTEF.includes(a.cat)){ if(ref&&(a.f||{}).svc==='regular'&&a.cat!=='voo') ref.t='Bilhete'; paxRows(a).forEach(r=>rows.push(r)); } else { const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); } }
     return {a,pid:x.pid,time,lim,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
   }).sort((x,y)=>(x.mid?1:0)-(y.mid?1:0)||(x.time||'99').localeCompare(y.time||'99'));
 }
@@ -5504,7 +5514,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v128';
+const APP_VER='v129';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5861,11 +5871,11 @@ function menuSheet(pid){
 }
 function moveSheet(pid,mode){
   const p=S.plan[pid], a=S.acts[p.act]; const ae=mode==='dup'&&UI.addEnd===pid&&EVL[a.cat];
-  const rows=DAYS.filter(d=>!ae||d.iso>p.day).map(d=>{
+  const rows=DAYS.filter(d=>!ae||d.iso>p.day||(a.cat==='carro'&&d.iso===p.day)).map(d=>{ /* v129: carro pode voltar no mesmo dia */
     const v=avail(a,d.iso); const n=placements(d.iso).length;
     const tag=v==='ok'?'<span class="chip ok">✓ Abre</span>':v==='closed'?'<span class="chip bad">⛔ Fechado</span>':v==='maybe'?'<span class="chip maybe">❓ Confirmar</span>':'<span class="chip mute">sem restrição conhecida</span>';
     const mis=a.schedDone&&a.schedDate&&a.schedDate!==d.iso?`<span class="chip bad">⚠ reserva em ${fmtDM(a.schedDate)}</span>`:'';
-    return `<button class="mi" data-act="${mode==='dup'?'dupto':'moveto'}" data-pid="${pid}" data-day="${d.iso}" ${d.iso===p.day&&mode!=='dup'?'disabled style="opacity:.4"':''}><span><b style="font-family:var(--serif);font-weight:var(--serifw)">${WD[d.wd]} ${d.n}</b></span><span style="flex:1"><small>${esc(dayTitle(d))} · ${n} atividades</small><div class="chips" style="margin-top:4px">${tag}${mis}</div></span></button>`;
+    return `<button class="mi" data-act="${mode==='dup'?'dupto':'moveto'}" data-pid="${pid}" data-day="${d.iso}" ${d.iso===p.day&&mode!=='dup'?'disabled style="opacity:.4"':''}><span><b style="font-family:var(--serif);font-weight:var(--serifw)">${WD[d.wd]} ${d.n}</b></span><span style="flex:1"><small>${ae&&d.iso===p.day?'No mesmo dia da retirada':esc(dayTitle(d))+' · '+n+' atividades'}</small><div class="chips" style="margin-top:4px">${tag}${mis}</div></span></button>`;
   }).join('');
   openSheet(ae?`<h3>${esc(EVL[a.cat].end)}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">Em que dia é ${a.cat==='carro'?'a devolução':'o check-out'}? Se ainda não sabe, feche: fica o botão ＋ ${esc(EVL[a.cat].end)} no card e a pendência.</div>${rows}`:`<h3>${mode==='dup'?'Repetir':'Mover'}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">${esc(a.f.openDays||'')}</div>${rows}`);
 }
@@ -6082,9 +6092,9 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   if(cat==='app'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${AKIND.map(([v,t])=>`<option value="${v}" ${appKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='metro'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${MKIND.map(([v,t])=>`<option value="${v}" ${metroKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='hotel'&&k==='kind') return `<div class="field"><label>${l}</label><div class="opts">${HKIND.map(([v,t])=>`<label style="--c:var(--c-hotel)"><input type="radio" name="f_kind" value="${v}" ${hkind(f)===v?'checked':''}>${v==='cruzeiro'?SHIPI:v==='hotel'?ico('hotel'):''}${t}</label>`).join('')}</div>${hkind(f)==='cruzeiro'&&ACTID_EDIT?`<button type="button" class="btn" style="margin-top:8px" data-act="routeopen" data-id="${ACTID_EDIT}">${SHIPI} Roteiro do cruzeiro</button>`:''}</div>`;
-  return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['coach','cabin','cabinType'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
+  return `<div class="field" ${cat==='hotel'&&HK[k]?`data-hk="${HK[k]}"`:''} ${['coach','cabin','cabinType'].includes(k)&&['onibus','trem','maritimo'].includes(cat)?'data-sv="reserva"':''}${cat==='maritimo'&&['cabin','cabinType'].includes(k)?' data-acc="cabine"':''}><label>${l}</label><input type="text" name="f_${k}" value="${esc(f[k]||'')}"></div>`; }).join(''); }
 let ACTID_EDIT='';
-function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ const reg=!!(sv&&sv.value==='regular'); x.style.display=(x.dataset.sv==='regular')===reg?'':'none'; }); const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; { const ce=r.querySelector('[name="cat"]:checked'); const isApp=!!ce&&ce.value==='app'; r.querySelectorAll('[data-appx]').forEach(x=>{ x.style.display=isApp&&v!=='transfer'?'none':''; }); } r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
+function syncHK(){ const r=$('#editform'); if(!r) return; const sv=r.querySelector('[name="f_svc"]'); r.querySelectorAll('[data-sv]').forEach(x=>{ const reg=!!(sv&&sv.value==='regular'); x.style.display=(x.dataset.sv==='regular')===reg?'':'none'; }); { const ac=r.querySelector('[name="f_acc"]'); r.querySelectorAll('[data-acc]').forEach(x=>{ if(x.style.display!=='none'&&!(ac&&ac.value===x.dataset.acc)) x.style.display='none'; }); } const s=r.querySelector('[name="f_kind"]:checked')||r.querySelector('select[name="f_kind"]'); const v=s?s.value:''; { const ce=r.querySelector('[name="cat"]:checked'); const isApp=!!ce&&ce.value==='app'; r.querySelectorAll('[data-appx]').forEach(x=>{ x.style.display=isApp&&v!=='transfer'?'none':''; }); } r.querySelectorAll('[data-hk]').forEach(x=>{ const L=x.dataset.hk.split(','); x.style.display=(v?L.includes(v):!L.includes('cruzeiro'))?'':'none'; });
   const cz=v==='cruzeiro'; [['f_checkin_a','Check-in a partir de','Embarque até'],['f_checkout_a','Check-out até','Desembarque a partir de']].forEach(([n,a,b])=>{ const i=r.querySelector(`[name="${n}"]`); const l=i&&i.closest('.field')&&i.closest('.field').querySelector('label'); if(l) l.textContent=cz?b:a; });
   const al=r.querySelector('[name="aloc"]'); const afl=al&&al.closest('.field')&&al.closest('.field').querySelector('label'); if(afl){ if(!afl.dataset.l0) afl.dataset.l0=afl.textContent; afl.textContent=cz?'Porto de embarque':afl.dataset.l0; } }
 function priceFieldHTML(cat,f){ const pk=PRICEK[cat]; if(!pk) return ''; return `<div class="field"><label>${pk[1]}</label><input type="text" name="f_${pk[0]}" value="${esc(f[pk[0]]||'')}" placeholder="${esc(pk[2])}"></div>`; }
@@ -6421,7 +6431,7 @@ function saveEdit(){
   if(isNew){ UI.fit=null; UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); setTimeout(()=>focusCard('p_'+act.id+'_'+day.slice(8)),0); }
   closeSheet(); commit(upd); toast('Salvo');
   setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
-  if(isNew&&EVL[cat]&&!isRoot){ const np='p_'+act.id+'_'+day.slice(8); if(S.plan[np]&&DAYS.some(d=>d.iso>day)) setTimeout(()=>{ UI.addEnd=np; moveSheet(np,'dup'); },350); }
+  if(isNew&&EVL[cat]&&!isRoot){ const np='p_'+act.id+'_'+day.slice(8); if(S.plan[np]&&(cat==='carro'||DAYS.some(d=>d.iso>day))) setTimeout(()=>{ UI.addEnd=np; moveSheet(np,'dup'); },350); }
 }
 
 /* ---------- Eventos ---------- */
@@ -6838,7 +6848,7 @@ document.addEventListener('change',e=>{
   if(el.id==='fotofile'){ const fl=el.files[0]; if(fl) fotoPick(el.dataset.id,fl); el.value=''; return; }
   if((el.name==='sched'||el.name==='schedDone') && el.closest('#editform')){ syncSched(); syncNew(); return; }
   if(el.name==='cat' && el.closest('#editform')){ const cf=$('#catfields'); const ef=$('#editform'); ef.querySelectorAll('input[name^="f_"],select[name^="f_"],textarea[name^="f_"]').forEach(i=>{ const k=i.name.slice(2); if(i.type==='radio'){ if(i.checked) EDF[k]=chipVal(ef,k); return; } if(/_x$/.test(k)) return; const v=i.type==='checkbox'?(i.checked?'sim':''):i.value; if(v) EDF[k]=v; else delete EDF[k]; }); const cur=EDF; cf.innerHTML=catFieldsHTML(el.value,cur); $('#pricef').innerHTML=priceFieldHTML(el.value,cur); syncCat(); return; }
-  if((el.name==='f_kind'||el.name==='f_svc')&&el.closest('#editform')){ syncHK(); return; }
+  if((el.name==='f_kind'||el.name==='f_svc'||el.name==='f_acc')&&el.closest('#editform')){ syncHK(); return; }
   if(el.name==='aboard'&&el.closest('#editform')){ syncCat(); return; }
   if(el.name==='lgm'&&el.closest('#legform')){ const f=$('#legform'); const L=dayLegs(f.dataset.day); const x=L[f.dataset.pid]; if(x){ $('#legres').innerHTML=legResHTML(x,el.value); $('#leghelp').innerHTML=legHelp(f.dataset.day,el.value); } return; }
   if(el.name&&el.name.startsWith('rk_')&&el.closest('#routeform')){ const b=el.closest('.rtx').querySelector('.rport'); if(b) b.style.display=el.value==='porto'?'':'none'; return; }
