@@ -621,7 +621,8 @@ input.tin{cursor:pointer;font-variant-numeric:tabular-nums;caret-color:transpare
 .fblk{margin:4px 0 14px}
 .fblkh{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .fblkh b{color:var(--ink);font-size:13px;letter-spacing:.04em}
-.fblkh{white-space:nowrap}.fblkh span{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;overflow-wrap:normal}
+.fblkh{white-space:nowrap}
+.rpern{margin-top:4px}.rpern .mi{border-top:1px solid var(--line)}.fblkh span{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;overflow-wrap:normal}
 .rolex{margin-top:6px;line-height:1.4}
 .lqfamc{margin:0 0 8px}.lqfamc label{font-size:12.5px;padding:5px 10px}.lqsub{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:2px 0 6px}
 .cbanner{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.45}
@@ -2755,17 +2756,23 @@ const FTIPO_CURTO={bilhete:'Bilhete',embarque:'Cartão de embarque',ingresso:'In
 function fileExt(x){ const m=String(x.nome||'').match(/\.([a-z0-9]{2,5})$/i); if(m) return m[1].toLowerCase(); const t=x.mime||''; return t==='application/pdf'?'pdf':/png/.test(t)?'png':/jpe?g/.test(t)?'jpg':/webp/.test(t)?'webp':/heic/.test(t)?'heic':'pdf'; }
 const fnSafe=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim();
 function origLabel(n){ return fnSafe(String(n||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_]+/g,' ').replace(/\b[0-9a-f]{8,}\b/gi,'')).slice(0,30).trim(); }
-function tripCodeAuto(t){ t=t||{}; const tt=String(t.title||''); const w=tt.normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^A-Za-z]+/).filter(Boolean); const l=((w[0]||'VG')+'X').slice(0,2).toUpperCase(); const y=(tt.match(/(?:19|20)(\d{2})/)||[])[1]||String(t.start||'').slice(2,4); return l+y; }
+/* v126: prefixo da viagem = 3 letras do destino + ano (Itália 2027 = ITA27, Gramado 2026 = GRA26). Editável em Mais › Esta viagem. */
+const TRIP3={'estados unidos':'EUA','eua':'EUA','usa':'EUA','japao':'JPN','reino unido':'GBR','inglaterra':'ING','emirados arabes':'EAU','emirados':'EAU','africa do sul':'AFS','nova zelandia':'NZL','coreia do sul':'COR','republica tcheca':'TCH','republica dominicana':'RDO','nova york':'NYC','new york':'NYC','costa rica':'CRI','porto rico':'PRI','arabia saudita':'ARS'};
+const TRIPSTOP=['viagem','ferias','trip','de','da','do','das','dos','a','o','e','em','para','pra','na','no','com','familia','casal','lua','mel'];
+function tripCodeAuto(t){ t=t||{}; const tt=String(t.title||''); const n=tt.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); const y=(tt.match(/(?:19|20)(\d{2})/)||[])[1]||String(t.start||'').slice(2,4);
+  const hit=Object.keys(TRIP3).sort((x,z)=>z.length-x.length).find(k=>new RegExp('\\b'+k+'\\b').test(n)); if(hit) return TRIP3[hit]+y;
+  const w=n.split(/[^a-z]+/).filter(x=>x&&!TRIPSTOP.includes(x)); const src=(w[0]||(String(t.city||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,''))||'vgm'); return (src+'xxx').slice(0,3).toUpperCase()+y; }
 function tripCode(t){ t=t||trip(); return String(t.code||'').trim()||tripCodeAuto(t); }
 function fileOwner(kind,id){ return kind==='doc'?Object.assign({nome:''},((S.meta&&S.meta.travelers)||{})[id]):(S.acts[id]||{}); }
-function friendlyBase(x,kind,id){ return fnSafe(tripCode()+' - '+friendlyBody(x,kind,id)).slice(0,120); }
+function friendlyBase(x,kind,id){ return fnSafe(tripCode()+' '+friendlyBody(x,kind,id)).slice(0,120); }
 function friendlyBody(x,kind,id){ if(x.rotulo) return fnSafe(x.rotulo);
   const o=fileOwner(kind,id); const P=[];
   if(kind==='doc'){ P.push(FTIPO_CURTO[x.tipo]||'Documento', (o.nome||'').trim()); }
   else { const pl=actPlacements(id)[0]; const d=(pl&&pl[1].day)||o.schedDate||'';
-    P.push(o.name||'Card', x.tit?x.tit:x.tipo==='outro'?(x.rotuloIA||origLabel(x.nome)||'Arquivo'):(FTIPO_CURTO[x.tipo]||'Arquivo'),
-      x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):'', /^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(8,10)+'-'+d.slice(5,7):''); }
-  return fnSafe(P.filter(Boolean).map(fnSafe).join(' - ')).slice(0,110)||'Arquivo'; }
+     const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']; const nm=String(o.name||'Card').replace(/\s*(→|->|–|—)\s*/g,'-'); const tl=ROUTE.includes(o.cat)&&!new RegExp('^'+tLabel(o.cat).split(/[ /]/)[0],'i').test(nm)?tLabel(o.cat).split(/[ /]/)[0]:'';
+     P.push(tl,nm, /^\d{4}-\d{2}-\d{2}/.test(d)?(+d.slice(8,10))+MS[+d.slice(5,7)-1]:'', x.tit?x.tit:x.tipo==='outro'?(x.rotuloIA||origLabel(x.nome)||'Arquivo'):(FTIPO_CURTO[x.tipo]||'Arquivo'),
+       x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):''); }
+  return fnSafe(P.filter(Boolean).map(fnSafe).join(' ')).slice(0,110)||'Arquivo'; }
 const friendlyName=(x,kind,id)=>friendlyBase(x,kind,id)+'.'+fileExt(x);
 function fileRow(x,L,delAct,delId){
   const ti=tipoInfo(L,x.tipo); const who=x.viajante==='grupo'?'Grupo':x.viajante?trvName(x.viajante):''; const kind=delAct==='ddel'?'doc':'act';
@@ -2773,7 +2780,7 @@ function fileRow(x,L,delAct,delId){
   const B=(act,lbl,txt,cls)=>`<button class="fb ${cls||''}" data-act="${act}" data-k="${kind}" data-id="${esc(delId)}" data-v="${esc(x.id)}" aria-label="${lbl}" title="${lbl}">${txt}</button>`;
   /* v100: a leitura acontece sozinha ao enviar; o botão por arquivo só mostra o texto lido. */
   const ai=kind==='act'&&x.leit?B('leit','Ver texto lido pela IA','Texto','tx'):'';
-  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,kind,delId))}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(tipo)}</b><small>${esc(sub)}</small></span><span class="go">Abrir ↗</span></a><div class="fbar">${ai}${B('fdl','Baixar com nome amigável','⤓ Baixar')}${B('fren','Renomear','✎ Nome')}${B(delAct,'Excluir arquivo','✕','del')}</div></div>`;
+  return `<div class="frow"><a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,kind,delId))}"><span class="emo">${ti[1]}</span><span class="grow"><b>${esc(tipo)}</b><small>${esc(sub)}</small></span><span class="go">Abrir ↗</span></a><div class="fbar">${ai}${B('fdl','Baixar com nome amigável','⤓ Baixar')}${B(delAct,'Excluir arquivo','✕','del')}</div></div>`;
 }
 function fileRec(kind,id,fid){ return kind==='doc'?((((S.meta.travelers||{})[id]||{}).docs||{})[fid]):(((S.acts[id]||{}).files||{})[fid]); }
 const filePath=(kind,id,fid)=>(kind==='doc'?'meta.travelers.'+id+'.docs.':'acts.'+id+'.files.')+fid;
@@ -3385,7 +3392,7 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "codes":[{"t":"o que é: Nº do ingresso, Nº do bilhete, Voucher, Senha; com a categoria quando há um por ingresso (ex.: Voucher · Adulto, Senha · Infantil); ou o nome do produto quando a pessoa tem mais de um (ex.: Museu, Planetário)","v":"SÓ o número ou código, sem palavras","traveler":"nome do viajante dono do número; vazio se vale para o grupo"}],
 "lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"SÓ um destes títulos: Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão, Sessão, Check-in","v":"só o valor, curto, sem repetir o título (ex.: 178, não Mesa 178)"}],
 "notas":[{"traveler":"nome do viajante ou vazio","t":"rótulo curto: Categoria (Adulto, Infantil, Meia), Reserva em nome de, Titular","v":"texto"}],
-"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
+"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar. Em passagem ou cartão de embarque: até 4 itens curtos com bagagem incluída, quando o embarque fecha, portão ou plataforma se houver e regra da tarifa (remarcação, reembolso)"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; quando cada ingresso tem o seu voucher (ex.: um por página), todos vão em "codes", nunca em "ref", e "ref" é o pedido ou a reserva da compra; o número que muda de ingresso para ingresso (ex.: Código de acesso) vai em "codes" com o traveler dono; não invente títulos fora das listas; quando o mesmo setor ou sessão vale para todos, um item só sem traveler; nada com valor vazio ou "-"; textos curtos, em português; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
 "pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
@@ -3754,7 +3761,8 @@ function aiApply(){
     const np={act:a.id,day,role:'fixo',slot:'',time:time||'',tag:'',done:false,order:0}; if(EVL[a.cat]){ np.ev='start'; if(!np.time) np.time=evTime(a,'start'); } if(!np.time) np.time=timeOf(a,'start'); np.order=computeOrder(day,np);
     if(RT){ np.rs=RT.s; np.re=RT.e; np.done=true; }
     upd['plan.p_'+a.id+'_'+day.slice(8)]=np; UI.open.add('p_'+a.id+'_'+day.slice(8)); R.focus={pid:'p_'+a.id+'_'+day.slice(8),day}; }
-  const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j}); delete b.seat; R.pernSet(b,p,PV[j+1]); upd['acts.'+b.id]=b; extra.push(b.id);
+  const PG=PL?'g'+uid():''; if(PL) a.pern={g:PG,i:0,n:PL.length};
+  const extra=[]; if(PL) PL.slice(1).forEach((p,j)=>{ const b=Object.assign(JSON.parse(JSON.stringify(a)),{id:'x'+uid()+j,pern:{g:PG,i:j+1,n:PL.length}}); delete b.seat; R.pernSet(b,p,PV[j+1]); upd['acts.'+b.id]=b; extra.push(b.id);
     if(DAYS.some(d=>d.iso===p.date)){ const bp={act:b.id,day:p.date,role:'fixo',slot:'',time:p.dep||timeOf(b,'start'),tag:'',done:false,order:0}; bp.order=computeOrder(p.date,bp); upd['plan.p_'+b.id+'_'+p.date.slice(8)]=bp; } });
   const ed=R.doc&&String(R.doc.endDate||'').slice(0,10);
   if(EVL[a.cat]&&ed&&DAYS.some(d=>d.iso===ed)&&!actPlacements(a.id).some(([,x])=>x.day===ed)&&!Object.keys(upd).some(k=>k==='plan.p_'+a.id+'_'+ed.slice(8))){
@@ -3763,10 +3771,34 @@ function aiApply(){
   if(a.cat==='hotel'&&ed){ const has=iso=>actPlacements(a.id).some(([,x])=>x.day===iso)||Object.entries(upd).some(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id&&v.day===iso);
     const sd=(date&&DAYS.some(d=>d.iso===date))?date:((Object.entries(upd).find(([k,v])=>k.startsWith('plan.')&&v&&v.act===a.id)||[])[1]||{}).day||((actPlacements(a.id)[0]||[])[1]||{}).day;
     if(sd) DAYS.filter(d=>d.iso>sd&&d.iso<ed).forEach(d=>{ if(has(d.iso)) return; const mp={act:a.id,day:d.iso,role:'fixo',slot:'',time:'',tag:'',done:false,order:0,ev:'mid'}; mp.order=computeOrder(d.iso,mp); upd['plan.p_'+a.id+'_'+d.iso.slice(8)+'m']=mp; }); }
-  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; const tqBack=R.tqOnly&&R.ctx.actId; UI.aiRes=null; UI.aiNew=null; closeSheet(); if(R.focus){ UI.tab='dias'; UI.multi=false; UI.day=R.focus.day; UI.sel=[R.focus.day]; saveUI(); } commit(upd); if(R.focus) focusCard(R.focus.pid); if(tqBack) setTimeout(()=>tqSheet(tqBack),150); toast(extra.length?(extra.length+1)+' cards criados com a IA, um por perna':isNew?'Card criado com a IA':'Card atualizado com a IA');
+  const keep=R.file; const rdoc=R.doc&&R.doc.texto?R.doc:null; const fTipo=(root.querySelector('[name="aiftipo"]')||{}).value||defTipo(a.cat), fWho=(root.querySelector('[name="aifwho"]')||{}).value||'grupo'; const tqBack=R.tqOnly&&R.ctx.actId; UI.aiRes=null; UI.aiNew=null; closeSheet(); if(R.focus){ UI.tab='dias'; UI.multi=false; UI.day=R.focus.day; UI.sel=[R.focus.day]; saveUI(); } commit(upd); if(R.focus) focusCard(R.focus.pid); if(extra.length) setTimeout(()=>pernSeq([a.id].concat(extra),0),250); if(tqBack) setTimeout(()=>tqSheet(tqBack),150); toast(extra.length?(extra.length+1)+' cards criados com a IA, um por perna':isNew?'Card criado com a IA':'Card atualizado com a IA');
   if(keep&&canUpload()){ const fid='f'+uid(); const path=`trips/${tripKey()}/acts/${a.id}/${fid}-${safeName(keep.name)}`;
     stPut(path,keep,pct=>toast('Guardando o arquivo · '+pct+'%')).then(url=>{ { const fx=Object.assign({tipo:fTipo,nome:keep.name,path,url,size:keep.size,mime:keep.type,em:new Date().toISOString(),por:(UI.user&&UI.user.email)||''},fWho?{viajante:fWho}:{}); commit(Object.fromEntries([a.id].concat(extra).map(id=>['acts.'+id+'.files.'+fid,fx]))); } toast('Arquivo guardado no card'); if(rdoc) leitSave(a.id,fid,rdoc).catch(e=>console.warn('leitura',e)); }).catch(e=>toast(stErr(e))); }
 }
+
+/* v126: bilhete com ida e volta (ou vários trechos): depois de criar, o app abre uma perna de cada vez, com dia, horários,
+   chegar antes e assentos próprios. Cada perna continua sendo um card só do seu dia. */
+function pernSeq(ids,i){ const id=ids[i]; const a=S.acts[id]; if(!a) return; const pl=actPlacements(id)[0]; if(!pl) return; UI.pernQ={ids,i};
+  const [pid,p]=pl; const f=a.f||{}; const n=ids.length; const lbl=n===2?(i?'Volta':'Ida'):'Trecho '+(i+1);
+  const k=a.cat==='voo'?'voo':'maritimo'; const e0=earlyMin(a,p); const opts=[...new Set([...(EARLY_OPT[k]||[]),e0])].sort((x,y)=>x-y);
+  const tin=(nm,v)=>`<input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="${nm}" value="${esc(v||'')}">`;
+  const tv=travelers(), seat=a.seat||{};
+  openSheet(`<h3>${ico(a.cat)} ${lbl} · ${esc(routeName(f.from,f.to)||a.name)}</h3><div class="help aistp">Passo ${i+1} de ${n} · cada perna vira um card, com horário e chegar antes próprios</div><div id="pernform" data-id="${id}" data-pid="${pid}">
+   <div class="field"><label>Dia da saída</label><div class="opts">${DAYS.map(d=>`<label><input type="radio" name="pday" value="${d.iso}" ${d.iso===p.day?'checked':''}>${WD[d.wd]} ${d.n}</label>`).join('')}</div></div>
+   <div class="two"><div class="field"><label>Saída (hora local)</label>${tin('pdep',f.dep||p.time)}</div><div class="field"><label>Chegada (hora local)</label>${tin('parr',f.arr)}</div></div>
+   <div class="field"><label>Chega</label><div class="opts">${[[0,'Mesmo dia'],[1,'+1 dia'],[2,'+2 dias']].map(([v,t])=>`<label><input type="radio" name="poff" value="${v}" ${arrOff(f,p.day)===v?'checked':''}>${t}</label>`).join('')}</div></div>
+   ${earlyOn(a)?`<div class="field"><label>Chegar antes</label><div class="opts">${opts.map(m=>`<label><input type="radio" name="pearly" value="${m}" ${m===e0?'checked':''}>${m?hhmm(m):'Nenhum'}</label>`).join('')}</div></div>`:''}
+   ${tv.length?`<div class="field"><label>${a.cat==='voo'?'Assentos':'Poltronas'} <span class="blabel">opcional</span></label>${tv.map(t=>`<div class="tqel">${avaHTML(t,24)}<span style="flex:1;font-weight:700">${esc(t.nome.split(' ')[0])}</span><input type="text" name="pseat_${t.id}" value="${esc(seat[t.id]||'')}" maxlength="8" autocapitalize="characters" autocomplete="off" style="width:80px;flex:none;text-align:center"></div>`).join('')}</div>`:''}
+   <div class="btns"><button class="btn pri" data-act="pernsave">${i<n-1?(n===2?'Salvar e ir para a volta ›':'Salvar e ir para o próximo ›'):'Salvar'}</button><button class="btn" data-act="sheetclose">Fechar</button></div></div>`); }
+function pernSave(){ const r=$('#pernform'); if(!r) return; const id=r.dataset.id, pid=r.dataset.pid; const a=S.acts[id], p=S.plan[pid]; if(!a||!p) return;
+  const g=n=>((r.querySelector(`[name="${n}"]:checked`)||r.querySelector(`[name="${n}"]:not([type=radio])`)||{}).value||'').trim();
+  const day=g('pday')||p.day, dep=g('pdep'), arr=g('parr'), off=+g('poff')||0; const u={};
+  if(dep){ u['acts.'+id+'.f.dep']=dep; u['plan.'+pid+'.time']=dep; if(a.sched==='time') u['acts.'+id+'.schedTime']=dep; }
+  if(arr) u['acts.'+id+'.f.arr']=arr; u['acts.'+id+'.f.arrDate']=off>0?isoAdd(day,off):DEL;
+  if(day!==p.day){ u['plan.'+pid+'.day']=day; if(a.schedDate) u['acts.'+id+'.schedDate']=day; }
+  if(r.querySelector('[name="pearly"]')) u['plan.'+pid+'.early']=+g('pearly')||0;
+  travelers().forEach(t=>{ const el=r.querySelector(`[name="pseat_${t.id}"]`); if(!el) return; const v=el.value.trim().toUpperCase().replace(/\s+/g,''); const cur=(a.seat||{})[t.id]||''; if(v!==cur) u['acts.'+id+'.seat.'+t.id]=v||DEL; });
+  commit(u); const Q=UI.pernQ; if(Q&&Q.i<Q.ids.length-1) pernSeq(Q.ids,Q.i+1); else { UI.pernQ=null; closeSheet(); toast(Q&&Q.ids.length>1?'Pernas salvas':'Salvo'); } }
 /* Avisos no card para campos com divergência ainda em aberto */
 function aiPendChips(a){ const P=a.aiPend||{}; const I=(S.meta&&S.meta.issues)||{};
   return Object.entries(P).filter(([,iid])=>I[iid]&&!I[iid].done&&!I[iid].ign).map(([k])=>`<span class="chip maybe">❓ ${esc(aiLabel(k,a.cat))}: fontes divergem</span>`).join(''); }
@@ -4371,6 +4403,17 @@ function tqDetHTML(a,D,route){ UI.tqOpen=UI.tqOpen||new Set(); const on=UI.tqOpe
   let h=`<button type="button" class="tqt ${on?'on':''}" data-act="tqtog" data-id="${a.id}"><span>Códigos e detalhes</span>${n?`<em>${n}</em>`:''}${icn(on?'chevu':'chevd')}</button>`;
   if(on&&!route&&n){ const ws=[...new Set(D.map(x=>x.who))]; h+=`<div class="tqd">${ws.map(w=>`<div class="tqdg"><div class="tqdh">${w==='grupo'?icn('fam')+'Grupo':avaHTML(Object.assign({id:w},(S.meta.travelers||{})[w]),20)+esc(trvName(w))}</div>${D.filter(x=>x.who===w).map(x=>`<div class="tqdr"><small>${esc(x.t)}</small>${tqIsCode(x.v,x.t)?`<code>${esc(x.v)}</code><button type="button" class="tqdc" data-act="copytxt" data-v="${esc(x.v)}" aria-label="Copiar">${icn('copy')}</button>`:`<span>${esc(x.v)}</span>`}</div>`).join('')}</div>`).join('')}</div>`; }
   return h; }
+
+/* v126: voo, trem, ônibus e barco: no card aberto, os arquivos no padrão dos ingressos (grupo e uma linha por pessoa,
+   títulos e textos), com o texto lido de cada arquivo. O card fechado (Viajante · Bilhete · Embarque · Assento) não muda. */
+function tqRouteHTML(a){ const V=tqVis(tqView(a)); const tv=travelers(); const fl=filesOf(a.files);
+  const pairs=w=>V.rows.filter(r=>r.who===w).map(r=>`<button type="button" class="tqa ${String(r.v).length>22?'lg':''}" data-act="tqrow" data-id="${a.id}" data-v="${w}"><small>${esc(r.t)}</small><b>${esc(r.v)}</b></button>`).join('');
+  const fb=x=>`<a class="tqb" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,'act',a.id))}">${tipoInfo(FTIPOS,x.tipo)[1]}<span>${esc(fileTitle(x))}</span><i>↗</i></a>`;
+  let h=''; const gF=fl.filter(isGroupF), gL=pairs('grupo');
+  if(gF.length||gL) h+=`<div class="tqr grp"><button type="button" class="tqn" data-act="tqsheet" data-id="${a.id}" data-v="grupo"><span class="tqg">${icn('fam')}</span><b>Grupo</b></button>${gL?`<div class="tql">${gL}</div>`:''}<div class="tqf">${gF.map(fb).join('')}</div></div>`;
+  tv.forEach(t=>{ const F=fl.filter(x=>x.viajante===t.id), P=pairs(t.id); if(!F.length&&!P) return; h+=`<div class="tqr"><button type="button" class="tqn" data-act="tqsheet" data-id="${a.id}" data-v="${t.id}">${avaHTML(t,24)}<b>${esc(t.nome.split(' ')[0])}</b></button>${P?`<div class="tql">${P}</div>`:''}<div class="tqf">${F.map(fb).join('')}</div></div>`; });
+  const lt=fl.filter(x=>x.leit).map(x=>`<button type="button" class="mi tqgo" data-act="leit" data-id="${a.id}" data-v="${esc(x.id)}"><span>${icn('doc')}</span><span>Ver o texto lido<small>${esc(fileWho(x))} · ${esc(fileTitle(x))}</small></span><span class="tqchev">›</span></button>`).join('');
+  return `<div class="xsec"><h4>Bilhetes e arquivos</h4>${h?`<div class="tq" data-noexp><div class="tqrows">${h}</div></div>`:'<div class="help" style="margin:0 0 6px">Nenhum arquivo. Envie o PDF ou a foto da passagem ou do cartão de embarque.</div>'}${lt}<div class="btns">${canEdit()?`<button class="btn" data-act="tqsheet" data-id="${a.id}">${icn('tix')} Bilhetes e reservas ›</button>`:''}<button class="btn" data-act="fadd" data-id="${a.id}">＋ Enviar arquivo</button></div></div>`; }
 function tqHTML(a){ const V0=tqView(a), V=tqVis(V0); const tv=travelers(); const fl=filesOf(a.files);
   const pairs=w=>V.rows.filter(r=>r.who===w).map(r=>`<button type="button" class="tqa ${String(r.v).length>22?'lg':''}" data-act="tqrow" data-id="${a.id}" data-v="${w}"><small>${esc(r.t)}</small><b>${esc(r.v)}</b></button>`).join('');
   const fb=x=>`<a class="tqb" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(x,'act',a.id))}">${tipoInfo(FTIPOS,x.tipo)[1]}<span>${esc(fileTitle(x))}</span><i>↗</i></a>`;
@@ -4394,10 +4437,10 @@ function tqSheet(aid,focus){ const a=S.acts[aid]; if(!a) return; if(!canEdit()){
      ${R.map(tqLine).join('')}
      <div class="tqeb"><button type="button" class="tqeadd" data-act="paxup" data-id="${aid}" data-t="${w}" data-k="${defTipo(a.cat)}">＋ Arquivo</button><button type="button" class="tqeadd" data-act="tqadd" data-id="${aid}" data-v="${w}">＋ Título e texto</button></div></div>`; };
   const ref=V.ref||{t:tqRefT(a),v:''};
-  openSheet(`<h3>Ingressos e reservas · ${esc(a.name)}</h3><div id="tqform" class="tqform" data-id="${aid}">
+  openSheet(`<h3>${ROUTE.includes(a.cat)?'Bilhetes e reservas':'Ingressos e reservas'} · ${esc(a.name)}</h3><div id="tqform" class="tqform" data-id="${aid}">
    <button type="button" class="tqnew" data-act="tqnew" data-id="${aid}"><span>＋ Novo campo</span><small>Para o grupo, uma pessoa ou cada pessoa</small></button>
    ${box('grupo')}${tv.map(t=>box(t.id)).join('')}
-   <div class="tqesec"><h4>Código da reserva <small>à vista no card, copia num toque</small></h4><div class="tqel"><input class="tqet" data-ref="t" value="${esc(ref.t)}" placeholder="Título" autocomplete="off"><input class="tqev mono" data-ref="v" value="${esc(ref.v)}" placeholder="Número" autocomplete="off" spellcheck="false"><span></span></div></div>
+   ${ROUTE.includes(a.cat)?'':`<div class="tqesec"><h4>Código da reserva <small>à vista no card, copia num toque</small></h4><div class="tqel"><input class="tqet" data-ref="t" value="${esc(ref.t)}" placeholder="Título" autocomplete="off"><input class="tqev mono" data-ref="v" value="${esc(ref.v)}" placeholder="Número" autocomplete="off" spellcheck="false"><span></span></div></div>`}
    <div class="tqesec"><h4>Códigos e detalhes <small>recolhidos no card</small></h4>${V.det.map(d=>`<div class="tqedr" data-d="${esc(d.id)}"><select data-k="who" aria-label="De quem">${tqTvSel(d.who)}</select><input class="tqet" data-k="t" value="${esc(d.t)}" placeholder="Título" autocomplete="off"><input class="tqev mono" data-k="v" value="${esc(d.v)}" placeholder="Texto ou número" autocomplete="off" spellcheck="false"><button type="button" class="tqex" data-act="tqdel" data-v="${esc(d.id)}" data-k="det" aria-label="Excluir">✕</button></div>`).join('')}<button type="button" class="tqeadd" style="align-self:flex-start" data-act="tqdadd" data-id="${aid}">＋ Título e texto</button></div>
    ${tqDL}<div class="help">Tudo é salvo ao sair de cada campo. Campo com texto vazio não aparece no card.</div>
    <div class="btns"><button type="button" class="btn pri" data-act="sheetclose">Pronto</button></div></div>`);
@@ -4452,7 +4495,7 @@ function codeHTML(a){
   const titles=[...new Set(L.map(x=>x.t).filter(Boolean))];
   UI.cpt=UI.cpt||{}; const curT=UI.cpt[a.id]!=null?UI.cpt[a.id]:(L.length?L[L.length-1].t||'':'');
   UI.tqOpen=UI.tqOpen||new Set(); const rOpen=a.cat==='app'||UI.tqOpen.has(a.id); const tk=ticketChipsHTML(a);
-  return `<div class="codeline" data-noexp><label>${lbl}</label>${isBooked(a)?pnrHTML(a):''}${isBooked(a)?paxHTML(a):''}${a.cat==='app'?'':`<div class="tq">${tqDetHTML(a,L.concat(tk?[0]:[]),true)}</div>`}${rOpen?`
+  return `<div class="codeline" data-noexp><label>${lbl}</label>${isBooked(a)?pnrHTML(a):''}${isBooked(a)?paxHTML(a):''}${a.cat==='app'?'':`<div class="tq">${a.tq&&a.tq.ok?tqDetHTML(a,tqVis(tqView(a)).det,false):tqDetHTML(a,L.concat(tk?[0]:[]),true)}</div>`}${rOpen&&!(a.tq&&a.tq.ok)?`
    ${groups.map(g=>`<div class="cg">${g.t?`<div class="cgt">${esc(g.t)} · ${g.L.length}</div>`:''}<div class="cpills">${g.L.map(x=>`<span class="cpill"><button class="cpv" data-act="cpedit" data-id="${a.id}" data-v="${esc(x.id)}">${codeWho(x)?`<small>${esc(codeWho(x))}</small>`:''}<code>${esc(x.v)}</code></button>${(()=>{ const ff=ROUTE.includes(a.cat)?null:fileOfCode(a,x); return ff?`<a class="cpo" href="${esc(ff.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(tipoInfo(FTIPOS,ff.tipo)[2])}">${tipoInfo(FTIPOS,ff.tipo)[1]}</a>`:''; })()}<button class="cpc" data-act="copytxt" data-v="${esc(x.v)}" aria-label="Copiar">📋</button></span>`).join('')}</div></div>`).join('')}
    ${ticketChipsHTML(a)}
    <div class="cadd">${titles.length?`<div class="tpills">${titles.map(t=>`<button type="button" class="${!(UI.cptNew||{})[a.id]&&t===curT?'on':''}" data-act="cptpick" data-id="${a.id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="${(UI.cptNew||{})[a.id]?'on':''}" data-act="cptnew" data-id="${a.id}">+ Novo título</button></div>`:''}<input class="cpt" data-id="${a.id}" list="cptl-${a.id}" value="${esc((UI.cptNew||{})[a.id]?'':curT)}" placeholder="Título (ex.: Planetário)" autocomplete="off"${titles.length&&!(UI.cptNew||{})[a.id]?' hidden':''}><input class="cpn" data-id="${a.id}" placeholder="${a.cat==='voo'?'Localizador':'Nº'} e Enter" autocomplete="off" spellcheck="false" enterkeyhint="enter"><button class="btn" data-act="cpadd" data-id="${a.id}" aria-label="Adicionar">＋</button><datalist id="cptl-${a.id}">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>`:''}</div>`;
@@ -4741,7 +4784,8 @@ function expandHTML(pid,p,a){
   if(wp.length) h+=`<div class="xsec"><h4>Quem paga neste dia</h4><ul class="detlist">${wp.map(x=>`<li class="wpl">${avaHTML(x.t,26)}<span><b>${esc(x.t.nome.split(' ')[0])}</b>${x.age!=null?' ('+x.age+')':''}: ${x.r?PAYL[x.r]:'sem data de nascimento'}</span></li>`).join('')}</ul></div>`;
   const fl=filesOf(a.files);
   if(tqOn(a)&&canEdit()) h+=`<div class="btns" style="margin:4px 0 10px"><button class="btn" data-act="tqsheet" data-id="${a.id}">${icn('tix')} Ingressos e reservas ›</button></div>`;
-  h+=`<div class="xsec"><h4>Arquivos</h4>${fl.map(x=>fileRow(x,FTIPOS,'fdel',a.id)).join('')||'<div class="help" style="margin:0 0 6px">Nenhum arquivo. Envie o PDF ou a foto do ingresso, voucher ou reserva.</div>'}<div class="btns"><button class="btn" data-act="fadd" data-id="${a.id}">＋ Enviar arquivo</button></div></div>`;
+  if(ROUTEF.includes(a.cat)) h+=tqRouteHTML(a);
+  else h+=`<div class="xsec"><h4>Arquivos</h4>${fl.map(x=>fileRow(x,FTIPOS,'fdel',a.id)).join('')||'<div class="help" style="margin:0 0 6px">Nenhum arquivo. Envie o PDF ou a foto do ingresso, voucher ou reserva.</div>'}<div class="btns"><button class="btn" data-act="fadd" data-id="${a.id}">＋ Enviar arquivo</button></div></div>`;
   // 6. detalhes e observações
   if(a.details&&a.details.length) h+=`<div class="xsec"><h4>Detalhes</h4><ul class="detlist">${a.details.map(d=>`<li>${d.k?`<b>${esc(d.k)}:</b> `:''}${esc(d.v)}</li>`).join('')}</ul></div>`;
   if(a.notes) h+=`<div class="xsec"><h4>Observações</h4><div class="notes">${esc(a.notes)}</div></div>`;
@@ -5370,7 +5414,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v125';
+const APP_VER='v126';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -6062,6 +6106,33 @@ function earlyRead(r,cat,cur){ const g=n=>((r.querySelector(`[name="${n}"]`)||{}
 const EARLY_GRP=[['v','voo',EARLY_OPT.voo,true],['t','onibus,trem,maritimo',EARLY_OPT.maritimo,true],['a','atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro',EARLY_ACT,false]];
 function earlyFieldHTML(a,p){ return EARLY_GRP.map(([k,cats,opts,step])=>{ const mine=cats.split(',').includes(a.cat); const def=mine?earlyMin(a,p):(EARLY_DEF[cats.split(',')[0]]||0); const L=[...new Set([...opts,def])].sort((x,y)=>x-y);
   return `<div class="field" data-cats="${cats}" data-early="${k}"><label>Chegar antes <span class="blabel">opcional</span></label><div class="opts">${L.map(m=>`<label><input type="radio" name="earlyo_${k}" value="${m}" ${m===def?'checked':''}>${m?hhmm(m):'Nenhum'}</label>`).join('')}</div><input type="hidden" name="pearly_${k}" value="${hhmm(def)}">${step?fstepHTML('pearly_'+k,hhmm(def)):''}<div class="help" data-ehint="${k}"></div></div>`; }).join(''); }
+
+/* v126: lápis de voo, trem, ônibus e barco por natureza: Trajeto, depois o transporte, depois o embarque.
+   Registro único do dia: sem Nome (o app escreve origem → destino), sem Cidade e sem "só neste dia". Os campos são os mesmos, só mudam de lugar. */
+const ROUTEF=['voo','trem','onibus','maritimo'];
+const RL_T={voo:['Voo','No aeroporto','v'],trem:['Trem','Na estação','t'],onibus:['Ônibus','Na rodoviária','t'],maritimo:['Embarcação','No porto','t']};
+const routeName=(fr,to)=>fr&&to?String(fr).trim()+' → '+String(to).trim():'';
+function routeLayout(r,a,mode,pid){ if(!r||!a||!ROUTEF.includes(a.cat)||!['edit','new'].includes(mode)) return; r.classList.add('efroute');
+  const F=n=>{ const e=r.querySelector(`[name="${n}"]`); return e?(e.closest('.field')||e.closest('.chkrow')):null; };
+  const sec=(t,id)=>{ const x=document.createElement('section'); x.className='fblk rblk'; x.id=id; x.innerHTML=`<div class="fblkh"><b>${t}</b></div>`; return x; };
+  const two=(x,y)=>{ if(!x||!y) return x||y; const d=document.createElement('div'); d.className='two'; d.append(x,y); return d; };
+  const put=(x,...L)=>L.filter(Boolean).forEach(e=>x.appendChild(e));
+  const RT=RL_T[a.cat]; const T=sec('Trajeto','rtraj'), V=sec(RT[0],'rinfo'), E=sec(RT[1],'rplace');
+  put(T,two(F('f_from'),F('f_to')),F('day'));
+  const jr=r.querySelector('.jrow'); if(jr){ jr.querySelectorAll('.jd').forEach(x=>x.hidden=true); const tf=jr.querySelector('.field'); if(tf) put(T,two(tf,F('f_arr'))); }
+  r.querySelectorAll('#jsum,.jquick').forEach(x=>x.hidden=true);
+  const lg=r.querySelector('#legsbox'); put(T,F('f_arrOff'),F('f_dur'),lg&&lg.closest('.field'));
+  const skip=new Set(['from','to','arr','arrDate','dur','legs','dep']);
+  (FIELDS[a.cat]||[]).forEach(([k])=>{ if(skip.has(k)||/^bag/.test(k)) return; put(V,F('f_'+k)); });
+  put(E,r.querySelector(`[data-early="${RT[2]}"]`),F('role'),F('tag'),r.querySelector('#catfield'));
+  [F('name'),F('acity')].forEach(x=>{ if(x) x.hidden=true; });
+  if(a.pern&&a.pern.g){ const sib=Object.values(S.acts).filter(b=>b.id!==a.id&&b.pern&&b.pern.g===a.pern.g).sort((x,y)=>(x.pern.i||0)-(y.pern.i||0));
+    if(sib.length){ const w=document.createElement('div'); w.className='rpern'; w.innerHTML=sib.map(b=>{ const q=actPlacements(b.id)[0]; const n=a.pern.n||sib.length+1; const lb=n===2?((b.pern.i||0)?'Ver a volta':'Ver a ida'):'Ver o trecho '+((b.pern.i||0)+1); return q?`<button type="button" class="mi tqgo" data-act="pernedit" data-pid="${q[0]}"><span>${ico(b.cat)}</span><span>${lb}<small>${esc(b.name)} · ${esc(dayShort(q[1].day))}</small></span><span class="tqchev">›</span></button>`:''; }).join(''); T.appendChild(w); } }
+  const ban=r.querySelector('.cbanner'); const first=r.querySelector('section.fblk:not(.rblk)')||r.firstChild; [T,V,E].forEach(x=>{ if(x.children.length>1) r.insertBefore(x,first); });
+  if(ban){ ban.hidden=true; }
+  r.querySelectorAll('section.fblk:not(.rblk)').forEach(x=>{ const vis=[...x.querySelectorAll('.field,.chkrow,.dday')].some(e=>!e.hidden&&!e.closest('[hidden]')&&e.querySelector('input,select,textarea')); if(!vis) x.hidden=true; else { const h=x.querySelector('.fblkh'); if(h) h.hidden=true; } });
+  r.querySelectorAll('details.fgroup').forEach(d=>{ const sm=d.querySelector('summary'); if(sm&&/Informações da atividade/.test(sm.textContent)){ const any=[...d.querySelectorAll('[name^="f_"]')].length; if(!any) d.hidden=true; else if(a.cat==='voo') sm.textContent='Bagagem'; } });
+  const h3=document.querySelector('#sheet h3'); if(h3&&mode==='edit'){ const f=a.f||{}; const nm=routeName(f.from,f.to)||a.name; h3.textContent='Editar '+(RT[0].toLowerCase()==='embarcação'?'barco':RT[0].toLowerCase())+' · '+nm; } }
 /* Sincroniza o que depende de outros campos: passos, frase do chegar antes, resumo da agenda, atalhos e o botão de salvar. */
 function editSync(){ const r=$('#editform'); if(!r) return; const g=n=>((r.querySelector(`[name="${n}"]`)||{}).value||'');
   r.querySelectorAll('.fstep[data-for]').forEach(s=>{ const b=s.querySelector('b'); if(b) b.textContent=g(s.dataset.for)||'--:--'; });
@@ -6147,7 +6218,7 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
   ${grp('Detalhes e observações',`<div class="field"><label>Texto livre</label><textarea name="details" rows="6" placeholder="Dicas, regras, o que levar. Escreva como quiser.">${esc((a.details||[]).map(d=>d.k?d.k+': '+d.v:d.v).concat(a.notes?String(a.notes).split('\n').filter(x=>x.trim()):[]).join('\n'))}</textarea></div>`,!!((a.details&&a.details.length)||a.notes))}
 `;
   openSheet(`<h3>${ttl}</h3><div id="editform"${one?' class="efapp"':''} data-pid="${pid||''}" data-newday="${isNew&&mode!=='root'?day0:''}" data-mode="${mode}" data-act="${place?a.id:''}">${ban?`<div class="cbanner">${ban}</div>`:''}${body}<div class="btns">${btns}</div></div>`);
-  syncSched(); syncCat(); editSync();
+  syncSched(); syncCat(); editSync(); routeLayout($('#editform'),a,mode,pid);
 }
 function syncSched(){
   const r=$('#editform'); if(!r) return; const v=n=>{const e=r.querySelector(`[name="${n}"]:checked`);return e?e.value:'';};
@@ -6200,7 +6271,7 @@ function savePlace(root){ const a=S.acts[root.dataset.act]; if(!a) return; const
   UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add(k); saveUI(); closeSheet(); commit(upd); toast(`${a.name}: ${dayShort(day)}${tm?' às '+tm:''}`); }
 function saveEdit(){
   const root=$('#editform'); if(root.dataset.mode==='place'){ savePlace(root); return; } if(root.dataset.mode==='stop'){ saveStop(root); return; } const pid=root.dataset.pid; const g=n=>{const e=root.querySelector(`[name="${n}"]:checked`)||root.querySelector(`[name="${n}"]:not([type=radio])`);return e?e.value:'';};
-  const isNew=!pid; const cat=g('cat'); const name=g('name').trim(); if(!name){toast('Dê um nome à atividade');return;}
+  const isNew=!pid; const cat=g('cat'); let name=g('name').trim(); if(root.classList.contains('efroute')&&ROUTEF.includes(cat)){ const rn=routeName(g('f_from'),g('f_to')); if(rn) name=rn; else if(!name) name=CAT[cat].label; } if(!name){toast('Dê um nome à atividade');return;}
   const old=isNew?defaultAct(cat):S.acts[S.plan[pid].act]; const isRoot=root.dataset.mode==='root'&&ACTV.includes(cat);
   const f={}; (FIELDS[cat]||[]).forEach(([k])=>{ const el=root.querySelector(`[name="f_${k}"]`); let v; if(!el) v=String(((old.f)||{})[k]||''); else if(el.type==='radio') v=chipVal(root,k); else if(el.type==='checkbox') v=el.checked?'sim':''; else v=k==='list'?String(el.value).split('\n').map(x=>x.trim()).filter(Boolean).join('\n'):String(el.value).trim(); if(v) f[k]=v; });
   /* v117: setor antigo (f.sector) continua guardado até o card passar para o bloco de ingressos. */
@@ -6226,7 +6297,7 @@ function saveEdit(){
   if(buy==='done'&&old.buy!=='done'&&sched==='date'&&!schedDone) schedDone=true;
   const act=Object.assign({},old,isOwner()?{priv:!!(root.querySelector('[name="priv"]')||{}).checked}:{},{cat,name,cover:g('cover')||null,cost:g('cost')||null,buy,sched,schedDone,schedDate:(sched==='date'||sched==='time')&&schedDone?day:'',schedTime:sched==='time'&&schedDone?g('time'):'',code:old.code||'',paid:old.paid||'',est:g('est').trim(),req:g('req'),hint:g('hint').trim(),mapq:EDLOC?'':(old.mapq||''),openWd:wd.length?wd:null,openH,openX,f,details,notes:''});
   if(sched==='date'&&schedDone&&!act.schedDate) act.schedDate=day;
-  { const c=g('acity').trim(); if(c) act.city=c; else delete act.city; }
+  if(!root.classList.contains('efroute')){ const c=g('acity').trim(); if(c) act.city=c; else delete act.city; }
   if(SEATC.includes(cat)&&root.querySelector('#seatgrid')){ const A=Object.assign({},old.seat||{}), B=Object.assign({},old.sect||{}); travelers().forEach(t=>{ const x=((root.querySelector(`[name="sect_${t.id}"]`)||{}).value||'').trim(), y=((root.querySelector(`[name="seat_${t.id}"]`)||{}).value||'').trim().toUpperCase(); if(x) B[t.id]=x; else delete B[t.id]; if(y) A[t.id]=y; else delete A[t.id]; }); act.seat=Object.keys(A).length?A:undefined; act.sect=Object.keys(B).length?B:undefined; if(act.seat===undefined) delete act.seat; if(act.sect===undefined) delete act.sect; }
   if(cat==='evento'){ act.sched='time'; act.schedDone=true; act.schedDate=day; act.schedTime=g('time'); }
   if(EDLOC&&act.geofix&&act.geofix.m){ act.geofix=Object.assign({},act.geofix); delete act.geofix.m; if(!Object.keys(act.geofix).length) delete act.geofix; }
@@ -6469,6 +6540,8 @@ document.addEventListener('click',e=>{
     case 'menu': menuSheet(pid); break;
     case 'edit': { const q=S.plan[pid]; if(q&&(q.ev==='port'||q.ev==='aboard')) routeSheet(q.act,q.day); else editSheet(pid); break; }
     case 'saveedit': saveEdit(); break;
+    case 'pernedit': editSheet(t.dataset.pid); break;
+    case 'pernsave': pernSave(); break;
     case 'oxadd': { const b=$('#oxbox'); if(!b) break; const used=[...b.querySelectorAll('.oxd')].map(x=>x.value); const d=(DAYS.find(x=>!used.includes(x.iso))||{}).iso||''; b.insertAdjacentHTML('beforeend',oxRow(d,'')); break; }
     case 'oxdel': { const r=t.closest('.oxr'); if(r) r.remove(); break; }
     case 'legadd': { const b=$('#legsbox'); if(b) b.insertAdjacentHTML('beforeend',legRow({})); break; }
