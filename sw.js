@@ -1,5 +1,5 @@
 /* Service worker do Guia Gramado 2026. Para forçar atualização geral, troque o número da VERSION. */
-const VERSION='v127';
+const VERSION='v128';
 const CACHE = 'voyager-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './img/logo.png', './img/logo-claro.png', './img/simbolo.png'];
 /* Hosts de arquivos estáticos que o app precisa para abrir offline (SDK do Firebase e fontes). */

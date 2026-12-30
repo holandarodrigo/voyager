@@ -1844,6 +1844,12 @@ html .card .cfoot .ico svg{width:13px;height:13px}
 .panel .prow:has(>.seg)>label{width:78px;min-width:78px;flex:none}
 .panel .prow>.seg{display:inline-grid;grid-template-columns:1fr 1fr;width:min(100%,250px)}
 .panel .prow>.seg button{white-space:nowrap;text-align:center;padding:7px 6px}
+
+.tedge .tlc{padding:2px 0 4px}.edgl{display:flex;align-items:center;gap:10px;padding:6px 2px;color:var(--muted);font-size:13px}
+.edgl .ico,.edgl svg{width:18px;height:18px;opacity:.85}.edgl small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}.edgl b{color:var(--ink);font-weight:600;font-size:14px}
+.ptrj.pedge{opacity:.9;border-style:dashed}
+
+[data-act="cattrocar"] svg,.obt svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1964,19 +1970,21 @@ function typeColorCSS(){ const oc=h=>onColor(h); let v='', r='';
 (function(){ try{ const st=document.createElement('style'); st.id='typecolors'; st.textContent=typeColorCSS(); document.head.appendChild(st); }catch(e){} })();
 
 /* Transporte com reserva de horário (pisca no dia até ser feito) × linha regular sem reserva (metrô sempre). */
+/* v128: início do embarque (só voo, trem e barco). Só aparece no topo do dia; não serve de base para nenhuma conta. */
+const BOARDC=['voo','trem','maritimo'];
 const isBooked = a => ROUTE.includes(a.cat) && !LOCALT.includes(a.cat) && ((a.f||{}).svc!=='regular');
 const SVC=[['reserva','Reserva com horário marcado'],['regular','Linha regular, sem reserva']];
 const IC={users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',hdots:'M5 12h.01M12 12h.01M19 12h.01',filter:'M3 5h18l-7 8v6l-4 2v-8z',grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',open:'M7 17 17 7M8 7h9v9',minusc:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M8 12h8',sort:'M3 6h13M3 12h9M3 18h5M17 8v12M14 17l3 3 3-3',swap:'M7 7h13l-3-3M17 17H4l3 3',pal:'M12 2a10 10 0 1 0 0 20c1 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a5 5 0 0 0 5-5c0-4.4-4.5-8-10-8zM7.5 11h.01M10 7h.01M15 7h.01',img:'M3 3h18v18H3zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4M21 15l-5-5L5 21',coin:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M15 9a3 3 0 0 0-3-2h-1a2.5 2.5 0 0 0 0 5h2a2.5 2.5 0 0 1 0 5h-1a3 3 0 0 1-3-2',chev:'m9 6 6 6-6 6',wifioff:'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.4-1.7M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5M12 20h.01',cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8',walk:'M13 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7 21l3-6 2.5 2V21M9 12l1.5-4L14 9l2 3h3M10.5 8 8 10l-1 3M12.5 17 14 14',taxi:'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 6H7.3a2 2 0 0 0-1.7 1L3 11.5V16c0 .6.4 1 1 1h2M9 17h6M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 3h5v3',tram:'M6 8h12v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 13h12M8 19l-2 3M16 19l2 3M12 8V5M8 3l4 2 4-2M9 16h.01M15 16h.01',cable:'M2 3l20 5M12 5.5V10M7 10h10a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1zM6 15h12M12 10v5',undo:'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',redo:'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3',st_conf:'M20 6 9 17l-5-5',st_trip:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M16 8l-2.5 5.5L8 16l2.5-5.5z',st_done:'M5 21V4h11l-2 4 2 4H5',st_arch:'M3 4h18v4H3zM5 8v12h14V8M10 12h4',crop:'M6 2v14h14M2 6h14v14',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z',move:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v6M3 6v14a2 2 0 0 0 2 2h7M15 19h7M19 16l3 3-3 3',copy:'M8 8h12v12H8zM4 16V4h12',up:'m18 15-6-6-6 6',down:'m6 9 6 6 6-6',pin:'M12 17v5M9 10.8V4h6v6.8l2 2.2v2H7v-2Z',star:'m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z',ring:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',minus:'M5 12h14',ban:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M5.6 5.6l12.8 12.8',rain:'M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 14v6M8 14v6M12 16v6',search:'M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16M21 21l-4.3-4.3',bp:'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4zM9 12h6',doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5',card:'M2 5h20v14H2zM2 10h20',clip:'m21.4 11-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5',idc:'M3 5h18v14H3zM7 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5.5 16a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4',car2:'M19 17h2v-4l-2.5-4H5.5L3 13v4h2M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',globe:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',scroll:'M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 0 0-2-2 2 2 0 0 0-2 2v3h4M19 17V5a2 2 0 0 0-2-2H4',fam:'M9 7a3 3 0 1 0 0 .01M17 9a2 2 0 1 0 0 .01M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 21v-1.5a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3V21',shop:'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',metro:'M8 3h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM4 11h16M8 15h.01M16 15h.01M7 22l2-3M17 22l-2-3',lug:'M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M10 20h4M6 20v1M18 20v1',brief:'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z',pack:'M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 10h8M8 18h8M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2',cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',pend:'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8',info:'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 16v-4M12 8h.01',mais:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',plus:'M12 5v14M5 12h14',msg:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',map:'M9 3 3 6v15l6-3 6 3 6-3V3l-6 3zM9 3v15M15 6v15',receipt:'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5',wallet:'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',key:'M2.6 18.4A2 2 0 0 0 2 19.8V22h3v-2h2v-2h2l1.4-1.4a6.5 6.5 0 1 0-4-4zM16.5 7.5h.01',tix:'M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2',go:'M9 18l6-6-6-6',home:'M3 10.5 12 3l9 7.5M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9'};
-IC.branch='M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9'; IC.chevd='m6 9 6 6 6-6'; IC.chevu='m18 15-6-6-6 6';
+IC.swap='M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7'; IC.branch='M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9'; IC.chevd='m6 9 6 6 6-6'; IC.chevu='m18 15-6-6-6 6';
 const icn = k => `<span class="ico icn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${IC[k]||''}"/></svg></span>`;
 const ico = k => `<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${(CAT[k]||CAT.outro).svg}"/></svg></span>`;
 const SHIPD='M3 17l2 4h14l2-4M5 17l1-6h12l1 6M9 11V6h6v5M12 3v3';
 const SHIPI=`<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${SHIPD}"/></svg></span>`;
 const FIELDS={
-  voo:[['pnr','Localizador (código da reserva)'],['airline','Companhia'],['from','Origem (aeroporto)'],['to','Destino (aeroporto)'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['dur','Duração'],['arrDate','Data de chegada (se for outro dia)'],['flightNo','Nº do voo'],['legs','Trechos (ex.: SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20)'],['bagHoldQty','Bagagem de porão: quantidade (família)'],['bagHoldKg','Porão: peso total admitido (kg)'],['bagCabQty','Bagagem de cabine: quantidade (família)'],['bagCabKg','Cabine: peso por pessoa (kg)'],['bagHandQty','Item pessoal: quantidade (família)'],['bagHandKg','Item pessoal: peso por pessoa (kg)']],
+  voo:[['pnr','Localizador (código da reserva)'],['airline','Companhia'],['from','Origem (aeroporto)'],['to','Destino (aeroporto)'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['dur','Duração'],['arrDate','Data de chegada (se for outro dia)'],['flightNo','Nº do voo'],['legs','Trechos (ex.: SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20)'],['bagHoldQty','Bagagem de porão: quantidade (família)'],['bagHoldKg','Porão: peso total admitido (kg)'],['bagCabQty','Bagagem de cabine: quantidade (família)'],['bagCabKg','Cabine: peso por pessoa (kg)'],['bagHandQty','Item pessoal: quantidade (família)'],['bagHandKg','Item pessoal: peso por pessoa (kg)']],
   onibus:[['svc','Tipo de serviço'],['pnr','Nº da reserva ou bilhete'],['company','Empresa'],['from','Origem (rodoviária ou terminal)'],['to','Destino (rodoviária ou terminal)'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Linha ou nº do ônibus'],['platform','Plataforma ou box'],['class','Tipo de poltrona'],['freq','Passa a cada (minutos)'],['valid','Validade do bilhete'],['bags','Bagagem (volumes no bagageiro)']],
-  trem:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['from','Estação de origem'],['to','Estação de destino'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Nº do trem'],['class','Classe ou ambiente'],['acc','Acomodação'],['coach','Vagão (se for o mesmo para todos)'],['platform','Plataforma'],['freq','Passa a cada (minutos)'],['valid','Validade do bilhete'],['legs','Trechos com conexão (ex.: MIL 08:10 → BOL 09:20; BOL 09:45 → FLR 10:25)']],
-  maritimo:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['kind','Tipo (balsa, ferry, catamarã, lancha, cruzeiro)'],['from','Porto ou terminal de embarque'],['to','Porto ou terminal de chegada'],['dep','Saída (hora local)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['checkinBy','Embarque até (hh:mm)'],['number','Embarcação'],['acc','Lugar'],['cabin','Nº da cabine'],['cabinType','Tipo de cabine (interna ou externa, nº de camas)'],['vehicle','Veículo embarcado (modelo e placa)'],['vcheck','Check-in do carro até (hh:mm)'],['freq','Passa a cada (minutos)'],['docs','Documentos exigidos no embarque']],
+  trem:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['from','Estação de origem'],['to','Estação de destino'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['number','Nº do trem'],['class','Classe ou ambiente'],['acc','Acomodação'],['coach','Vagão (se for o mesmo para todos)'],['platform','Plataforma'],['freq','Passa a cada (minutos)'],['valid','Validade do bilhete'],['legs','Trechos com conexão (ex.: MIL 08:10 → BOL 09:20; BOL 09:45 → FLR 10:25)']],
+  maritimo:[['svc','Tipo de serviço'],['pnr','Localizador ou nº da reserva'],['company','Empresa'],['kind','Tipo (balsa, ferry, catamarã, lancha, cruzeiro)'],['from','Porto ou terminal de embarque'],['to','Porto ou terminal de chegada'],['dep','Saída (hora local)'],['board','Início do embarque (hh:mm, só se o bilhete trouxer)'],['arr','Chegada (hora local do destino)'],['arrDate','Data de chegada (se for outro dia)'],['dur','Duração'],['checkinBy','Embarque até (hh:mm)'],['number','Embarcação'],['acc','Lugar'],['cabin','Nº da cabine'],['cabinType','Tipo de cabine (interna ou externa, nº de camas)'],['vehicle','Veículo embarcado (modelo e placa)'],['vcheck','Check-in do carro até (hh:mm)'],['freq','Passa a cada (minutos)'],['docs','Documentos exigidos no embarque']],
   app:[['kind','Tipo'],['company','Empresa ou app'],['from','Origem'],['fromAddr','Endereço da origem'],['to','Destino'],['toAddr','Endereço do destino'],['dep','Início'],['dur','Duração'],['arr','Fim'],['plate','Placa'],['driver','Motorista']],
   metro:[['kind','Tipo'],['line','Linha'],['from','Embarque (estação ou parada)'],['to','Desembarque (estação ou parada)'],['dep','Horário pretendido'],['dur','Duração aproximada'],['arr','Chegada prevista'],['fare','Tarifa']],
   carro:[['company','Locadora'],['model','Modelo ou categoria'],['group','Grupo do carro (código da locadora)'],['price','Valor do aluguel (pagar na retirada)'],['pickupTime','Hora da retirada'],['pickup','Local da retirada'],['dropoffTime','Hora da devolução'],['dropoff','Local da devolução'],['plate','Placa'],['phone','Telefone da locadora']],
@@ -1991,13 +1999,15 @@ const FIELDS={
   evento:[['etype','Tipo'],['gates','Abertura dos portões'],['address','Endereço ou local']],
   noite:[['ntype','Tipo'],['address','Endereço ou local']],
   experiencia:[['xtype','Tipo'],['lang','Idioma'],['address','Ponto de encontro']],
-  lazer:[['ltype','Tipo'],['address','Endereço ou local']],
+  lazer:[['ltype','Tipo'],['where','Onde'],['address','Endereço ou local']],
   logistica:[['gtype','Tipo'],['address','Endereço ou local']],
   encontro:[['wtype','Tipo'],['who','Com quem'],['address','Endereço ou local']]
 };
 /* v79: 10 tipos novos de atividade. Campos de escolha em pílulas (o valor gravado é o texto da pílula). */
 const NEWT=['passeio','compras','esporte','bemestar','evento','noite','experiencia','lazer','logistica','encontro'];
 const ACTV=['atracao','refeicao','outro'].concat(NEWT);
+/* v128: tipos com "Onde" (Hospedagem, Outro lugar, Sem local). Lazer antigo sem escolha vale como Outro lugar. */
+const WHEREC=['esporte','lazer']; const whereOf=a=>{ const w=((a&&a.f)||{}).where; return w||(a&&a.cat==='lazer'?'outro':''); };
 const VENUE=['atracao','refeicao','outro','compras','bemestar','noite','experiencia','lazer','logistica'];
 const SEATC=['atracao','evento'];
 /* v104: tipos com ingresso (comprado, não reservado), os mesmos do defTipo. */
@@ -2691,8 +2701,9 @@ function diasView(){
   /* v104: a partir do dia seguinte ao fim da viagem concluída, a sugestão não feita sai da linha do dia e fica num bloco
      recolhido no fim do dia. As opções continuam recolhidas embaixo da atividade principal. Durante a viagem tudo fica no dia. */
   const NF=nfOn()?shown.filter(([,p])=>isNaoFeita(p)):[]; const LM=list; const main=shown.filter(x=>!NF.includes(x));
-  const li=([pid,p],L)=>{ const i=L.findIndex(([k])=>k===pid); return legLiHTML(d.iso,LGS,pid)+tlLi(pid,p,i,L,(CAT[S.acts[p.act].cat]||CAT.outro).color); };
-  if(main.length) h+='<ol class="tl">'+main.map(x=>li(x,LM)).join('')+'</ol>';
+  const li=([pid,p],L)=>{ const i=L.findIndex(([k])=>k===pid); const x=LGS[pid]; return (x&&x.edge==='s'?edgeLiHTML(x.from):'')+legLiHTML(d.iso,LGS,pid)+tlLi(pid,p,i,L,(CAT[S.acts[p.act].cat]||CAT.outro).color); };
+  const xe=LGS[EDGE_END]; const tail=xe?legLiHTML(d.iso,LGS,EDGE_END)+edgeLiHTML(xe.to):'';
+  if(main.length) h+='<ol class="tl">'+main.map(x=>li(x,LM)).join('')+tail+'</ol>';
   else if(NF.length) h+='<div class="empty">Nada feito neste dia.</div>';
   if(NF.length){ const op=!!(UI.nfOpen&&UI.nfOpen.has(d.iso)); const nS=NF.filter(([,p])=>p.role!=='opc').length, nO=NF.length-nS;
     const sub=NF.length>1?'Atividades sem ✓. Toque ✓ para voltar ao dia':'Atividade sem ✓. Toque ✓ para voltar ao dia';
@@ -2727,7 +2738,7 @@ function quickHTML(iso,list){
   const passed=t=>{ if(iso<td) return true; if(iso>td) return false; const m=hm(t); return m!=null&&m<nowM(); };
   const push=(o)=>{ (o.event?ev:st).push(o); };
   placements(iso).forEach(([pid,p])=>{ const a=S.acts[p.act]; if(!ROUTE.includes(a.cat)) return; if(a.cat==='app'&&appKind(a)!=='transfer') return; const f=a.f||{}; const ttl=a.cat==='voo'?(f.flightNo?'Voo '+f.flightNo:a.name):a.cat==='maritimo'?((f.kind||'Barco')+(f.company?' · '+f.company:'')):a.cat==='app'?((AKIND.find(x=>x[0]===appKind(a))||['','App'])[1]+(f.company?' · '+f.company:'')):(CAT[a.cat].label.split('/')[0]+(f.number?' '+f.number:f.company?' · '+f.company:''));
-    push({event:isBooked(a),done:p.done,time:p.time||f.dep,html:(live,tag)=>`<button class="qr ${live}" style="--c:${CAT[a.cat].color}" data-act="qopen" data-pid="${pid}">${ico(a.cat)}<span class="t">${esc(ttl)}${tag}<small>${esc([f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · ')||a.name)}</small></span><span class="v"><small>${p.done?'feito':isBooked(a)?'embarque':a.cat==='app'?'saída':'regular'}</small>${esc(p.time||f.dep||'—')}</span></button>`}); });
+    push({event:isBooked(a),done:p.done,time:p.time||f.dep,html:(live,tag)=>`<button class="qr ${live}" style="--c:${CAT[a.cat].color}" data-act="qopen" data-pid="${pid}">${ico(a.cat)}<span class="t">${esc(ttl)}${tag}<small>${esc([f.from&&f.to?f.from+' → '+f.to:'',f.pnr?'loc. '+f.pnr:''].filter(Boolean).join(' · ')||a.name)}</small></span><span class="v"${BOARDC.includes(a.cat)&&!p.done&&canEdit()?` data-act="qboard" data-pid="${pid}"`:''}><small>${p.done?'feito':BOARDC.includes(a.cat)&&f.board?'embarque':a.cat==='app'||isBooked(a)?'saída':'regular'}</small>${esc((BOARDC.includes(a.cat)&&f.board&&!p.done?f.board:'')||p.time||f.dep||'—')}</span></button>`}); });
   stayActs(iso,['hotel']).forEach(x=>{ const f=x.a.f||{}; const e=x.p.day===iso&&x.lab!=='Hospedado';
     push({event:e,done:e&&x.p.done,time:x.p.time,html:(live,tag)=>`<div class="qr qh ${live}" style="--c:${CAT.hotel.color}"><button class="qrb" data-act="qopen" data-pid="${x.pid}">${ico('hotel')}<span class="t">${esc(x.a.name)}${tag}<small>${x.lab}${e&&x.p.time?' · '+esc(x.p.time):f.checkout&&x.lab!=='Check-out'?' · saída '+esc(f.checkout):''}</small></span></button>${roomInline(x.a)}</div>`}); });
   stayActs(iso,['carro']).forEach(x=>{ const f=x.a.f||{}; const e=x.p.day===iso&&x.lab!=='Alugado';
@@ -3020,14 +3031,19 @@ function dayText(iso){
    Distância: a pé e carro pela malha viária real (OSRM/FOSSGIS); avião, trem e barco em linha reta. */
 const GEOV=2;
 /* Chave da coordenada: carro p (retirada) / d (devolução); transporte a (chegada, quando se sai dele); o resto m. */
-function geoKey(a,p,side){ if(p&&(p.ev==='port'||p.ev==='aboard')) return 'r'+p.day; if(a.cat==='carro') return (p&&evOf(a,pidOf(p),p)==='end')?'d':'p'; if(side==='out'&&ROUTE.includes(a.cat)&&(a.f||{}).to) return 'a'; return 'm'; }
+function geoKey(a,p,side){ if(p&&(p.ev==='port'||p.ev==='aboard')) return 'r'+p.day; if(a.cat==='carro') return (p&&evOf(a,pidOf(p),p)==='end')?'d':'p'; const f=a.f||{};
+  /* v128: desembarque do cruzeiro no porto de desembarque; passeio com ponto de chegada; Uber só com o endereço do destino. */
+  if(isCruise(a)&&f.desPort&&p&&evOf(a,pidOf(p),p)==='end') return 'd';
+  if(side==='out'&&(ROUTE.includes(a.cat)&&(f.to||(a.cat==='app'&&f.toAddr))||a.cat==='passeio'&&f.to)) return 'a'; return 'm'; }
 function geoCity(a,p){ return a.city||dayPlace((p&&p.day)||firstDay(a.id)||trip().start).city||trip().city||''; }
 function geoQ(a,p,k){ k=k||geoKey(a,p); const f=a.f||{}; const fix=(a.geofix||{})[k]; if(fix) return fix; if(k[0]==='r'&&a.route){ const r=a.route[k.slice(1)]||{}; return [r.addr,r.city].filter(Boolean).join(', '); } if(a.cat==='parada') return f.address||''; const city=geoCity(a,p);
   if(a.cat==='carro') return (k==='d'?(f.dropoff||f.pickup):f.pickup)||(a.mapq&&a.mapq!=='-'?a.mapq:'')||'';
-  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:a.cat==='app'&&f.toAddr?f.toAddr:String(f.to);
+  if(k==='d'&&a.cat==='hotel') return f.desPort||f.address||'';
+  if(k==='a') return a.cat==='voo'?'Aeroporto '+f.to:a.cat==='app'&&f.toAddr?f.toAddr:a.cat==='passeio'?(String(f.to)+(city&&!nrm(f.to).includes(nrm(city))?' '+city:'')):String(f.to);
   if(a.cat==='voo') return f.from?('Aeroporto '+f.from):'';
   if(a.cat==='app'&&f.fromAddr) return f.fromAddr;
   if(ROUTE.includes(a.cat)) return f.from?(f.from+(city&&!String(f.from).includes(city)?' '+city:'')):'';
+  if(WHEREC.includes(a.cat)){ const w=whereOf(a); if(w==='hosp'){ const H=stopHotel((p&&p.day)||firstDay(a.id)); return H?(((H.f||{}).address)||(H.name+(H.city?' '+H.city:''))):''; } if(w!=='outro') return ''; if(!f.address&&!(a.mapq&&a.mapq!=='-')) return ''; }
   if(f.address&&geoCoords(f.address)) return f.address;
   if(a.mapq&&a.mapq!=='-') return a.mapq;
   return f.address? f.address : (a.name.replace(/\s*\(.*?\)\s*/g,' ').trim()+(city?' '+city:'')); }
@@ -3096,6 +3112,8 @@ function metroKind(a){ const v=nrm((a.f||{}).kind||''); if(!v) return 'metro'; i
 const LEGC={};
 function hav(A,B){ const R=6371, r=x=>x*Math.PI/180; const dl=r(B.lat-A.lat), dn=r(B.lng-A.lng); const h=Math.sin(dl/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 /* Cada trecho é o deslocamento por terra entre dois pontos (o voo, o trem etc. já são o ponto). */
+const carOut=m=>{ if(!m) return false; if(m.kind==='pl'&&m.a.cat==='carro') return evOf(m.a,m.pid,m.p)==='start';
+  /* v128: desceu do barco com o carro embarcado: o trecho seguinte é de carro. */ const a=m.kind==='pl'&&m.part==='arr'?m.a:m.kind==='transito'?S.acts[m.act]:null; return !!a&&a.cat==='maritimo'&&!!(a.f||{}).vehicle; };
 function legMode(stored,A,B){ if(stored) return stored; if(A&&B&&hav(A,B)<1.2) return 'pe'; return 'carro'; }
 /* Rotas calculadas ficam salvas na viagem (meta.routes), valendo para todos os aparelhos.
    A chave é feita das coordenadas (4 casas, ~11 m) e do modal: mudou o endereço, a ordem dos pontos ou o modal,
@@ -3141,8 +3159,8 @@ function dayEnds(iso){ const i=DAYS.findIndex(d=>d.iso===iso); const prev=i>0?DA
     e=h?stayN(h,'Chegada'):tr?{kind:'transito',lab:'Chegada',name:'Noite em trânsito',sub:'O dia termina a bordo'}:{kind:'vazio',lab:'Chegada',name:'Hospedagem desta noite não definida',sub:'Cadastre a hospedagem para fechar o dia'}; }
   return {s,e}; }
 function dayNodes(iso,look){
-  const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost); const {s,e}=dayEnds(iso); const ls=legStore(iso);
-  const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p); if(a.cat==='parada'&&!(a.f||{}).address) return; if(isCruise(a)&&ev==='mid') return;
+  const nf=nfOn(); const L=placements(iso).filter(([,p])=>p.role==='fixo'&&!p.ghost&&!(nf&&isNaoFeita(p))); const {s,e}=dayEnds(iso); const ls=legStore(iso);
+  const N=[]; L.forEach(([pid,p])=>{ const a=S.acts[p.act]; const ev=evOf(a,pid,p); if(a.cat==='parada'&&!(a.f||{}).address) return; if(WHEREC.includes(a.cat)&&!onShip(a,p)&&!geoQ(a,p,'m')) return; if(isCruise(a)&&ev==='mid') return;
     /* Voo, trem, ônibus, barco: um ponto na saída e outro na chegada, ligados pelo próprio trecho. */
     if(ROUTE.includes(a.cat)&&!LOCALT.includes(a.cat)&&(ev==='start'||ev==='')&&(a.f||{}).to){ N.push({kind:'pl',pid,p,a,act:a.id,part:'dep'}); N.push({kind:'pl',pid,p,a,act:a.id,part:'arr'}); }
     else N.push({kind:'pl',pid,p,a,act:a.id}); });
@@ -3157,26 +3175,37 @@ function dayNodes(iso,look){
 /* v89: trechos entre cards fixos vizinhos, por card de chegada. Mesma conta da Linha do dia (dayNodes, legGet, p.mode). */
 function legMiss(n,side){ if(shipSide(n)) return ''; if(n.kind==='vazio'||(n.kind==='transito'&&!n.g)) return 'sem ponto'; if(n.kind==='casa') return n.miss()?'casa sem localização':'';
   const a=n.kind==='pl'?n.a:S.acts[n.act]; if(!a) return ''; const p=n.p; const k=geoKey(a,p,n.side||side); const q=geoQ(a,p,k); if(!q) return 'sem endereço'; const g=(a.geo||{})[k]; return g&&g.q===q&&g.miss&&!geoOld(g)?'sem localização':''; }
-function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; } const {N,gIn,gOut}=r; const out={};
-  N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; if(n.kind!=='pl'||m.kind!=='pl'||n.part==='arr'||m.pid===n.pid||shipSide(m)||shipSide(n)) return;
-    const A=gOut(m), B=gIn(n); const stored=n.p.mode; const van=!stored&&m.part==='arr'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
+const edgeOk=n=>!!n&&(n.kind==='casa'||n.kind==='hotel'||(n.kind==='transito'&&!!n.g));
+const EDGE_END='__e';
+function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; } const {N,gIn,gOut,ls}=r; const out={};
+  N.forEach((n,i)=>{ if(!i) return; const m=N[i-1];
+    /* v128: as pontas do dia (último lugar onde vocês estiveram) também ligam: saída até a 1ª atividade e a última até o hotel. */
+    const es=m.edge==='s'&&n.kind==='pl'&&edgeOk(m), ee=n.edge==='e'&&m.kind==='pl'&&edgeOk(n);
+    if(!es&&!ee&&(n.kind!=='pl'||m.kind!=='pl')) return; if(n.part==='arr'||(!es&&!ee&&m.pid===n.pid)||shipSide(m)||shipSide(n)) return;
+    const A=gOut(m), B=gIn(n); const stored=ee?ls.e:n.p.mode; const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
     const lg=A&&B?legGet(A,B,md):null; const mi=legMiss(n,'in'), mo=legMiss(m,'out');
-    out[n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out'}; }); return out; }
+    out[ee?EDGE_END:n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out',edge:es?'s':ee?'e':''}; }); return out; }
 const LEGK={pe:'outros',carro:'comb',van:'uber',taxi:'uber',onibus:'publico',metro:'publico',bonde:'publico',telef:'publico',aviao:'aereo',trem:'pass',barco:'pass'};
 const legExpId=pid=>'lg_'+pid;
 function legExp(iso,pid){ return (((S.meta&&S.meta.exp)||{})[dayKey(iso)]||{})[legExpId(pid)]||null; }
-const legName=n=>n.part==='arr'?'Chegada · '+((n.a.f||{}).to||n.a.name):n.a.name;
+const legName=n=>!n.a?(n.kind==='transito'?'Chegada · '+(n.sub||''):n.name||''):n.part==='arr'?'Chegada · '+((n.a.f||{}).to||n.a.name):n.a.name;
 const CONXC=['trem','onibus','maritimo','metro','voo'];
 const stNorm=v=>lqNorm(v).replace(/\b(estacao|stazione|gare|bahnhof|hbf|centrale|central|centro|station|terminal|porto|port|rodoviaria)\b/g,'').replace(/[^a-z0-9]+/g,'');
-function conxOf(x){ const m=x.from, n=x.to; if(!m||!n||!m.a||!n.a) return null; if(!CONXC.includes(m.a.cat)||!CONXC.includes(n.a.cat)) return null;
+function conxOf(x){ const m=x.from, n=x.to; if(!m||!n||!m.a||!n.a) return null; if(!CONXC.includes(m.a.cat)||m.a.cat!==n.a.cat) return null; /* v128: conexão só no mesmo tipo de transporte */
   const fa=m.a.f||{}, fb=n.a.f||{}; const A=stNorm(fa.to), B=stNorm(fb.from); if(!A||!B||!(A===B||A.includes(B)||B.includes(A))) return null;
-  const arr=hhmmMin(fa.arr), dep=hhmmMin((n.p&&n.p.time)||fb.dep); const gap=arr!=null&&dep!=null?(dep-arr+1440)%1440:null; const fq=fb.svc==='regular'&&fb.freq?+String(fb.freq).replace(/\D+/g,''):0;
+  const ao=arrOf(fa), arr=ao?hhmmMin(ao.t):null, dep=hhmmMin((n.p&&n.p.time)||fb.dep); const gap=arr!=null&&dep!=null?(dep-arr+1440)%1440:null; const fq=fb.svc==='regular'&&fb.freq?+String(fb.freq).replace(/\D+/g,''):0;
   return {st:fb.from||fa.to,gap,dep:(n.p&&n.p.time)||fb.dep||'',fq,free:fb.svc==='regular'}; }
 function legLiHTML(iso,L,pid){ const x=L&&L[pid]; if(!x) return ''; const md=x.md;
   { const cx=conxOf(x); if(cx) return `<li class="tleg"><div class="tlt"></div><button class="legb conx" style="--c:var(--c-${x.to.a.cat})" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Conexão"><span class="ico" aria-hidden="true">⏱</span><span><b>Conexão em ${esc(cx.st)}</b>${cx.gap!=null?` · ${fmtD(cx.gap)} até ${cx.free?'o primeiro que passa, ':''}às ${esc(cx.dep)}`:''}${cx.fq?` · passa a cada ${cx.fq} min`:''}</span></button></li>`; } const lb=(MODES.find(m=>m[0]===md)||[0,'Carro'])[1]; const ex=legExp(iso,pid);
+  if(x.ms&&!x.lg&&x.bad&&!x.bad.a){ const b=x.bad; return `<li class="tleg"><div class="tlt"></div><button class="legb miss" ${b.kind==='casa'?'data-act="homeedit"':b.act?`data-act="goto" data-pid="${(b.p&&pidOf(b.p))||''}"`:''}><span class="ico" style="--c:var(--bad)">${icn('pin')}</span><span>${esc(legName(b))} ${esc(x.ms)}: trajeto não calculado</span>${b.kind==='casa'?'<span class="fix">Corrigir local</span>':''}</button></li>`; }
   if(x.ms&&!x.lg){ const b=x.bad; return `<li class="tleg"><div class="tlt"></div><button class="legb miss" data-act="geofix" data-id="${b.a.id}" data-pid="${b.pid}"${b.part?` data-side="${b.badSide||x.badSide}"`:''}><span class="ico" style="--c:var(--bad)">${icn('pin')}</span><span>${esc(legName(b))} ${esc(x.ms)}: trajeto não calculado</span><span class="fix">Corrigir local</span></button></li>`; }
   const t=x.lg?`<b>${lb}</b> · ${x.lg.est?'≈ ':''}${fkm(x.lg.km)} · ${x.lg.est?'≈ ':''}${fmn(x.lg.min)}`:`<b>${lb}</b> · calculando…`;
   return `<li class="tleg"><div class="tlt"></div><button class="legb" style="--c:${(MODEV[md]||MODEV.carro)[1]}" data-act="legedit" data-day="${iso}" data-pid="${pid}" aria-label="Deslocamento: ${esc(lb)}">${modeIco(md)}<span>${t}</span>${ex&&ex.v?`<span class="val">${fmtBRL(+ex.v)}</span>`:''}</button></li>`; }
+/* v128: ponta do dia como linha (não é card): de onde vocês saem e onde dormem. */
+function edgeLiHTML(n){ if(!n) return ''; const ic=n.kind==='casa'?icn('home'):n.kind==='transito'?ico(((S.acts[n.act]||{}).cat)||'voo'):ico('hotel'); let tm='';
+  if(n.kind==='transito'&&n.act){ const o=arrOf((S.acts[n.act]||{}).f||{}); tm=o?o.t:''; }
+  const lab=n.edge==='s'?(n.kind==='transito'?'Chegada':'Saída'):'Chegada'; const nm=n.kind==='transito'?(n.sub||n.name):n.name;
+  return `<li class="tedge"><div class="tlt"><span>${esc(tm)}</span></div><div class="tlc"><div class="edgl" ${n.kind==='casa'?'data-act="homeedit"':n.act?`data-act="goto" data-pid="${(n.p&&pidOf(n.p))||''}"`:''}>${ic}<span><small>${lab}</small><b>${esc(nm)}</b></span></div></div></li>`; }
 function legSheet(iso,pid){ const L=dayLegs(iso); const x=L[pid]; if(!x){ toast('Este trecho não está mais no dia'); return; } const ex=legExp(iso,pid); const d=DAYS.find(y=>y.iso===iso);
   openSheet(`<h3>Deslocamento</h3><div id="legform" data-day="${iso}" data-pid="${pid}"><div class="help" style="margin:-6px 0 12px">${esc(legName(x.from))} → ${esc(legName(x.to))}${d?` · ${WD[d.wd]} ${d.n}`:''}</div>
   <div class="field"><label>Como vocês vão</label><div class="opts">${MODES.map(([k,l])=>`<label style="--c:${(MODEV[k]||MODEV.carro)[1]}"><input type="radio" name="lgm" value="${k}" ${k===x.md?'checked':''}>${modeIco(k)}${l}</label>`).join('')}</div></div>
@@ -3185,11 +3214,11 @@ function legSheet(iso,pid){ const L=dayLegs(iso); const x=L[pid]; if(!x){ toast(
   <div class="btns"><button class="btn pri" data-act="legsave">Salvar</button><button class="btn" data-act="sheetclose">Cancelar</button></div></div>`); }
 function legHelp(iso,md){ const d=DAYS.find(y=>y.iso===iso); const k=LEGK[md]||'outros'; return `Entra em Gastos ${d?'no dia '+d.n:''}, em ${esc((exK(k)||[0,0,'Outros'])[2])}. Sem valor, nada vai para Gastos.`; }
 function legResHTML(x,md){ const lb=((MODES.find(m=>m[0]===md)||[0,'carro'])[1]).toLowerCase();
-  let lg=null; try{ const r=dayNodes(x.to.p.day,false); const n=r.N.find(z=>z.kind==='pl'&&z.pid===x.to.pid&&z.part!=='arr'); const i=r.N.indexOf(n); const m=r.N[i-1]; const a=m&&r.gOut(m), b=r.gIn(n); if(a&&b) lg=legGet(a,b,md); }catch(e){}
+  let lg=null; try{ const day=(x.to.p||x.from.p||{}).day||UI.day; const r=dayNodes(day,false); const a=r.gOut(x.from), b=r.gIn(x.to); if(a&&b) lg=legGet(a,b,md); }catch(e){}
   if(!lg) return x.ms?`Sem trajeto: ${esc(legName(x.bad||x.to))} ${esc(x.ms)}.`:`De ${esc(lb)}: calculando a rota…`;
   return `De ${esc(lb)}: <b>${lg.est?'≈ ':''}${fkm(lg.km)}</b>, cerca de <b>${fmn(lg.min)}</b>${lg.est?', estimativa':''}.`; }
 function legSave(){ const r=$('#legform'); if(!r) return; const iso=r.dataset.day, pid=r.dataset.pid; const md=(r.querySelector('[name="lgm"]:checked')||{}).value; const v=parseBRL(r.querySelector('[name="lgv"]').value);
-  const L=dayLegs(iso); const x=L[pid]; const upd={}; if(md&&(!x||md!==x.md)) upd['plan.'+pid+'.mode']=md;
+  const L=dayLegs(iso); const x=L[pid]; const upd={}; if(md&&(!x||md!==x.md)) upd[pid===EDGE_END?'meta.legs.'+dayKey(iso)+'.e':'plan.'+pid+'.mode']=md;
   const ek='meta.exp.'+dayKey(iso)+'.'+legExpId(pid); const old=legExp(iso,pid);
   if(v>0){ const lb=(MODES.find(m=>m[0]===md)||[0,''])[1]; upd[ek]={d:`${lb}${x?' · '+legName(x.from)+' → '+legName(x.to):''}`,v,k:LEGK[md]||'outros',ts:(old&&old.ts)||Date.now()}; } else if(old) upd[ek]=DEL;
   closeSheet(); if(Object.keys(upd).length) commit(upd); }
@@ -3200,8 +3229,8 @@ function tripModes(){ const C={}, KM={}, D={}, T={}; let cur='', fr=null, to=nul
     N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; fr=m; to=n;
       if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; } if(shipSide(m)||shipSide(n)) return;
       const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
-      const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
-      const md=van?'van':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
+      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
+      const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
       add(md,km); });
     N.forEach(n=>{ fr=null; to=n; if(n.kind==='pl'&&!n.part&&n.a.cat==='metro') add(metroKind(n.a)); if(n.kind==='pl'&&!n.part&&n.a.cat==='app') add(appKind(n.a)==='van'?'van':'taxi'); }); });
   return {C,KM,D,T}; }
@@ -3219,7 +3248,7 @@ function metroSheet(iso,refresh){
       h+=`<div class="msg rtl" style="height:${gap}px"><span class="tm"></span><span class="ln"><i style="background:${CAT[n.a.cat].color}"></i></span><span class="d"><span class="rmd" style="--k:${CAT[n.a.cat].color}">${ico(n.a.cat)} ${lb}</span><em>${km!=null?fkm(km):''}${km!=null&&mn?' · ':''}${mn?fmn(mn):''}${km==null&&!mn?'localizando aeroportos…':''}</em></span></div>`; }
     else if(i&&(shipSide(N[i-1])||shipSide(n))) h+=`<div class="msg mship" style="height:30px"><span class="tm"></span><span class="ln"><i style="background:var(--c-hotel)"></i></span><span class="d"><em>a bordo, sem trajeto</em></span></div>`;
     else if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
-      const van=!stored&&m.part==='arr'&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':legMode(stored,A,B);
+      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
       const lg=(A&&B)?legGet(A,B,md):null; if(lg) tot+=lg.km;
       const gap=lg?Math.round(14+20*Math.log(1+lg.km)):30; const ms=missOf(m,'out')||missOf(n,'in');
       const why=ms|| (!A||!B?'localizando…':'calculando…');
@@ -3444,7 +3473,7 @@ Responda SÓ com JSON neste formato (omita o que não estiver no documento; não
 "codes":[{"t":"o que é: Nº do ingresso, Nº do bilhete, Voucher, Senha; com a categoria quando há um por ingresso (ex.: Voucher · Adulto, Senha · Infantil); ou o nome do produto quando a pessoa tem mais de um (ex.: Museu, Planetário)","v":"SÓ o número ou código, sem palavras","traveler":"nome do viajante dono do número; vazio se vale para o grupo"}],
 "lugar":[{"traveler":"nome do viajante; vazio quando vale para todos","t":"SÓ um destes títulos: Setor, Fila, Assento, Mesa, Poltrona, Cabine, Vagão, Sessão, Check-in","v":"só o valor, curto, sem repetir o título (ex.: 178, não Mesa 178)"}],
 "notas":[{"traveler":"nome do viajante ou vazio","t":"rótulo curto: Categoria (Adulto, Infantil, Meia), Reserva em nome de, Titular","v":"texto"}],
-"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar. Em passagem ou cartão de embarque: até 4 itens curtos com bagagem incluída, quando o embarque fecha, portão ou plataforma se houver e regra da tarifa (remarcação, reembolso)"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
+"docType":"um de: bilhete (passagem/e-ticket), embarque (cartão de embarque), ingresso, voucher, reserva, comprovante","seats":[{"traveler":"nome do passageiro","seat":"assento ou poltrona, ex.: 22D"}],"pend":[{"k":"confirmar ou decidir","t":"curto, no formato 'o que falta' (ex.: 'confirmar se criança de 4 anos paga', 'escolher o horário da sessão')"}],"holder":"nome de quem é o documento (passageiro ou titular), só se for UMA pessoa; vazio se valer para várias","paid":"valor total pago em reais, formato 1234,56","pernas":[{"from":"código de origem","to":"código do destino final desta perna","fromCity":"cidade de origem","toCity":"cidade de destino","date":"AAAA-MM-DD da saída","dep":"HH:MM","board":"HH:MM do início do embarque desta perna, só se o documento trouxer (não é a saída)","arr":"HH:MM","arrDate":"AAAA-MM-DD só se chegar em outro dia","legs":"trechos desta perna no mesmo formato de f.legs","flightNo":"nº do(s) voo(s) desta perna","paid":"valor desta perna em reais, 1234,56, SÓ se o documento mostrar o valor separado por perna"}],"age":{"free":idade máxima grátis,"half":idade máxima meia/infantil},"details":[{"k":"rótulo","v":"regra importante: cancelamento, tolerância, o que levar. Em passagem ou cartão de embarque: até 4 itens curtos com bagagem incluída, quando o embarque fecha, portão ou plataforma se houver e regra da tarifa (remarcação, reembolso)"}],"resumo":"uma frase curta dizendo do que se trata o documento","texto":"transcrição fiel de TODO o texto legível do documento, na ordem em que aparece, com quebras de linha (\\n); sem comentar nem resumir"}
 Regras: preencha o máximo de chaves de \"f\" que o documento trouxer; hospedagem: f.kind = \"hotel\", \"casa\" (Airbnb, apartamento, casa) ou \"cruzeiro\" (com f.company, f.ship, f.cabinNo, f.deck, f.cabinType; f.checkin = embarque até, f.checkout = desembarque a partir de, f.address = porto de embarque, f.desPort = porto de desembarque); f.breakfast diz se o café está incluso; transporte (voo, trem, ônibus, barco, metrô): f.dep e f.arr sempre em HH:MM na hora LOCAL de cada cidade/aeroporto (como no bilhete); trem: f.class = classe ou ambiente como no bilhete (2ª classe, Standard, Smart, Prima Business), f.acc = "poltrona", "leito4", "leito6", "cabine" ou "mini" só em trem noturno, vagão e assento de cada pessoa em "lugar" (t "Vagão" e t "Assento", com o viajante); regional sem lugar marcado: f.svc = "regular", f.valid = validade como no bilhete (ex.: "4 horas a partir do trem escolhido"); ônibus: f.class = tipo de poltrona (Convencional, Executivo, Semileito, Leito, Leito-cama); barco: f.acc = "livre", "poltrona" ou "cabine", f.cabin = nº da cabine, f.cabinType = tipo da cabine, f.vehicle = modelo e placa do carro embarcado, f.vcheck = horário limite do check-in do carro; carro alugado: f.group = código do grupo do carro como no voucher; carro: f.pickupTime e f.dropoffTime em HH:MM, f.pickup e f.dropoff só com o local; f.svc = \"regular\" se o bilhete não tem horário marcado (linha regular), senão \"reserva\"; f.pnr é o localizador ou nº da reserva e é OBRIGATÓRIO sempre que o documento trouxer um ("código de reserva", "localizador", "PNR", "booking"), f.arrDate só se chegar em outro dia; NUNCA ponha em "codes" ou "ref" algo que não seja número ou código: mesa, setor, fila e assento vão em "lugar" (setor igual para todos = um item sem traveler); Adulto, Infantil, Meia vão em "notas" com t "Categoria" e o viajante; nome do titular, CPF e instruções vão em "notas" ou "details"; não repita em "codes" o número que já está em "ref"; quando cada ingresso tem o seu voucher (ex.: um por página), todos vão em "codes", nunca em "ref", e "ref" é o pedido ou a reserva da compra; o número que muda de ingresso para ingresso (ex.: Código de acesso) vai em "codes" com o traveler dono; não invente títulos fora das listas; quando o mesmo setor ou sessão vale para todos, um item só sem traveler; nada com valor vazio ou "-"; textos curtos, em português; em voo, trem, ônibus ou barco com horário, f.legs SEMPRE lista os trechos (mesmo se for direto: um trecho só), separados por ponto e vírgula, em TEXTO (não lista), no formato \"SDU 06:30 → GRU 07:45; GRU 09:10 → POA 11:20\" (código do aeroporto, hora de saída → código, hora de chegada); datas e horas exatamente como no documento; um item em "codes" para cada número; viajantes cadastrados: ${trav||'nenhum'}.
 Corrida de app ou táxi (cat "app"; print ou recibo da Uber, 99, táxi ou transfer): f.from = origem e f.to = destino como aparecem no print, f.dep = hora de início e f.arr = hora de fim da corrida (HH:MM), f.dur = duração, f.plate = placa do carro, f.driver = nome do motorista como aparece, f.company = app ou empresa, f.kind = "uber", "taxi", "van" ou "transfer"; paid = valor total cobrado; date = dia da corrida; name = "Uber" (ou o app) + origem curta + " – " + destino curto.
 "pernas": só em passagem de voo, trem, ônibus ou barco. Uma perna é a viagem num sentido, da origem ao destino final daquele sentido, juntando as conexões (não é um trecho de conexão). Ida e volta = 2 pernas; só ida = 1 perna; vários destinos em sequência = uma perna por destino. Nos campos principais (date, time, f.from, f.to, f.dep, f.arr, f.legs) ponha os da PRIMEIRA perna. Não divida o valor por conta própria: "paid" da perna só quando o documento separa.
@@ -3677,8 +3706,8 @@ async function aiRun(){
    cada um com o valor da sua perna e no dia dela; só ida vira 1 card. Sem valor separado no bilhete, o total vem dividido
    em partes iguais para conferir. */
 const PERNC=['voo','onibus','trem','maritimo'];
-const PERNK=['date','time','from','to','dep','arr','arrDate','legs','flightNo','paid','dur'];
-function pernasOf(doc){ const L=(Array.isArray(doc.pernas)?doc.pernas:[]).filter(p=>p&&(p.from||p.to)&&p.date).map(p=>({from:String(p.from||''),to:String(p.to||''),fromCity:String(p.fromCity||''),toCity:String(p.toCity||''),date:String(p.date).slice(0,10),dep:String(p.dep||'').slice(0,5),arr:String(p.arr||'').slice(0,5),arrDate:String(p.arrDate||'').slice(0,10),legs:legsStr(p.legs||''),flightNo:String(p.flightNo||''),v:parseBRL(p.paid)}));
+const PERNK=['date','time','from','to','dep','board','arr','arrDate','legs','flightNo','paid','dur'];
+function pernasOf(doc){ const L=(Array.isArray(doc.pernas)?doc.pernas:[]).filter(p=>p&&(p.from||p.to)&&p.date).map(p=>({from:String(p.from||''),to:String(p.to||''),fromCity:String(p.fromCity||''),toCity:String(p.toCity||''),date:String(p.date).slice(0,10),dep:String(p.dep||'').slice(0,5),board:String(p.board||'').slice(0,5),arr:String(p.arr||'').slice(0,5),arrDate:String(p.arrDate||'').slice(0,10),legs:legsStr(p.legs||''),flightNo:String(p.flightNo||''),v:parseBRL(p.paid)}));
   if(!L.length) return null; L.sort((a,b)=>a.date.localeCompare(b.date)||a.dep.localeCompare(b.dep));
   const tot=parseBRL(doc.paid), all=L.every(p=>p.v>0);
   if(L.length>1&&!all&&tot){ const c=Math.round(tot*100), q=Math.floor(c/L.length); L.forEach((p,i)=>{ p.v=(i===L.length-1?c-q*(L.length-1):q)/100; }); }
@@ -3769,7 +3798,7 @@ function aiApply(){
     else a.f[p.k]=String(v);
     a.src[p.k]=p.from==='doc'?{site:'documento',em:new Date().toISOString().slice(0,10)}:{site:p.src.site||host(p.src.url),url:p.src.url||'',date:p.src.date||'',tier:p.src.tier}; });
   const PL=isNew&&R.pernas&&R.pernas.L.length>1?R.pernas.L:null, PV=PL?pernVals():[];
-  if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||''; };
+  if(PL){ const setP=(x,p,v)=>{ x.f=x.f||{}; ['from','to','dep','board','arr','arrDate','legs','flightNo'].forEach(k=>{ if(p[k]) x.f[k]=p[k]; else delete x.f[k]; }); delete x.f.dur; x.name=pernName(p); if(p.toCity) x.city=p.toCity; x.paid=v?fmtNum(v):''; x.schedDate=p.date; x.schedTime=p.dep||''; };
     setP(a,PL[0],PV[0]); date=PL[0].date; time=PL[0].dep||''; R.pernSet=setP; }
   if(date&&a.cat!=='app'&&(isNew||a.sched!=='none'||R.doc)){ if(a.sched==='none') a.sched=time?'time':'date'; if(R.doc||a.schedDone||a.cat==='evento'){ a.schedDate=date; if(time) a.schedTime=time; } if(R.doc) { a.schedDone=true; if(a.buy==='na'||a.buy==='todo') a.buy='done'; } }
   const upd={};
@@ -3875,16 +3904,16 @@ function tdGroup(a){ if(a.cat==='hotel') return 'hos'; if(ROUTE.includes(a.cat)|
 function tdData(iso){ const tv=travelers();
   return ticketItems(iso,placements(iso)).map(x=>{ const a=x.a; const fl=filesOf(a.files); const stay=a.cat==='hotel'||a.cat==='carro'; const f=a.f||{};
     const ev=stay?(x.lab||''):''; const mid=stay&&(ev===EVL[a.cat].mid);
-    let time=(x.p&&x.p.time)||''; if(stay) time=ev==='Check-in'?f.checkin||time:ev==='Check-out'?f.checkout||time:ev==='Retirada'?f.pickupTime||time:ev==='Devolução'?f.dropoffTime||time:'';
+    let time=(x.p&&x.p.time)||''; let lim=''; if(stay){ const rt=ev==='Check-in'?f.checkin:ev==='Check-out'?f.checkout:ev==='Retirada'?f.pickupTime:ev==='Devolução'?f.dropoffTime:''; if(mid) time=''; else if(!time) time=rt||''; else if(rt&&rt!==time) lim=(ev==='Check-out'?'até ':ev==='Check-in'?'a partir de ':'reserva ')+rt; }
     let ref=null, det=[], rows=[];
     if(tqOn(a)){ const V0=tqView(a), V=tqVis(V0); ref=V0.ref&&V0.ref.v?V0.ref:null; det=V.det; rows=V.rows; }
     else { if(f.pnr) ref={t:'Localizador',v:f.pnr}; det=getCodes(a).filter(c=>!f.pnr||normV(c.v)!==normV(f.pnr)).map(c=>({who:c.who||'grupo',t:c.t||'Código',v:c.v})); const st=a.seat||{}; tv.forEach(t=>{ if(st[t.id]) rows.push({who:t.id,t:'Assento',v:st[t.id]}); }); }
-    return {a,pid:x.pid,time,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
+    return {a,pid:x.pid,time,lim,ev,mid,g:tdGroup(a),fl,gF:fl.filter(isGroupF),per:tv.map(t=>({t,F:fl.filter(z=>z.viajante===t.id),R:rows.filter(r=>r.who===t.id)})).filter(q=>q.F.length||q.R.length),gR:rows.filter(r=>r.who==='grupo'),ref,det};
   }).sort((x,y)=>(x.mid?1:0)-(y.mid?1:0)||(x.time||'99').localeCompare(y.time||'99'));
 }
 function tdPick(x,w){ if(!w) return x; const per=x.per.filter(q=>q.t.id===w); if(x.fl.length&&!x.gF.length&&!per.length) return null; return Object.assign({},x,{per,det:x.det.filter(d=>d.who===w||d.who==='grupo')}); }
 const tdC=x=>(CAT[x.a.cat]||CAT.outro).color;
-function tdHead(x){ return `<button type="button" class="tdh" data-act="goto" data-pid="${x.pid}"><span class="tdi" style="--c:${tdC(x)}">${ico(x.a.cat)}</span><b>${esc(x.a.name)}</b><span class="tdt">${esc([x.ev,x.time].filter(Boolean).join(' · '))}</span><span class="tdgo">${icn('chev')}</span></button>`; }
+function tdHead(x){ return `<button type="button" class="tdh" data-act="goto" data-pid="${x.pid}"><span class="tdi" style="--c:${tdC(x)}">${ico(x.a.cat)}</span><b>${esc(x.a.name)}</b><span class="tdt">${esc([x.ev,x.time,x.lim].filter(Boolean).join(' · '))}</span><span class="tdgo">${icn('chev')}</span></button>`; }
 function tdLugar(x){ return x.gR.length?`<div class="tdl">${x.gR.map(r=>`<span><small>${esc(r.t)}</small> ${esc(r.v)}</span>`).join('')}</div>`:''; }
 function tdFiles(x){ const o=[]; const tr=w=>Object.assign({id:w},(S.meta.travelers||{})[w]);
   x.gF.forEach(f=>o.push(`<a class="tdf" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(friendlyName(f,'act',x.a.id))}"><span class="tqg">${icn('fam')}</span><span class="tdft"><b>${esc(fileTitle(f))}</b><small>Grupo</small></span><i>↗</i></a>`));
@@ -3927,7 +3956,7 @@ function places(){ const m=(trip().places)||{}; return Object.entries(m).filter(
 /* v87: o período mais curto que contém o dia (Canela 25–26 vence Gramado da viagem inteira). */
 function plSpan(x){ const a=x.start||'0000-01-01', b=x.end||'9999-12-31'; return (Date.parse(b)-Date.parse(a))||0; }
 function placeAt(iso){ return places().filter(x=>(!x.start||x.start<=iso)&&(!x.end||iso<=x.end)).sort((a,b)=>plSpan(a)-plSpan(b))[0]||null; }
-function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(nc){ const k=cityName(nc).toLowerCase(); const m=places().find(x=>cityName(x.city).toLowerCase()===k&&x.lat!=null); return m?Object.assign({},m,{id:'night',city:nc}):{id:'night',city:nc}; } const p=placeAt(iso); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
+function dayPlace(iso){ const t=trip(); const nc=typeof nightCity==='function'?nightCity(iso):''; if(!nc&&typeof cruiseOf==='function'){ const cz=cruiseOf(iso); const r=cz&&routeDay(cz.a,iso); if(r&&r.k==='mar') return {id:'mar',city:''}; } if(nc){ const k=cityName(nc).toLowerCase(); const m=places().find(x=>cityName(x.city).toLowerCase()===k&&x.lat!=null); return m?Object.assign({},m,{id:'night',city:nc}):{id:'night',city:nc}; } const p=placeAt(iso); return p||{id:'main',city:t.city||'',lat:t.lat,lon:t.lon}; }
 /* v88: roteiro do cruzeiro por dia (a.route[iso] = {k:'porto'|'mar', city, addr, arr, aboard, dep, tender}). Embarque e desembarque vêm do check-in e do check-out. */
 const LOCKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
 function cruiseStay(a){ return stays().find(x=>x.a.id===a.id)||null; }
@@ -3995,6 +4024,9 @@ function flowEnd(x){ const p=x.p; if(realMode(p)){ const re=hm(p.re||''), rs=hm(
 let FLWC={};
 function dayFlow(iso){ const k=iso+'|'+(FLWC.n||0); if(FLWC[k]) return FLWC[k]; const out={};
   const it=planItems(iso).filter(x=>!x.sug&&x.st!=null&&!x.p.ghost).sort((x,y)=>x.st-y.st||((x.p.order||0)-(y.p.order||0)));
+  if(it.length){ const LG=dayLegs(iso); const n0=it[0], l0=LG[n0.pid];
+    if(l0&&l0.edge==='s'&&l0.from.kind==='transito'&&l0.lg&&!n0.p.done){ const o=arrOf(((S.acts[l0.from.act]||{}).f)||{}); const am=o?hm(o.t):null;
+      if(am!=null){ const arr=am+Math.ceil(l0.lg.min/5)*5, fx=fixedT(n0.a,n0.p); if(fx&&n0.mk!=null&&arr>n0.mk) out[n0.pid]={k:'late',arr,by:arr-n0.mk,mk:n0.mk,from:'',lm:arr-am,ov:false}; else if(fx&&arr>n0.st) out[n0.pid]={k:'tight',arr,by:arr-n0.st,early:n0.early,from:'',lm:arr-am,ov:false}; else if(!fx&&arr>n0.st) out[n0.pid]={k:'over',arr,by:arr-n0.st,to:Math.ceil(arr/5)*5,from:'',lm:arr-am,ov:false}; } } }
   if(it.length>1){ const LG=dayLegs(iso);
     for(let i=1;i<it.length;i++){ const n=it[i]; if(n.p.done||(realMode(n.p)&&n.p.rs)) continue;
       let pe=null, pr=null; for(let j=0;j<i;j++){ const e=flowEnd(it[j]); if(e!=null&&(pe==null||e>pe)){ pe=e; pr=it[j]; } } if(pe==null) continue;
@@ -4585,14 +4617,14 @@ function planGaps(it,LG){ const F=it.filter(x=>!x.sug&&x.st!=null).sort((x,y)=>x
   for(let i=1;i<F.length;i++){ let e=Math.max(...F.slice(0,i).map(x=>x.st+(x.dur||0))); const l=LG&&LG[F[i].pid]; if(l&&l.lg) e+=Math.ceil(l.lg.min/5)*5; const s=F[i].st; if(s-e>=45) G.push({s:e,e:s}); } return G; }
 function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null), NT=it.filter(x=>x.st==null);
   /* v86: a escala vai da hora cheia antes da primeira atividade até a hora cheia depois da última (sem horário: 8h a 22h). */
-  let T0=480, T1=1320; if(T.length){ T0=Math.min(...T.map(x=>Math.floor(x.st/60)*60)); T1=Math.max(...T.map(x=>Math.ceil((x.st+(x.dur||30))/60)*60)); if(T1-T0<120) T1=T0+120; } T1=Math.min(T1,1440+120);
+  let T0=480, T1=1320; if(T.length){ T0=Math.max(0,Math.min(...T.map(x=>Math.floor((x.st-30)/60)*60))); T1=Math.max(...T.map(x=>Math.ceil((x.st+(x.dur||30))/60)*60)); if(T1-T0<120) T1=T0+120; } T1=Math.min(T1,1440+120);
   const avail=Math.max(320,(window.innerHeight||800)-330-(NT.length?60:0));
   /* v85: no mínimo 48 px por hora, e a escala cresce até o bloco mais curto (com duração) ter altura para o nome e o horário. A tela rola. */
   const md=Math.min(60,...T.map(x=>x.dur||0).filter(d=>d>0)); const PX=Math.max(.8,Math.min(1.1,avail/(T1-T0)),Math.min(2.4,PCMIN/md));
   const y=m=>Math.round((m-T0)*PX); const H=Math.max(y(T1),...T.map(x=>y(x.st)+Math.max(PCMIN,Math.round((x.dur||0)*PX))))+12; UI.psc={T0,T1,PX};
   const LGS=dayLegs(d.iso); const G=planGaps(it,LGS); const F=T.filter(x=>!x.sug&&x.a.cat!=='parada'); const nStop=T.some(x=>x.a.cat==='parada');
-  const busy=F.reduce((s,x)=>s+(x.dur||0),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
-  let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last)} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
+  const busy=F.reduce((s,x)=>s+Math.max(0,Math.min(x.st+(x.dur||0),1440)-Math.max(x.st,0)),0); const first=F.length?Math.min(...F.map(x=>x.st)):null, last=F.length?Math.max(...F.map(x=>x.st+(x.dur||0))):null;
+  let h=`<div class="pstat">${first!=null?`<span>${fmtM(first)} → ${fmtM(last%1440)}${last>1440?' (+1)':''} · <b>${fmtD(busy)} ocupadas</b>${nStop?' <small class="pstop">· parada não conta</small>':''}</span>`:'<span>Nenhuma atividade com horário</span>'}<span class="pg">${G.length?`${G.length} ${G.length>1?'lacunas':'lacuna'} · ${fmtD(G.reduce((s,g)=>s+g.e-g.s,0))}`:'sem lacunas'}</span></div>`;
   h+=`<div class="pscale" style="height:${H}px">`;
   for(let t=T0;t<=T1;t+=60){ if((t/60)%2&&PX<.8) continue; h+=`<div class="phr" style="top:${y(t)}px"><span>${String(Math.floor(t/60)%24).padStart(2,'0')}h</span></div>`; }
   h+=`<div class="prail"></div>`;
@@ -4601,6 +4633,10 @@ function planView(d){ const it=planItems(d.iso); const T=it.filter(x=>x.st!=null
     /* v91: o trajeto nunca invade o bloco seguinte. Vai do fim do anterior até o início do próximo; sem espaço, não aparece, e o bloco mostra "chega HH:MM". */
     const room=y(x.st)-y(s0), th=Math.min(Math.max(18,Math.round(l.lg.min*PX)),room); if(th<18) return;
     h+=`<button class="ptrj ${FL[x.pid]&&FL[x.pid].k!=='tight'?'bad':''}" data-act="legedit" data-day="${d.iso}" data-pid="${x.pid}" style="top:${y(s0)}px;height:${th}px;--c:${(MODEV[l.md]||MODEV.carro)[1]}">${modeIco(l.md)}<span>${lb} · ${l.lg.est?'≈ ':''}${fmn(l.lg.min)}${ex&&ex.v?' · '+fmtBRL(+ex.v):' · '+fkm(l.lg.km)}</span></button>`; });
+  { const fx=T.filter(z=>!z.sug); const f0=fx.length?fx.reduce((m,z)=>z.st<m.st?z:m):null, fl=fx.length?fx.reduce((m,z)=>z.st+(z.dur||0)>m.st+(m.dur||0)?z:m):null;
+    const eb=(l,top,hh,lab)=>{ const lb=(MODES.find(m=>m[0]===l.md)||[0,''])[1]; return `<button class="ptrj pedge" data-act="legedit" data-day="${d.iso}" data-pid="${l===LGS[EDGE_END]?EDGE_END:f0.pid}" style="top:${top}px;height:${hh}px;--c:${(MODEV[l.md]||MODEV.carro)[1]}">${modeIco(l.md)}<span>${esc(lab)} · ${lb} · ${l.lg.est?'≈ ':''}${fmn(l.lg.min)}</span></button>`; };
+    const ls=f0&&LGS[f0.pid]; if(ls&&ls.edge==='s'&&ls.lg){ const th=Math.max(18,Math.round(ls.lg.min*PX)); h+=eb(ls,y(f0.st)-th,th,'De '+legName(ls.from)); }
+    const le=LGS[EDGE_END]; if(le&&le.lg&&fl){ const s0=fl.st+(fl.dur||0); const th=Math.max(18,Math.round(le.lg.min*PX)); h+=eb(le,y(s0),th,'Até '+legName(le.to)); } }
   G.forEach(g=>{ const gh=y(g.e)-y(g.s)-6; if(gh<22) return; h+=`<div class="pgap" style="top:${y(g.s)+3}px;height:${gh}px"><span>Lacuna ${fmtD(g.e-g.s)}</span><button data-act="pfit" data-day="${d.iso}" data-v="${g.s}-${g.e}">Encaixar</button></div>`; });
   T.forEach(x=>{ const c=(CAT[x.a.cat]||CAT.outro).color; if(!x.sug){ h+=x.dur?`<div class="pbar" data-bar="${x.pid}" style="top:${y(x.st)}px;height:${Math.max(4,Math.round(x.dur*PX))}px;--c:${c}"></div>`:`<div class="pdot" style="top:${y(x.st)-6}px"></div>`; }
     const dr=pDrag(x.a); const fl=FL[x.pid]; h+=`<div class="pc ${x.sug?'sug':''} ${dr?'drg':''} ${x.a.cat==='parada'?'rest':''} ${(fl&&fl.k!=='tight')||HL.has(x.pid)?'clash':''} ${fl&&fl.ov&&fl.k!=='tight'?'hr':HL.has(x.pid)?'hl':''}" data-pc="${x.pid}" data-st="${x.st}" data-dur="${x.dur||0}" data-early="${x.early||0}" style="top:${y(x.st)}px;height:${Math.max(PCMIN,Math.round((x.dur||0)*PX))}px;--c:${c}">${pcInner(x,fl)}${dr?'<span class="prs t" aria-label="Puxe para mudar o início"></span><span class="prs b" aria-label="Puxe para mudar o fim"></span>':''}</div>`; });
@@ -4622,7 +4658,7 @@ function cardSheetRefresh(){ if(!UI.pcard||typeof sheetIsOpen!=='function'||!she
   if(!S.plan[UI.pcard]){ closeSheet(); UI.pcard=null; return; } const sh=$('#sheet'); const y=sh.scrollTop; sheetPaint(cardSheetHTML(UI.pcard),false); sh.scrollTop=y; }
 function poptDlg(pid){ const p=S.plan[pid]; if(!p) return; const L=placements(p.day); const K=kidsIn(pid,L); const a=S.acts[p.act];
   const cards=K.map(([k,q])=>{ const b=S.acts[q.act]; const c=(CAT[b.cat]||CAT.outro).color; const sub=[b.cat==='atracao'?(b.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
-    return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">Trocar</button></div>`; }).join('');
+    return `<div class="obc" style="--c:${c}">${ico(b.cat)}<span class="grow obn"><b>${esc(b.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><button class="obt" data-act="poptswap" data-pid="${k}">${icn('swap')}Trocar</button></div>`; }).join('');
   openSheet(`<h3>Opções de ${esc(a.name)}</h3>${K.length?`<div class="obr">${cards}</div><div class="help">Trocar: a opção vira a principal${p.time?' às '+p.time:''}.</div>`:'<div class="help">Nenhuma opção ainda.</div>'}<div class="btns"><button class="btn" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button></div>`,true); }
 /* ===== v76: Encaixar =====
    Procura janelas livres (08:00–22:00) nos dias escolhidos para a duração pedida, respeitando o funcionamento
@@ -4774,7 +4810,7 @@ function optHTML(pid,p,list){ const K=kidsIn(pid,list); const canAdd=p.role!=='o
   const open=UI.optOpen&&UI.optOpen.has(pid);
   const canNew=canAdd&&!nfOn();
   const branches=open&&K.length?`<div class="obr">${K.map(([k,q])=>{ const a=S.acts[q.act]; const c=(CAT[a.cat]||CAT.outro).color; const sub=[a.cat==='atracao'?(a.cost==='free'?'grátis':'pago'):''].filter(Boolean).join(' · ');
-    return `<div class="obi"><i class="obl"></i><div class="obc" style="--c:${c}">${ico(a.cat)}<button class="grow obn" data-act="goto" data-pid="${k}"><b>${esc(a.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button><button class="obt" data-act="optswap" data-pid="${k}">Trocar</button><button class="alb del" data-act="unask" data-pid="${k}" aria-label="Tirar a opção ${esc(a.name)}">${icn('minusc')}</button></div></div>`; }).join('')}${canNew?`<button class="oadd" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button>`:''}</div>`:'';
+    return `<div class="obi"><i class="obl"></i><div class="obc" style="--c:${c}">${ico(a.cat)}<button class="grow obn" data-act="goto" data-pid="${k}"><b>${esc(a.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button><button class="obt" data-act="optswap" data-pid="${k}">${icn('swap')}Trocar</button><button class="alb del" data-act="unask" data-pid="${k}" aria-label="Tirar a opção ${esc(a.name)}">${icn('minusc')}</button></div></div>`; }).join('')}${canNew?`<button class="oadd" data-act="optadd" data-pid="${pid}">+ Adicionar opção</button>`:''}</div>`:'';
   return {n:K.length,open,canAdd:canNew,branches}; }
 function tlLi(pid,p,i,list,c){ const o=(S.acts[p.act]||{}).cat==='parada'?{n:0,canAdd:false,branches:'',open:false}:optHTML(pid,p,list); let card=cardHTML(pid,p,i,list);
   /* v104: selo dourado com o número de opções no título; rodapé "Opções" abre e fecha o menu, onde também se adiciona opção. */
@@ -4859,7 +4895,7 @@ function pendList(){
     if(a.active===false) return;
     const pls=actPlacements(a.id).filter(([,p])=>S.acts[p.act]); if(!pls.length) return;
     const pi=pendInfo(a);
-    const ess=pls.some(([,p])=>p.role!=='opc');
+    const ess=pls.some(([,p])=>p.role==='fixo'); /* v128: só Fixo gera pendência de compra; sugestão e opção passam a gerar quando viram Fixo */
     const first=pls[0][1];
     out.push({a,pls,ess,first,...pi,done:!pi.any&&(a.buy!=='na'||a.sched==='date'||a.sched==='time')});
   });
@@ -4902,6 +4938,7 @@ function continuity(){
     if(!h.length&&!transit) add(d.iso,`Noite sem hospedagem (${dayShort(d.iso)} para ${dayShort(DAYS[DAYS.indexOf(d)+1].iso)}).`);
     if(h.length>1) add(d.iso,`Duas hospedagens na mesma noite: ${h.map(x=>x.a.name).join(' e ')}.`); });
   ST.filter(x=>!x.en).forEach(x=>add(x.st,`${x.a.name}: falta o check-out (data de saída).`,'info'));
+  Object.values(S.acts).filter(a=>a.cat==='carro'&&a.active!==false).forEach(a=>{ const pls=actPlacements(a.id); if(pls.length&&!pls.some(([pid,p])=>evOf(a,pid,p)==='end')) add(pls[0][1].day,`${a.name}: falta a devolução (dia e hora).`,'info'); });
   /* check-out × saída do transporte (vale o horário da atividade de check-out no roteiro) */
   ST.filter(x=>x.enP).forEach(x=>{ const t=tmin(x.en,x.enP[1].time); if(t==null) return;
     LG.filter(l=>l.p.day===x.en&&l.dep!=null&&isBooked(l.a)).forEach(l=>{ if(t>l.dep) add(x.en,`Check-out de ${x.a.name} às ${x.enP[1].time}, depois da saída de ${l.a.name} (${l.p.time||l.f.dep}).`); }); });
@@ -4917,7 +4954,7 @@ function continuity(){
   /* chega numa cidade e dorme em outra (sem carro alugado no dia; bate-volta não conta) */
   DAYS.forEach(d=>{ const st=stayAt(d.iso)[0]; if(!st) return; if(carOn(d.iso)) return;
     const L=LG.filter(l=>l.arrDay===d.iso&&l.arr!=null); if(!L.length) return; const last=L.reduce((m,l)=>l.arr>m.arr?l:m);
-    const A=geoOf(last.a,Object.assign({},last.p,{ev:'end'})), H=geoOf(st.a,st.stP[1]); if(!A||!H||A.miss||H.miss) return;
+    const A=geoOf(last.a,last.p,'out'), H=geoOf(st.a,st.stP[1]); if(!A||!H||A.miss||H.miss) return;
     const km=hav(A,H); if(km>60) add(d.iso,`Chega com ${last.a.name} a ${Math.round(km)} km de ${st.a.name}, onde dorme. Falta um deslocamento?`); });
   return W.sort((x,y)=>x.day.localeCompare(y.day));
 }
@@ -4942,7 +4979,7 @@ function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayIS
   if(!fim){
     pendList().forEach(x=>{ const a=x.a, pid=x.pls[0][0], d=x.first.day; const [bt]=buyWords(a.cat);
       const what=[x.needBuy?bt:'',x.needSched?(a.sched==='time'?(a.cat==='refeicao'?'reservar mesa':'marcar horário'):'marcar data'):''].filter(Boolean).join(' e ');
-      if(x.any) push({tipo:'comprar',org:'card',key:'buy:'+a.id,sig:what,obj:a.name,txt:what.charAt(0).toUpperCase()+what.slice(1),day:d,pid,cat:a.cat,pri:x.ess?(a.req==='rec'?'rec':'must'):'opc',
+      if(x.any&&x.ess) push({tipo:'comprar',org:'card',key:'buy:'+a.id,sig:what,obj:a.name,txt:what.charAt(0).toUpperCase()+what.slice(1),day:d,pid,cat:a.cat,pri:x.ess?(a.req==='rec'?'rec':'must'):'opc',
         act:x.needBuy?{a:'quickbuy',id:a.id,l:ROUTE.includes(a.cat)||TICKETC.includes(a.cat)?'Marcar comprado':'Marcar reservado'}:{a:'quicksched',id:a.id,l:'Marcar agendado'},st:'open'});
       else if(x.done){ out.push({tipo:'comprar',org:'card',obj:a.name,txt:'Comprado ou reservado'+(a.code?' · '+String(a.code).replace(/^\s*N[ºo]\s*/i,'').slice(0,60)+(String(a.code).length>60?'…':''):''),day:d,pid,cat:a.cat,st:'done'});
         if(a.buy==='done'&&a.cost!=='free'&&canSpend()&&!hideMoney()&&!paidOf(a).tot&&!pkgOf(a)) push({tipo:'comprar',lbl:'Registrar valor',org:'card',key:'val:'+a.id,sig:'val',obj:a.name,txt:'Comprado, falta o valor',day:d,pid,cat:a.cat,act:{a:'spend',id:a.id,l:'Registrar valor'},st:'open'}); } });
@@ -4953,7 +4990,7 @@ function pendItems(){ const out=[], ign=(S.meta&&S.meta.pendIgn)||{}, td=todayIS
       const cs=cardStatus(a,p); if(cs==='bad'){ const closed=avail(a,p.day)==='closed'; const t=closed?'Fechado em '+WD[wdOf(p.day)].toLowerCase()+' ('+fmtDM(p.day)+'), dia em que está no roteiro':'Marcado para '+fmtDM(a.schedDate)+', mas está no roteiro de '+fmtDM(p.day);
         push({tipo:'conflito',org:'auto',key:'bad:'+pid,sig:t,obj:a.name,txt:t,day:p.day,pid,cat:a.cat,act:{a:'edit',pid,l:'Mudar de dia'},st:'open'}); }
       if((p.role==='fixo'||p.role==='sug')&&ACTV.includes(a.cat)&&p.day>=td&&!p.parent){ const f=a.f||{}; const noSt=!p.time&&!timeOf(a,evOf(a,pid,p),p), dur=dayDurMin(a,p);
-        const noAd=!onShip(a,p)&&!['outro','logistica','encontro','lazer'].includes(a.cat)&&!(a.cat==='esporte'&&f.where!=='outro')&&!f.address&&!(a.mapq&&a.mapq!=='-')&&!(a.geo&&Object.keys(a.geo).length);
+        const noAd=!onShip(a,p)&&!['outro','logistica','encontro'].includes(a.cat)&&!(WHEREC.includes(a.cat)&&whereOf(a)!=='outro')&&!f.address&&!(a.mapq&&a.mapq!=='-')&&!(a.geo&&Object.keys(a.geo).length);
         let t=noSt&&!dur?'Sem início e sem duração':noSt?'Sem início · '+hhmm(dur):!dur?'Sem duração':''; if(noAd) t=t?t+' · sem endereço':'Sem endereço';
         if(t) push({tipo:'cadastro',org:'auto',key:'cad:'+pid,sig:[noSt?'ini':'',dur?'':'dur',noAd?'end':''].filter(Boolean).join(','),obj:a.name,txt:t,day:p.day,pid,cat:a.cat,act:noSt?{a:'encx',pid,l:'Encaixar'}:{a:'edit',pid,l:'Completar'},st:'open'}); } }); }
   issues().forEach(x=>{ const a=x.act&&S.acts[x.act]; const pl=a?actPlacements(a.id)[0]:null; const k=issueType(x);
@@ -5217,12 +5254,12 @@ const nfOn=()=>{ const t=trip(); return tripStatus(t)==='done'&&!!t.end&&todayIS
 function resStats(){ const r={fam:{},tk:{},hotel:new Set(),nights:0}; RESF.forEach(f=>r.fam[f[0]]=[0,0]);
   /* v104: fixas contam por card do dia; sugestões e opções contam uma vez por atividade, e só se ela não for fixa ou feita em outro dia. */
   const fixA=new Set(), sugA={};
-  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
+  Object.values(S.plan).forEach(p=>{ const a=S.acts[p.act]; if(!a||a.active===false||a.cat==='parada'||p.ghost||!DAYS.some(d=>d.iso===p.day)) return; const fk=famOf(a.cat);
     if(r.fam[fk]){ if(resDone(p)){ r.fam[fk][0]++; fixA.add(a.id); } else (sugA[fk]=sugA[fk]||new Set()).add(a.id); } else if(a.cat==='hotel') r.hotel.add(a.id); else if(TRANSP.includes(a.cat)&&resFix(p)){ /* v106: cada passagem fixa num dia conta 1 (ida e volta = 2); carro alugado conta 1 por aluguel */ if(a.cat==='carro') (r.car=r.car||new Set()).add(a.id); else { const k=tkKind(a); r.tk[k]=(r.tk[k]||0)+1; } } });
   if(r.car) r.tk.carro=r.car.size;
   Object.entries(sugA).forEach(([fk,S2])=>{ S2.forEach(id=>{ if(!fixA.has(id)) r.fam[fk][1]++; }); });
   /* Atividade da lista que não está em nenhum dia conta como sugestão da viagem. */
-  Object.values(S.acts).forEach(a=>{ const fk=famOf(a.cat); if(a.active===false||!r.fam[fk]) return; if(actPlacements(a.id).some(([,p])=>DAYS.some(d=>d.iso===p.day))) return; r.fam[fk][1]++; });
+  Object.values(S.acts).forEach(a=>{ const fk=famOf(a.cat); if(a.active===false||a.cat==='parada'||!r.fam[fk]) return; if(actPlacements(a.id).some(([,p])=>DAYS.some(d=>d.iso===p.day))) return; r.fam[fk][1]++; });
   r.nights=DAYS.filter(d=>stayAt(d.iso).length).length; return r; }
 function resumoHTML(){ const v=UI.resv||'b'; return `<div class="seg rsg"><button class="${v==='b'?'on g':''}" data-act="resv" data-v="b">Mapa detalhado</button><button class="${v==='a'?'on g':''}" data-act="resv" data-v="a">Bilhete resumido</button></div>`+(v==='a'?resumoA():resumoB()); }
 function resumoB(){ const R=resStats(), B=budgetInfo(), TT=tripExpense(), money=!hideMoney(); const fim=nfOn();
@@ -5261,7 +5298,7 @@ function resumoA(){ const R=resStats(), T=trip(), TT=tripExpense(), money=!hideM
   return `<div class="rbp"><div class="h"><span>VOYAGER · CARTÃO DE EMBARQUE</span><span>${esc(tripCode())}</span></div>
   <div class="rt"><div><b>${esc(cod(home))}</b><small>${esc(home)}</small></div><span class="ar"></span>${icn('st_trip')}<span class="ar"></span><div style="text-align:right"><b>${esc(cod(dest))}</b><small>${esc(dest)}</small></div></div>
   <div class="gr"><div><small>EMBARQUE</small><b>${fmtDM(T.start)}</b></div><div><small>RETORNO</small><b>${fmtDM(T.end)}</b></div><div><small>DURAÇÃO</small><b>${DAYS.length} DIAS</b></div><div><small>VIAJANTES</small><b>${tv||'—'}</b></div><div><small>TRANSPORTES</small><b>${nv}</b>${TKC.length?`<span class="rtk">${TKC.map(c=>`<span title="${esc(MODEV[c][2])}">${modeIco(c)}${R.tk[c]}</span>`).join('')}</span>`:''}</div><div><small>NOITES</small><b>${R.nights}</b></div></div>
-  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> sugest${R.fam[fk][1]===1?'ão':'ões'}</small>`:''}</div>`).join('')}</div>
+  <div class="cut"></div><div class="nm">${RESF.filter(f=>R.fam[f[0]][0]+R.fam[f[0]][1]>0).map(([fk,nm])=>`<div><small>${esc(nm.toUpperCase())}</small><br><b>${R.fam[fk][0]}</b> ${fixW(R.fam[fk][0])}${R.fam[fk][1]?`<br><small><em class="rkx">+${R.fam[fk][1]}</em> ${nfOn()?'não feita'+(R.fam[fk][1]===1?'':'s'):'sugest'+(R.fam[fk][1]===1?'ão':'ões')}</small>`:''}</div>`).join('')}</div>
   ${money?`<button class="tt" data-act="extrato"><span><small>TOTAL DA VIAGEM${B?' · SALDO '+fmtBRL(B.saldo):''}</small><br><b>${fmtBRL(TT.total)}</b></span>${svgI('m9 6 6 6-6 6')}</button>`:''}</div>`; }
 /* v109: menu Informações gerais com ícone de linha, resumo de uma linha e seta (aprovado: I6). */
 const INFO_IC={despesas:'receipt',resumo:'st_trip',custos:'coin',viajantes:'users',issues:'search'};
@@ -5467,7 +5504,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 /* Só completa sozinho se esta viagem já foi autorizada neste aparelho (botão "Guardar arquivos da viagem"). */
 const LS_OFF='voyager_'+CUR_TRIP+'_offok';
 setTimeout(()=>{ try{ if(UI.phase==='app'&&localStorage.getItem(LS_OFF)) offlineSave(true); }catch(e){} },9000);
-const APP_VER='v127';
+const APP_VER='v128';
 /* Transcrições que faltam (v64): arquivos PDF/imagem sem leitura guardada. */
 function leitMissing(){ const L=[]; Object.values(S.acts).forEach(a=>filesOf(a.files).forEach(x=>{ if(x.leit) return; const n=String(x.nome||x.path||''); if(/pdf|image/.test(x.mime||'')||/\.(pdf|jpe?g|png|webp)$/i.test(n)) L.push([a,x]); })); return L; }
 function bakWhen(b){ try{ const d=new Date(b.ts); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return 'a cópia'; } }
@@ -5823,14 +5860,14 @@ function menuSheet(pid){
   <button class="mi danger" data-act="delask" data-id="${a.id}"><span>${icn('trash')}</span><span>Excluir atividade<small>Sai da viagem e de todos os dias</small></span></button>`);
 }
 function moveSheet(pid,mode){
-  const p=S.plan[pid], a=S.acts[p.act];
-  const rows=DAYS.map(d=>{
+  const p=S.plan[pid], a=S.acts[p.act]; const ae=mode==='dup'&&UI.addEnd===pid&&EVL[a.cat];
+  const rows=DAYS.filter(d=>!ae||d.iso>p.day).map(d=>{
     const v=avail(a,d.iso); const n=placements(d.iso).length;
     const tag=v==='ok'?'<span class="chip ok">✓ Abre</span>':v==='closed'?'<span class="chip bad">⛔ Fechado</span>':v==='maybe'?'<span class="chip maybe">❓ Confirmar</span>':'<span class="chip mute">sem restrição conhecida</span>';
     const mis=a.schedDone&&a.schedDate&&a.schedDate!==d.iso?`<span class="chip bad">⚠ reserva em ${fmtDM(a.schedDate)}</span>`:'';
     return `<button class="mi" data-act="${mode==='dup'?'dupto':'moveto'}" data-pid="${pid}" data-day="${d.iso}" ${d.iso===p.day&&mode!=='dup'?'disabled style="opacity:.4"':''}><span><b style="font-family:var(--serif);font-weight:var(--serifw)">${WD[d.wd]} ${d.n}</b></span><span style="flex:1"><small>${esc(dayTitle(d))} · ${n} atividades</small><div class="chips" style="margin-top:4px">${tag}${mis}</div></span></button>`;
   }).join('');
-  openSheet(`<h3>${mode==='dup'?'Repetir':'Mover'}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">${esc(a.f.openDays||'')}</div>${rows}`);
+  openSheet(ae?`<h3>${esc(EVL[a.cat].end)}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">Em que dia é ${a.cat==='carro'?'a devolução':'o check-out'}? Se ainda não sabe, feche: fica o botão ＋ ${esc(EVL[a.cat].end)} no card e a pendência.</div>${rows}`:`<h3>${mode==='dup'?'Repetir':'Mover'}: ${esc(a.name)}</h3><div class="help" style="margin-bottom:6px">${esc(a.f.openDays||'')}</div>${rows}`);
 }
 function addSheet(day,filter,q){ UI.al=UI.al||{q:'',f:'all',sort:'az'}; UI.al.q=q||''; actsSheet(); return;
   filter=filter||'all'; q=(q||'').toLowerCase();
@@ -5874,7 +5911,9 @@ const EARLY_DEF={voo:120,onibus:30,trem:30,maritimo:30};
 const EARLY_OPT={voo:[60,90,120,150,180],onibus:[0,15,30,45,60],trem:[0,15,30,45,60],maritimo:[0,15,30,45,60,90,120]};
 const EARLY_ACT=[0,15,30,45,60,90,120];
 const earlyOn=a=>!!a&&!EVL[a.cat]&&!LOCALT.includes(a.cat);
-function earlyMin(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); return EARLY_DEF[a.cat]||0; }
+function earlyMin(a,p){ if(p&&p.ev==='aboard') return p.early!=null&&p.early!==''?Math.max(0,+p.early||0):30; if(!earlyOn(a)) return 0; if(p&&p.early!=null&&p.early!=='') return Math.max(0,+p.early||0); if((a.f||{}).svc==='regular') return 0; /* v128: linha regular sem reserva pega o primeiro que passa */
+  if(a.cat==='maritimo'&&p){ const f=a.f||{}, t=hm(p.time||f.dep||''); const L=[f.checkinBy,f.vcheck].map(v=>hm(String(v||''))).filter(v=>v!=null&&t!=null&&v<t); if(L.length) return Math.max(EARLY_DEF.maritimo,t-Math.min(...L)); }
+  return EARLY_DEF[a.cat]||0; }
 /* Check-in, retirada e devolução também ocupam tempo (decisão de 17/12): padrão editável no card. Check-out não pede. */
 function evDurMin(a,p,ev){ ev=ev||evOf(a,pidOf(p),p); if(ev==='mid') return 0; return p&&p.dur>0?+p.dur:0; }
 /* Rótulo do horário marcado no card ("Chegar 08:00 · Voo 10:00") */
@@ -6039,7 +6078,7 @@ function catFieldsHTML(cat,f){ const pk=(PRICEK[cat]||[])[0]; return (FIELDS[cat
   if(k==='bagHoldQty') return bagHTML(f);
   if(k.startsWith('bag')) return '';
   if(k==='svc') return `<div class="field"><label>${l}</label><select name="f_svc">${SVC.map(([v,t])=>`<option value="${v}" ${(f.svc||'reserva')===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
-  if((ROUTE.includes(cat)&&['dep','arr','checkinBy'].includes(k)||cat==='carro'&&['pickupTime','dropoffTime'].includes(k))&&(!f[k]||/^\d{1,2}:\d{2}$/.test(f[k]))) return `<div class="field"><label>${l}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="f_${k}" value="${esc(f[k]?String(f[k]).padStart(5,'0'):'')}"></div>`;
+  if((ROUTE.includes(cat)&&['dep','arr','checkinBy','board'].includes(k)||cat==='carro'&&['pickupTime','dropoffTime'].includes(k))&&(!f[k]||/^\d{1,2}:\d{2}$/.test(f[k]))) return `<div class="field"><label>${l}</label><input type="text" inputmode="none" readonly class="tin" placeholder="--:--" autocomplete="off" name="f_${k}" value="${esc(f[k]?String(f[k]).padStart(5,'0'):'')}"></div>`;
   if(cat==='app'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${AKIND.map(([v,t])=>`<option value="${v}" ${appKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='metro'&&k==='kind') return `<div class="field"><label>${l}</label><select name="f_kind">${MKIND.map(([v,t])=>`<option value="${v}" ${metroKind({f})===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
   if(cat==='hotel'&&k==='kind') return `<div class="field"><label>${l}</label><div class="opts">${HKIND.map(([v,t])=>`<label style="--c:var(--c-hotel)"><input type="radio" name="f_kind" value="${v}" ${hkind(f)===v?'checked':''}>${v==='cruzeiro'?SHIPI:v==='hotel'?ico('hotel'):''}${t}</label>`).join('')}</div>${hkind(f)==='cruzeiro'&&ACTID_EDIT?`<button type="button" class="btn" style="margin-top:8px" data-act="routeopen" data-id="${ACTID_EDIT}">${SHIPI} Roteiro do cruzeiro</button>`:''}</div>`;
@@ -6059,7 +6098,7 @@ function syncNew(){ const r=$('#editform'); if(!r) return; const e=r.querySelect
   r.querySelectorAll('[data-outro]').forEach(x=>{ const k=x.dataset.outro; const ch=r.querySelector(`[name="f_${k}"]:checked`); x.hidden=!(ch&&isOutro(ch.value)); });
   const md=r.querySelector('[name="f_mode"]:checked'); r.querySelectorAll('[data-mode]').forEach(x=>{ x.style.display=c==='compras'&&md&&md.value===x.dataset.mode?'':'none'; });
   const abd=r.querySelector('[name="aboard"]:checked'); const onb=!!abd&&abd.value==='1'&&ACTV.includes(c); const ssp=r.querySelector('[data-shipspot]'); if(ssp) ssp.style.display=onb?'':'none';
-  const loc=r.querySelector('[data-loc]'); if(loc&&loc.dataset.cats.split(',').includes(c)){ const wh=r.querySelector('[name="f_where"]:checked'); loc.style.display=onb||(c==='esporte'&&!(wh&&wh.value==='outro'))?'none':''; const l=$('#lloc'); if(l) l.textContent=c==='compras'?(md&&md.value==='regiao'?'Região (bairro ou rua)':'Endereço da loja'):(LOCLBL[c]||'Local'); }
+  const loc=r.querySelector('[data-loc]'); if(loc&&loc.dataset.cats.split(',').includes(c)){ const wh=r.querySelector('[name="f_where"]:checked'); loc.style.display=onb||(WHEREC.includes(c)&&(wh?wh.value!=='outro':c==='esporte'))?'none':''; const l=$('#lloc'); if(l) l.textContent=c==='compras'?(md&&md.value==='regiao'?'Região (bairro ou rua)':'Endereço da loja'):(LOCLBL[c]||'Local'); }
   const te=$('#toevento'); if(te){ const sc=r.querySelector('[name="sched"]:checked'); te.hidden=!(c==='atracao'&&sc&&sc.value==='time'&&[...r.querySelectorAll('[name^="seat_"]')].some(x=>x.value.trim())); }
   if(c==='evento'){ const t=r.querySelector('[name="sched"][value="time"]'); if(t&&!t.checked){ t.checked=true; syncSched(); } } }
 const grp=(t,inner,open,cats,x)=>`<details class="fgroup" ${open?'open':''} ${cats?`data-cats="${cats}"`:''} ${x||''}><summary>${t}</summary>${inner}</details>`;
@@ -6136,6 +6175,8 @@ function timeLabel(cat,ev){ if(cat==='app') return 'Início'; if(ROUTE.includes(
 function timeOf(a,ev,p){ const f=a.f||{}; const ok=v=>/^\d{1,2}:\d{2}$/.test(String(v||''))?String(v).padStart(5,'0'):''; if(ROUTE.includes(a.cat)) return ok(f.dep); if(a.cat==='carro') return ok(ev==='end'?f.dropoffTime:f.pickupTime); if(a.sched==='time'&&a.schedDone&&(!p||!a.schedDate||p.day===a.schedDate)) return ok(a.schedTime); return ''; }
 const isoAdd=(iso,n)=>{ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+/* v128: ao mudar o transporte de dia, a data de chegada anda junto (mesma diferença de dias). */
+function arrShift(a,from,to,upd){ const f=(a&&a.f)||{}; if(!a||!ROUTE.includes(a.cat)||from===to||!/^\d{4}-\d{2}-\d{2}$/.test(f.arrDate||'')) return; upd['acts.'+a.id+'.f.arrDate']=isoAdd(f.arrDate,dayDiff(from,to)); }
 function arrOff(f,day){ const v=String((f||{}).arrDate||''); if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&day) return Math.max(0,Math.min(2,dayDiff(day,v))); if(/\+ ?2|2 dias/i.test(v)) return 2; if(v) return 1; return 0; }
 /* v76: passos de 5 min (fstep), um campo só de Duração (com "Aplicar sugestão") e Chegar antes. */
 const fstepHTML=(name,val,big)=>`<div class="fstep" data-for="${name}">${big?'<button type="button" data-act="fstep" data-d="-30">−30</button>':''}<button type="button" data-act="fstep" data-d="-5">−5</button><b>${esc(val||'--:--')}</b><button type="button" data-act="fstep" data-d="5">+5</button>${big?'<button type="button" data-act="fstep" data-d="30">+30</button>':''}</div>`;
@@ -6224,10 +6265,10 @@ function editSheet(pid,newDay,newCat,o){ if(!canEdit()){ toast('Somente leitura 
    <div class="field"><label>Etiqueta neste dia (opcional)</label><input type="text" name="tag" value="${esc(p.tag)}" placeholder="Ex.: Plano B, Retirada"><div class="help">Marca curta que vale só para este dia.</div></div>
 </div>`; const nday=blk('Neste dia','só neste dia',ndayIn,'ndayblk',mode==='root');
   const dactIn=`
-   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div>${a.cat==='app'?`<div class="opts akind">${AKIND.map(([v,t])=>`<label style="--c:var(--c-app)"><input type="radio" name="f_kind" value="${v}" ${appKind(a)===v?'checked':''}>${t}</label>`).join('')}</div>`:''}<div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
+   <div class="field" id="catfield"><label>Categoria</label><div class="lqrow"><div class="opts" id="catpill"><label style="--c:${(CAT[a.cat]||CAT.outro).color}"><input type="radio" name="cat" value="${a.cat}" checked>${ico(a.cat)} ${esc((CAT[a.cat]||CAT.outro).label)}</label></div><button type="button" class="btn" data-act="cattrocar">${icn('swap')}Trocar</button></div><div class="help" id="catfam">${esc(famRow(famOf(a.cat))[1])}</div>${a.cat==='app'?`<div class="opts akind">${AKIND.map(([v,t])=>`<label style="--c:var(--c-app)"><input type="radio" name="f_kind" value="${v}" ${appKind(a)===v?'checked':''}>${t}</label>`).join('')}</div>`:''}<div id="catleque" hidden></div><div class="clshint" id="clshint" hidden></div></div>
    <div class="field"><label>Nome</label><input type="text" name="name" value="${esc(a.name)}"></div>
    ${(()=>{ const C=[...new Set((a.cat==='app'?places().filter(x=>(!x.start||x.start<=p.day)&&(!x.end||p.day<=x.end)):places()).map(x=>x.city).concat(a.city?[a.city]:[]))]; return `<div class="field"><label>Cidade</label><select name="acity"><option value="">— Cidade do dia —</option>${C.map(c=>`<option value="${esc(c)}" ${a.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="help">${C.length?'Sem escolha, vale a cidade onde vocês estão no dia.':'Cadastre as cidades em Mais › Cidades por período.'}</div></div>`; })()}
-   ${hasCruise()?`<div class="field" data-cats="atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-aboard><label>Onde acontece</label><div class="opts"><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="0" ${(a.f||{}).onboard?'':'checked'}>${icn('pin')}Em terra</label><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="1" ${(a.f||{}).onboard?'checked':''}>${SHIPI}A bordo do navio</label></div><div class="help">A bordo vale nos dias de cruzeiro: sem endereço, sem trajeto e sem pendência de local.</div></div>
+   ${(EDDAY?cruiseOf(EDDAY):hasCruise())?`<div class="field" data-cats="atracao,refeicao,outro,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-aboard><label>Onde acontece</label><div class="opts"><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="0" ${(a.f||{}).onboard?'':'checked'}>${icn('pin')}Em terra</label><label style="--c:var(--c-hotel)"><input type="radio" name="aboard" value="1" ${(a.f||{}).onboard?'checked':''}>${SHIPI}A bordo do navio</label></div><div class="help">A bordo vale nos dias de cruzeiro: sem endereço, sem trajeto e sem pendência de local.</div></div>
    <div class="field" data-shipspot><label>Onde no navio <small>(opcional)</small></label><input type="text" name="shipspot" value="${esc((a.f||{}).shipSpot||'')}" placeholder="Ex.: Teatro, deck 7" autocomplete="off"></div>`:''}
    <div class="field" data-cats="atracao,refeicao,outro,hotel,passeio,compras,esporte,bemestar,evento,noite,experiencia,lazer,logistica,encontro" data-loc><label id="lloc">Local</label><input type="text" name="aloc" value="${esc((a.f||{}).address||(a.mapq&&a.mapq!=='-'?a.mapq:''))}" placeholder="Endereço, nome do lugar, link do Maps ou coordenadas" autocomplete="off"><div class="help">Serve para o mapa, a rota e o botão Maps. Aceita coordenadas (ex.: -29.3746, -50.8764).</div></div>`; const dact=blk('Da atividade','muda o cadastro, em todos os dias',dactIn);
   /* v111: corrida de app ou táxi existe só no dia: um bloco só, sem "Da atividade" e "Neste dia". */
@@ -6339,7 +6380,7 @@ function saveEdit(){
   if(ROUTE.includes(cat)){ if(tm) f.dep=tm; else delete f.dep; const ao=root.querySelector('[name="f_arrOff"]:checked'); if(ao){ const o=+ao.value; if(o>0) f.arrDate=isoAdd(dday,o); else delete f.arrDate; } }
   if(cat==='carro'){ const k=ev==='end'?'dropoffTime':'pickupTime'; if(tm) f[k]=tm; else delete f[k]; }
   { const lc=g('aloc').trim(); const oldLoc=((old.f||{}).address)||(old.mapq&&old.mapq!=='-'?old.mapq:'');
-    if(ACTV.concat('hotel').includes(cat)){ if(lc&&!(cat==='esporte'&&f.where!=='outro')) f.address=lc; else delete f.address; } EDLOC=lc!==oldLoc;
+    if(ACTV.concat('hotel').includes(cat)){ if(lc&&!(WHEREC.includes(cat)&&whereOf({cat,f})!=='outro')) f.address=lc; else delete f.address; } EDLOC=lc!==oldLoc;
     /* v105: a bordo do navio */
     const ob=root.querySelector('[name="aboard"]:checked'); const was=old.f||{};
     if(ob?ob.value==='1'&&ACTV.includes(cat):!!was.onboard){ f.onboard='sim'; const sp=ob?g('shipspot').trim():String(was.shipSpot||''); if(sp) f.shipSpot=sp; } }
@@ -6380,6 +6421,7 @@ function saveEdit(){
   if(isNew){ UI.fit=null; UI.tab='dias'; UI.day=day; UI.multi=false; UI.sel=[day]; UI.open.add('p_'+act.id+'_'+day.slice(8)); saveUI(); setTimeout(()=>focusCard('p_'+act.id+'_'+day.slice(8)),0); }
   closeSheet(); commit(upd); toast('Salvo');
   setTimeout(()=>{ try{ geocode(S.acts[act.id],Object.assign({},pl)); }catch(e){} },300);
+  if(isNew&&EVL[cat]&&!isRoot){ const np='p_'+act.id+'_'+day.slice(8); if(S.plan[np]&&DAYS.some(d=>d.iso>day)) setTimeout(()=>{ UI.addEnd=np; moveSheet(np,'dup'); },350); }
 }
 
 /* ---------- Eventos ---------- */
@@ -6412,6 +6454,7 @@ document.addEventListener('click',e=>{
     case 'catf': UI.cat=v; saveUI(); if(document.querySelector('.fgrid')) closeSheet(); render(); break;
     case 'filtro': filtroDlg(); break;
     case 'qopen': quickSheet(pid); break;
+    case 'qboard': { e.stopPropagation(); const q=S.plan[pid]; if(!q) break; const a=S.acts[q.act]; const w=document.createElement('div'); w.className='field'; w.innerHTML='<label>Início do embarque</label><input class="tin">'; const i=w.querySelector('input'); i.value=(a.f||{}).board||''; i.addEventListener('change',()=>{ commit({['acts.'+a.id+'.f.board']:i.value||DEL}); toast(i.value?'Embarque às '+i.value:'Sem horário de embarque: o topo mostra a saída'); }); tpkOpen(i); break; }
     case 'placenew': placeSheet(null); break;
     case 'placepick': plPick(v); break;
     case 'nowsheet': nowSheet(pid); break;
@@ -6626,7 +6669,7 @@ document.addEventListener('click',e=>{
     case 'move': incOpen(S.plan[pid].act,{mode:'move',pid}); break;
     case 'dup': incOpen(S.plan[pid].act,{mode:'dup',pid}); break;
     case 'unhide': { const upd={}; hiddenPlacements(day).forEach(([k])=>upd['plan.'+k+'.keep']=true); if(Object.keys(upd).length) commit(upd); break; }
-    case 'moveto': { const p=S.plan[pid]; const np=Object.assign({},p,{day}); np.order=computeOrder(day,np,pid); closeSheet(); UI.day=day; saveUI(); commit({['plan.'+pid]:np}); toast('Movido para '+dayShort(day)); break; }
+    case 'moveto': { const p=S.plan[pid]; const np=Object.assign({},p,{day}); np.order=computeOrder(day,np,pid); closeSheet(); UI.day=day; saveUI(); const mu={['plan.'+pid]:np}; arrShift(S.acts[p.act],p.day,day,mu); commit(mu); toast('Movido para '+dayShort(day)); break; }
     case 'dupto': { const p=S.plan[pid]; const a=S.acts[p.act]; closeSheet(); UI.day=day; saveUI();
       if(EVL[a.cat]&&(UI.addEnd===pid||day>p.day)){ UI.addEnd=null; if(!p.ev) commit({['plan.'+pid+'.ev']:'start'}); addPlace(p.act,day,{role:'fixo',slot:'',time:evTime(a,'end'),tag:'',ev:'end'}); toast(EVL[a.cat].end+' em '+dayShort(day)); break; }
       addPlace(p.act,day,{role:p.role,slot:p.slot,time:p.time,tag:p.tag}); toast('Repetido em '+dayShort(day)); break; }
