@@ -3108,7 +3108,8 @@ function metroKind(a){ const v=nrm((a.f||{}).kind||''); if(!v) return 'metro'; i
 const LEGC={};
 function hav(A,B){ const R=6371, r=x=>x*Math.PI/180; const dl=r(B.lat-A.lat), dn=r(B.lng-A.lng); const h=Math.sin(dl/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 /* Cada trecho é o deslocamento por terra entre dois pontos (o voo, o trem etc. já são o ponto). */
-const carOut=m=>!!m&&m.kind==='pl'&&m.a.cat==='carro'&&evOf(m.a,m.pid,m.p)==='start';
+const carOut=m=>{ if(!m) return false; if(m.kind==='pl'&&m.a.cat==='carro') return evOf(m.a,m.pid,m.p)==='start';
+  /* v128: desceu do barco com o carro embarcado: o trecho seguinte é de carro. */ const a=m.kind==='pl'&&m.part==='arr'?m.a:m.kind==='transito'?S.acts[m.act]:null; return !!a&&a.cat==='maritimo'&&!!(a.f||{}).vehicle; };
 function legMode(stored,A,B){ if(stored) return stored; if(A&&B&&hav(A,B)<1.2) return 'pe'; return 'carro'; }
 /* Rotas calculadas ficam salvas na viagem (meta.routes), valendo para todos os aparelhos.
    A chave é feita das coordenadas (4 casas, ~11 m) e do modal: mudou o endereço, a ordem dos pontos ou o modal,
@@ -3177,7 +3178,7 @@ function dayLegs(iso){ let r; try{ r=dayNodes(iso,true); }catch(e){ return {}; }
     /* v128: as pontas do dia (último lugar onde vocês estiveram) também ligam: saída até a 1ª atividade e a última até o hotel. */
     const es=m.edge==='s'&&n.kind==='pl'&&edgeOk(m), ee=n.edge==='e'&&m.kind==='pl'&&edgeOk(n);
     if(!es&&!ee&&(n.kind!=='pl'||m.kind!=='pl')) return; if(n.part==='arr'||(!es&&!ee&&m.pid===n.pid)||shipSide(m)||shipSide(n)) return;
-    const A=gOut(m), B=gIn(n); const stored=ee?ls.e:n.p.mode; const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
+    const A=gOut(m), B=gIn(n); const stored=ee?ls.e:n.p.mode; const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
     const lg=A&&B?legGet(A,B,md):null; const mi=legMiss(n,'in'), mo=legMiss(m,'out');
     out[ee?EDGE_END:n.pid]={from:m,to:n,md,lg,ms:mo||mi,bad:mi?n:mo?m:null,badSide:mi?'in':'out',edge:es?'s':ee?'e':''}; }); return out; }
 const LEGK={pe:'outros',carro:'comb',van:'uber',taxi:'uber',onibus:'publico',metro:'publico',bonde:'publico',telef:'publico',aviao:'aereo',trem:'pass',barco:'pass'};
@@ -3224,7 +3225,7 @@ function tripModes(){ const C={}, KM={}, D={}, T={}; let cur='', fr=null, to=nul
     N.forEach((n,i)=>{ if(!i) return; const m=N[i-1]; fr=m; to=n;
       if(n.part==='arr'){ add(RMODE[n.a.cat]||'carro'); return; } if(shipSide(m)||shipSide(n)) return;
       const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
-      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
+      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; if(!stored&&!van&&!(A&&B)) return;
       const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B); let km=null; if(A&&B){ const c=legCached(A,B,md); km=c?c.km:hav(A,B)*1.25; }
       add(md,km); });
     N.forEach(n=>{ fr=null; to=n; if(n.kind==='pl'&&!n.part&&n.a.cat==='metro') add(metroKind(n.a)); if(n.kind==='pl'&&!n.part&&n.a.cat==='app') add(appKind(n.a)==='van'?'van':'taxi'); }); });
@@ -3243,7 +3244,7 @@ function metroSheet(iso,refresh){
       h+=`<div class="msg rtl" style="height:${gap}px"><span class="tm"></span><span class="ln"><i style="background:${CAT[n.a.cat].color}"></i></span><span class="d"><span class="rmd" style="--k:${CAT[n.a.cat].color}">${ico(n.a.cat)} ${lb}</span><em>${km!=null?fkm(km):''}${km!=null&&mn?' · ':''}${mn?fmn(mn):''}${km==null&&!mn?'localizando aeroportos…':''}</em></span></div>`; }
     else if(i&&(shipSide(N[i-1])||shipSide(n))) h+=`<div class="msg mship" style="height:30px"><span class="tm"></span><span class="ln"><i style="background:var(--c-hotel)"></i></span><span class="d"><em>a bordo, sem trajeto</em></span></div>`;
     else if(i){ const m=N[i-1]; const A=gOut(m), B=gIn(n); const stored=n.kind==='pl'&&n.part!=='arr'?n.p.mode:ls.e;
-      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
+      const van=!stored&&(m.part==='arr'||m.kind==='transito')&&n.kind==='pl'&&n.a.cat==='carro'&&evOf(n.a,n.pid,n.p)!=='end'&&!carOut(m)&&A&&B&&hav(A,B)>0.5; const md=van?'van':!stored&&carOut(m)?'carro':legMode(stored,A,B);
       const lg=(A&&B)?legGet(A,B,md):null; if(lg) tot+=lg.km;
       const gap=lg?Math.round(14+20*Math.log(1+lg.km)):30; const ms=missOf(m,'out')||missOf(n,'in');
       const why=ms|| (!A||!B?'localizando…':'calculando…');
